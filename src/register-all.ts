@@ -68,15 +68,21 @@ import { DError } from './components/DError';
 import { DGhost } from './components/DGhost';
 import { DAgentPresence } from './components/DAgentPresence';
 import { DCanvas } from './components/DCanvas';
+import { DWorkspaceShell } from './components/DWorkspaceShell';
+import { DMessageFeed } from './components/DMessageFeed';
+import { DMessageComposer } from './components/DMessageComposer';
+import { DGateCard } from './components/DGateCard';
+import { DDiffView } from './components/DDiffView';
 
 export function registerAllComponents(): void {
   // Layout
   registerComponent('stack', Stack);
   registerComponent('grid', Grid);
-  registerComponent('morphing_state', MorphingCard as any);
-  registerComponent('morphing_card', MorphingCard as any);
-  registerComponent('MorphingState', MorphingCard as any);
-  registerComponent('MorphingCard', MorphingCard as any);
+  registerComponent('morphingstate', MorphingCard);
+  registerComponent('morphing_state', MorphingCard);
+  registerComponent('morphing_card', MorphingCard);
+  registerComponent('MorphingState', MorphingCard);
+  registerComponent('MorphingCard', MorphingCard);
   registerComponent('row', Stack);
   registerComponent('column', Stack);
   registerComponent('page', DPage);
@@ -155,6 +161,24 @@ export function registerAllComponents(): void {
 
   // Spatial & Interactive Canvas
   registerComponent('canvas', DCanvas);
-}
 
-registerComponent('Stage', DStage);
+  // Workspace Shell (Part 1)
+  registerComponent('workspaceshell', DWorkspaceShell);
+  registerComponent('workspace_shell', DWorkspaceShell);
+
+  // Conversation / Messages (Part 1)
+  registerComponent('messagefeed', DMessageFeed);
+  registerComponent('message_feed', DMessageFeed);
+  registerComponent('messagecomposer', DMessageComposer);
+  registerComponent('message_composer', DMessageComposer);
+
+  // Governance & Diff (Part 1)
+  registerComponent('gatecard', DGateCard);
+  registerComponent('gate_card', DGateCard);
+  registerComponent('diffview', DDiffView);
+  registerComponent('diff_view', DDiffView);
+
+  // Ephemeral Stage HUD
+  registerComponent('stage', DStage);
+  registerComponent('Stage', DStage);
+}

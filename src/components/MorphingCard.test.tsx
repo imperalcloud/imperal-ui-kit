@@ -59,7 +59,7 @@ describe('MorphingCard (Liquid Intent UI)', () => {
     expect(onAction).toHaveBeenCalledWith('standby', undefined);
   });
 
-  it('requires two-step confirmation for destructive affordance', () => {
+  it('requires two-step confirmation for destructive affordance and supports confirm_label / locale', () => {
     const onAction = vi.fn();
     render(
       <MorphingCard
@@ -79,13 +79,37 @@ describe('MorphingCard (Liquid Intent UI)', () => {
     );
 
     const purgeBtn = screen.getByText('Purge Temp Files');
-    // First click requests confirmation
+    // First click requests confirmation (default EN locale without hardcoded Russian)
     fireEvent.click(purgeBtn);
     expect(onAction).not.toHaveBeenCalled();
-    expect(screen.getByText(/Подтвердить: Purge Temp Files/)).toBeDefined();
+    expect(screen.getByText(/Confirm: Purge Temp Files/)).toBeDefined();
 
     // Second click confirms
-    fireEvent.click(screen.getByText(/Подтвердить: Purge Temp Files/));
+    fireEvent.click(screen.getByText(/Confirm: Purge Temp Files/));
     expect(onAction).toHaveBeenCalledWith('purge_temp', undefined);
+
+    // Custom confirm_label overrides default (fresh render so executingId is not locked)
+    onAction.mockClear();
+    render(
+      <MorphingCard
+        context="storage_purge"
+        summary="Storage pool near capacity"
+        urgency="elevated"
+        confirm_label="Подтвердить"
+        affordances={[
+          {
+            id: 'purge_temp_2',
+            label: 'Purge Old Logs',
+            risk: 'destructive',
+            requires_confirmation: true,
+          },
+        ]}
+        onAction={onAction}
+      />
+    );
+    fireEvent.click(screen.getByText('Purge Old Logs'));
+    expect(screen.getByText(/Подтвердить: Purge Old Logs/)).toBeDefined();
+    fireEvent.click(screen.getByText(/Подтвердить: Purge Old Logs/));
+    expect(onAction).toHaveBeenCalledWith('purge_temp_2', undefined);
   });
 });

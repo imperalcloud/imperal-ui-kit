@@ -65,11 +65,73 @@ export { DStats } from './components/DStats';
 export { DTagInput } from './components/DTagInput';
 export { DTextArea } from './components/DTextArea';
 export { DTimeline } from './components/DTimeline';
+export type {
+  TimelineProps,
+  TimelineItem,
+  TimelineTurn,
+  TimelineStep,
+  TaskData,
+  ProcessData,
+} from './components/DTimeline';
+export { DStage } from './components/DStage';
+export { DAgentPresence } from './components/DAgentPresence';
+export type { AgentPresenceProps, CanonicalAgentState } from './components/DAgentPresence';
 export { DToggle } from './components/DToggle';
 export { DCheckbox } from './components/DCheckbox';
 export { DRadioGroup } from './components/DRadioGroup';
 export { DTooltip } from './components/DTooltip';
 export { DTree } from './components/DTree';
 export { DVideo } from './components/DVideo';
+export { DCanvas } from './components/DCanvas';
+export type {
+  CanvasProps,
+  CanvasNodeData,
+  CanvasLinkData,
+  CanvasEdgeData,
+  CanvasBoardData,
+  CanvasPairData,
+  CanvasState,
+  BoardColor,
+} from './components/DCanvas';
+export { DWorkspaceShell } from './components/DWorkspaceShell';
+export type {
+  WorkspaceShellProps,
+  WorkspaceViewDef,
+  WorkspaceViewId,
+  WorkspaceCommandBar,
+  WorkspaceCommandItem,
+} from './components/DWorkspaceShell';
+export { DMessageFeed } from './components/DMessageFeed';
+export type {
+  MessageFeedProps,
+  FeedMessage,
+  FeedMessageKind,
+} from './components/DMessageFeed';
+export { DMessageComposer } from './components/DMessageComposer';
+export type {
+  MessageComposerProps,
+  ComposerAttachment,
+} from './components/DMessageComposer';
+export { DGateCard } from './components/DGateCard';
+export type {
+  GateCardProps,
+  GateDecision,
+} from './components/DGateCard';
+export { DDiffView } from './components/DDiffView';
+export type {
+  DiffViewProps,
+  DiffHunk,
+  DiffLine,
+} from './components/DDiffView';
+export type { HeaderStatusSummary, HeaderBadge } from './components/DHeader';
+export type { TabDef } from './components/DTabs';
 export { Field, InlineError, Skeleton, ActionProgress, ToastProvider, useToast } from './components/primitives';
 export type { FieldProps } from './components/primitives';
+export { validateUITree, stripKernelOwnedFields } from './validate';
+export type {
+  ValidationSource,
+  ValidationIssueCode,
+  ValidationIssue,
+  ValidateUITreeOptions,
+  ValidateUITreeResult,
+} from './validate';

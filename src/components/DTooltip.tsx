@@ -16,7 +16,7 @@ export const DTooltip: UIComponent = ({ node, onAction }) => {
   return (
     <span className="relative inline-flex" aria-describedby={show ? id : undefined} onFocusCapture={open} onBlurCapture={close} onPointerEnter={open} onPointerLeave={close}>
       {renderChildren(nodes, onAction)}
-      {show && <span id={id} role="tooltip" className="tooltip-pad pointer-events-none absolute bottom-full left-1/2 z-[var(--imp-z-tooltip,var(--imp-z-popover))] mb-2 max-w-[min(20rem,calc(100vw-2rem))] -translate-x-1/2 text-balance bg-raised text-xs text-body shadow-lg">{content}</span>}
+      {show && <span id={id} role="tooltip" className="tooltip-pad pointer-events-none absolute bottom-full left-1/2 z-[var(--imp-z-popover)] mb-2 max-w-[min(20rem,calc(100vw-2rem))] -translate-x-1/2 text-balance bg-raised text-xs text-body shadow-lg">{content}</span>}
     </span>
   );
 };

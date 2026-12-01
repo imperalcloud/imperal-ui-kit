@@ -18,7 +18,7 @@ export const DAccordion: UIComponent = ({ node, onAction }) => {
   };
 
   return (
-    <div className="divide-y divide-gray-800">
+    <div className="divide-y divide-hairline">
       {sections.map((s: any, index: number) => {
         const itemId = String(s.id ?? index);
         const panelId = `${baseId}-panel-${itemId}`;

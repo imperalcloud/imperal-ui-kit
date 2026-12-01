@@ -14,11 +14,16 @@ const ALIAS = {
 
 export const PROPS = {
   Accordion: { sections: [{ title: "Section one", content: T("Body one") }, { title: "Section two", content: T("Body two") }] },
+  AgentPresence: { status: "work", action: "Indexing workspace", progress: 45 },
   Alert: { type: "info", title: "Heads up", message: "This is an alert message." },
   Audio: { src: "https://www.w3schools.com/html/horse.mp3", title: "Sample audio", controls: true },
   Avatar: { fallback: "AI", size: "md" },
   Badge: { label: "New", color: "blue" },
   Button: { label: "Click me", variant: "primary" },
+  Canvas: {
+    nodes: [{ id: "n1", kind: "agent", surface: "terminal", name: "Webbee", state: "work", task: "Building UI Kit", done: 6, all: 7 }],
+    links: [],
+  },
   Card: { title: "Card title", subtitle: "Subtitle", content: T("Card body content.") },
   Chart: { type: "line", x_key: "label", data: [{ label: "Mon", value: 3 }, { label: "Tue", value: 7 }, { label: "Wed", value: 5 }] },
   Code: { language: "python", content: "def hello():\n    print('hi')" },
@@ -26,11 +31,13 @@ export const PROPS = {
   DataTable: { columns: [{ key: "name", label: "Name" }, { key: "role", label: "Role" }], rows: [{ name: "Ada", role: "Admin" }, { name: "Linus", role: "Dev" }] },
   DatePicker: { placeholder: "Pick a date", value: "2026-06-21" },
   Dialog: { title: "Confirm action", content: "Are you sure?", confirm_label: "Yes", cancel_label: "No" },
+  DiffView: { path: "src/app.ts", additions: 1, deletions: 1, hunks: [{ header: "@@ -1,2 +1,2 @@", lines: [{ kind: "del", text: "const x = 1;" }, { kind: "add", text: "const x = 2;" }] }] },
   Divider: { label: "Section" },
   Empty: { message: "Nothing here yet", icon: "Inbox" },
   Error: { title: "Something went wrong", message: "Could not load data." },
   FileUpload: { accept: "image/*", max_size_mb: 5 },
   Form: { submit_label: "Save", action: "#", children: [{ type: "Input", props: { label: "Email", placeholder: "you@example.com", param_name: "email" } }] },
+  GateCard: { confirmation_id: "conf_1", action: "deploy_prod", user_id: "u_1", requires_panel_release: false, status: "pending" },
   Graph: { nodes: [{ id: "a", label: "A" }, { id: "b", label: "B" }, { id: "c", label: "C" }], edges: [{ source: "a", target: "b" }, { source: "b", target: "c" }] },
   Grid: { columns: 2, children: [{ type: "Card", props: { title: "One" } }, { type: "Card", props: { title: "Two" } }] },
   Header: { text: "Section heading", level: 2, subtitle: "A subtitle" },
@@ -44,6 +51,9 @@ export const PROPS = {
   Loading: { message: "Loading…" },
   Markdown: { content: "# Title\n\nSome **markdown** with a [link](https://imperal.io) and `code`." },
   Menu: { items: [{ label: "Edit" }, { label: "Duplicate" }, { label: "Delete" }] },
+  MessageComposer: { placeholder: "Write a message…" },
+  MessageFeed: { messages: [{ id: "m1", seq: 1, role: "assistant", kind: "chat", content: "Ready to review." }] },
+  MorphingState: { context: "deploy", summary: "Release ready", confirm_label: "Confirm:" },
   MultiSelect: { placeholder: "Pick tags", options: [{ label: "Alpha", value: "a" }, { label: "Beta", value: "b" }], values: ["a"] },
   Page: { title: "Page title", subtitle: "Subtitle", children: [T("Page content.")] },
   Password: { placeholder: "••••••", param_name: "pwd" },
@@ -55,6 +65,7 @@ export const PROPS = {
   SlideOver: { title: "Slide over", open: true, children: [T("Slide-over content.")] },
   Slider: { min: 0, max: 100, value: 40, step: 1, label: "Volume" },
   Stack: { direction: "row", gap: 2, children: [{ type: "Badge", props: { label: "A" } }, { type: "Badge", props: { label: "B" } }] },
+  Stage: { title: "Build stage", status: "running", command: "npm run check", children: [T("Running tests")] },
   Stat: { label: "Active users", value: "1,284", trend: "+12%" },
   Stats: { columns: 2, children: [{ type: "Stat", props: { label: "Users", value: "1.2k" } }, { type: "Stat", props: { label: "Revenue", value: "$8.4k" } }] },
   Tabs: { tabs: [{ label: "Overview", content: T("First tab.") }, { label: "Details", content: T("Second tab.") }] },
@@ -66,6 +77,12 @@ export const PROPS = {
   Tooltip: { content: "Tooltip text", children: [{ type: "Button", props: { label: "Hover me" } }] },
   Tree: { nodes: [{ label: "root", children: [{ label: "child A" }, { label: "child B" }] }] },
   Video: { src: "https://www.w3schools.com/html/mov_bbb.mp4", controls: true, width: 240 },
+  WorkspaceShell: {
+    active_view: "talk",
+    views: [{ id: "talk", label: "Talk" }, { id: "canvas", label: "Canvas" }],
+    header: { type: "Header", props: { text: "Project Room" } },
+    center: T("Main workspace content."),
+  },
 };
 
 export function nodeFor(name) {

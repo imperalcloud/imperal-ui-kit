@@ -25,6 +25,7 @@ export default defineConfig({
     'tailwind-merge',
   ],
   treeshake: true,
+  minify: true,
   clean: true,
   splitting: true,
 });

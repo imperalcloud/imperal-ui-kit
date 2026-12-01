@@ -20,6 +20,41 @@ export interface ImperalMessages {
   imageUnavailable: string;
   sectionFailed: string;
   uploadFailed: string;
+  more: string;
+  statusWork: string;
+  statusWait: string;
+  statusIdle: string;
+  statusFail: string;
+  commandPlaceholder: string;
+  noMatches: string;
+  toggleSidebar: string;
+  togglePanel: string;
+  openCommandBar: string;
+  buildingCanvas: string;
+  loadMore: string;
+  send: string;
+  sending: string;
+  attachFile: string;
+  toolStep: string;
+  noteItem: string;
+  agentMessage: string;
+  humanOnly: string;
+  moneyGate: string;
+  diffTruncated: string;
+  confirmAction: string;
+  zoomIn: string;
+  zoomOut: string;
+  fitView: string;
+  autoLayout: string;
+  removePair: string;
+  automationKind: string;
+  online: string;
+  offline: string;
+  emptyCanvas: string;
+  offBoard: string;
+  nodesCount: string;
+  linksCount: string;
+  pairGroup: string;
 }
 
 const EN_MESSAGES: ImperalMessages = {
@@ -27,6 +62,77 @@ const EN_MESSAGES: ImperalMessages = {
   retry: 'Retry', loading: 'Loading…', noData: 'No data', openMenu: 'Open menu',
   imageUnavailable: 'Image unavailable', sectionFailed: 'This section failed to render.',
   uploadFailed: 'Upload failed. Try again.',
+  more: 'More',
+  statusWork: 'Working', statusWait: 'Waiting for you', statusIdle: 'Idle', statusFail: 'Failed',
+  commandPlaceholder: 'Jump to view or action…',
+  noMatches: 'No matches',
+  toggleSidebar: 'Toggle sidebar',
+  togglePanel: 'Toggle inspector',
+  openCommandBar: 'Command menu',
+  buildingCanvas: 'Building canvas…',
+  loadMore: 'Load earlier messages',
+  send: 'Send',
+  sending: 'Sending…',
+  attachFile: 'Attach file',
+  toolStep: 'Tool step',
+  noteItem: 'Note',
+  agentMessage: 'Agent',
+  humanOnly: 'Human only',
+  moneyGate: 'Spends money · panel only',
+  diffTruncated: 'Diff truncated',
+  confirmAction: 'Confirm',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  fitView: 'Fit view',
+  autoLayout: 'Auto layout',
+  removePair: 'Remove pair',
+  automationKind: 'Automation',
+  online: 'Online',
+  offline: 'Offline',
+  emptyCanvas: 'No agents on this canvas yet',
+  offBoard: 'Off board',
+  nodesCount: 'agents',
+  linksCount: 'links',
+  pairGroup: 'Pair',
+};
+
+const RU_MESSAGES: ImperalMessages = {
+  close: 'Закрыть', cancel: 'Отмена', confirm: 'Подтвердить', submit: 'Отправить', submitting: 'Отправка…',
+  retry: 'Повторить', loading: 'Загрузка…', noData: 'Нет данных', openMenu: 'Открыть меню',
+  imageUnavailable: 'Изображение недоступно', sectionFailed: 'Не удалось отобразить этот раздел.',
+  uploadFailed: 'Ошибка загрузки. Попробуйте снова.',
+  more: 'Ещё',
+  statusWork: 'В работе', statusWait: 'Ждёт тебя', statusIdle: 'Спокоен', statusFail: 'Ошибка',
+  commandPlaceholder: 'Перейти к виду или действию…',
+  noMatches: 'Ничего не найдено',
+  toggleSidebar: 'Боковая панель',
+  togglePanel: 'Панель деталей',
+  openCommandBar: 'Команды',
+  buildingCanvas: 'Холст строится…',
+  loadMore: 'Загрузить ранние сообщения',
+  send: 'Отправить',
+  sending: 'Отправка…',
+  attachFile: 'Прикрепить файл',
+  toolStep: 'Шаг инструмента',
+  noteItem: 'Заметка',
+  agentMessage: 'Агент',
+  humanOnly: 'Только человек',
+  moneyGate: 'Тратит деньги · только панель',
+  diffTruncated: 'Дифф обрезан',
+  confirmAction: 'Подтвердить',
+  zoomIn: 'Приблизить',
+  zoomOut: 'Отдалить',
+  fitView: 'По размеру',
+  autoLayout: 'Выровнять',
+  removePair: 'Удалить пару',
+  automationKind: 'Автоматизация',
+  online: 'В сети',
+  offline: 'Не в сети',
+  emptyCanvas: 'На этом холсте пока нет агентов',
+  offBoard: 'Вне доски',
+  nodesCount: 'агентов',
+  linksCount: 'связей',
+  pairGroup: 'Пара',
 };
 
 export interface ImperalUIConfig {
@@ -51,6 +157,7 @@ interface ActionState {
 const ImperalUIContext = createContext<ImperalUIConfig>({
   locale: 'en', direction: 'auto', messages: EN_MESSAGES,
 });
+const ImperalUIParentContext = createContext<ImperalUIConfig | null>(null);
 
 export interface ImperalUIProviderProps {
   children: React.ReactNode;
@@ -68,17 +175,53 @@ export interface ImperalUIProviderProps {
 }
 
 export function ImperalUIProvider({
-  children, theme = 'system', locale = 'en', direction = 'auto', messages,
-  onAction, onConfirm, onError, appIconRenderer, contained = false, className = '', asChild = false,
+  children, theme = 'system', locale, direction, messages,
+  onAction, onConfirm, onError, appIconRenderer, contained, className = '', asChild = false,
 }: ImperalUIProviderProps) {
-  const value = useMemo<ImperalUIConfig>(() => ({
-    locale, direction, messages: { ...EN_MESSAGES, ...messages }, onAction, onConfirm, onError, appIconRenderer, contained,
-  }), [locale, direction, messages, onAction, onConfirm, onError, appIconRenderer, contained]);
+  const parent = useContext(ImperalUIParentContext);
+  const resolvedLocale = locale ?? parent?.locale ?? 'en';
+  const resolvedDirection = direction ?? parent?.direction ?? 'auto';
+  const resolvedOnAction = onAction ?? parent?.onAction;
+  const resolvedOnConfirm = onConfirm ?? parent?.onConfirm;
+  const resolvedOnError = onError ?? parent?.onError;
+  const resolvedAppIconRenderer = appIconRenderer ?? parent?.appIconRenderer;
+  const resolvedContained = contained ?? parent?.contained ?? false;
 
-  const content = <ImperalUIContext.Provider value={value}>{children}</ImperalUIContext.Provider>;
+  const value = useMemo<ImperalUIConfig>(() => {
+    const baseMessages = !locale && parent
+      ? parent.messages
+      : (resolvedLocale.toLowerCase().startsWith('ru') ? RU_MESSAGES : EN_MESSAGES);
+    return {
+      locale: resolvedLocale,
+      direction: resolvedDirection,
+      messages: messages ? { ...baseMessages, ...messages } : baseMessages,
+      onAction: resolvedOnAction,
+      onConfirm: resolvedOnConfirm,
+      onError: resolvedOnError,
+      appIconRenderer: resolvedAppIconRenderer,
+      contained: resolvedContained,
+    };
+  }, [
+    locale,
+    parent,
+    resolvedLocale,
+    resolvedDirection,
+    messages,
+    resolvedOnAction,
+    resolvedOnConfirm,
+    resolvedOnError,
+    resolvedAppIconRenderer,
+    resolvedContained,
+  ]);
+
+  const content = (
+    <ImperalUIParentContext.Provider value={value}>
+      <ImperalUIContext.Provider value={value}>{children}</ImperalUIContext.Provider>
+    </ImperalUIParentContext.Provider>
+  );
   if (asChild) return content;
   return (
-    <div className={`imperal-ui ${className}`.trim()} data-theme={theme === 'system' ? undefined : theme} lang={locale} dir={direction}>
+    <div className={`imperal-ui ${className}`.trim()} data-theme={theme === 'system' ? undefined : theme} lang={resolvedLocale} dir={resolvedDirection}>
       {content}
     </div>
   );

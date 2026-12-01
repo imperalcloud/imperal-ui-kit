@@ -1,13 +1,15 @@
 {
-  "contractVersion": 1,
-  "sdkVersionTested": "5.9.19",
+  "contractVersion": 2,
+  "sdkVersionTested": "6.16.0",
   "visualNodeTypes": [
     "accordion",
+    "agentpresence",
     "alert",
     "audio",
     "avatar",
     "badge",
     "button",
+    "canvas",
     "card",
     "chart",
     "checkbox",
@@ -15,11 +17,14 @@
     "datatable",
     "datepicker",
     "dialog",
+    "diffview",
     "divider",
     "empty",
     "error",
     "fileupload",
     "form",
+    "gatecard",
+    "ghost",
     "graph",
     "grid",
     "header",
@@ -33,6 +38,9 @@
     "loading",
     "markdown",
     "menu",
+    "messagecomposer",
+    "messagefeed",
+    "morphingstate",
     "multiselect",
     "page",
     "progress",
@@ -43,6 +51,7 @@
     "slideover",
     "slider",
     "stack",
+    "stage",
     "stat",
     "stats",
     "tabs",
@@ -54,22 +63,130 @@
     "tooltip",
     "tree",
     "video",
-    "ghost",
-    "agentpresence",
-    "canvas"
+    "workspaceshell"
   ],
-  "nestedNodeTypes": {
-    "listitem": "Serialized by ui.ListItem and consumed inside the List items prop."
-  },
-  "envelopeNodeTypes": {
-    "trayresponse": "Tray response envelope consumed by the host shell, not the visual renderer."
-  },
+  "deprecatedNodeTypes": [
+    "html"
+  ],
+  "nestedNodeTypes": [
+    "form_field"
+  ],
+  "envelopeNodeTypes": [
+    "view"
+  ],
   "rendererExtensions": {
-    "appicon": "Portable host-configurable application icon.",
-    "bulkupload": "Streaming bulk-upload extension.",
-    "column": "Legacy Stack alias.",
-    "data_table": "Legacy DataTable alias.",
-    "row": "Legacy Stack alias.",
-    "radio_group": "snake_case alias of RadioGroup."
-  }
+    "appicon": "Imperal extension icon atom rendered via ImperalUIProvider.appIconRenderer.",
+    "bulkupload": "Multi-file upload variant used by extensions that upload batches.",
+    "row": "Legacy alias for stack with direction=row.",
+    "column": "Legacy alias for stack with direction=column.",
+    "data_table": "Snake-case alias for datatable.",
+    "radio_group": "Snake-case alias for radiogroup.",
+    "workspace_shell": "Snake-case alias for workspaceshell.",
+    "message_feed": "Snake-case alias for messagefeed.",
+    "message_composer": "Snake-case alias for messagecomposer.",
+    "gate_card": "Snake-case alias for gatecard.",
+    "diff_view": "Snake-case alias for diffview.",
+    "morphingcard": "CamelCase alias for morphingstate.",
+    "morphing_state": "Snake-case alias for morphingstate.",
+    "morphing_card": "Snake-case alias for morphingstate."
+  },
+  "kernelOwnedFields": {
+    "button": [
+      "requires_panel_release"
+    ],
+    "gatecard": [
+      "confirmation_id",
+      "action",
+      "app_id",
+      "params",
+      "user_id",
+      "status",
+      "created_at",
+      "ttl",
+      "requires_panel_release",
+      "released_via",
+      "released_at"
+    ],
+    "canvas": [
+      "building",
+      "version",
+      "built_at",
+      "age_s",
+      "fresh",
+      "counts",
+      "first",
+      "board_version",
+      "board_names",
+      "nodes[].id",
+      "nodes[].kind",
+      "nodes[].surface",
+      "nodes[].name",
+      "nodes[].title",
+      "nodes[].state",
+      "nodes[].task",
+      "nodes[].done",
+      "nodes[].all",
+      "nodes[].need",
+      "nodes[].needs",
+      "nodes[].error",
+      "nodes[].project",
+      "nodes[].moved_at",
+      "nodes[].online",
+      "nodes[].mode",
+      "nodes[].control",
+      "nodes[].label",
+      "links[].id",
+      "links[].from",
+      "links[].to",
+      "links[].about",
+      "links[].expects",
+      "links[].at"
+    ],
+    "header": [
+      "status_summary"
+    ],
+    "agentpresence": [
+      "status",
+      "action",
+      "need",
+      "needs",
+      "progress"
+    ],
+    "messagefeed": [
+      "has_more",
+      "next_before_seq",
+      "messages[].id",
+      "messages[].seq",
+      "messages[].role",
+      "messages[].kind",
+      "messages[].surface",
+      "messages[].content",
+      "messages[].ts"
+    ],
+    "timeline": [
+      "turns",
+      "active_tasks",
+      "processes"
+    ],
+    "stage": [
+      "status",
+      "telemetry",
+      "receipt"
+    ]
+  },
+  "clientEvents": [
+    "workspace.view.change",
+    "workspace.dock.toggle",
+    "message.load_more",
+    "message.send",
+    "gate.decide",
+    "canvas.node.select",
+    "canvas.node.move",
+    "canvas.pair.upsert",
+    "canvas.pair.delete",
+    "canvas.layout.auto",
+    "tabs.change",
+    "slideover.close",
+    "task.cancel"
+  ]
 }

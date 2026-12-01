@@ -1,0 +1,2235 @@
+{
+  "catalogVersion": 1,
+  "contractVersion": 2,
+  "sdkVersionTested": "6.16.0",
+  "summary": {
+    "totalVisualTypes": 62,
+    "stableCount": 61,
+    "deprecatedCount": 1,
+    "aliasCount": 14,
+    "clientEventsCount": 13
+  },
+  "clientEvents": [
+    "workspace.view.change",
+    "workspace.dock.toggle",
+    "message.load_more",
+    "message.send",
+    "gate.decide",
+    "canvas.node.select",
+    "canvas.node.move",
+    "canvas.pair.upsert",
+    "canvas.pair.delete",
+    "canvas.layout.auto",
+    "tabs.change",
+    "slideover.close",
+    "task.cancel"
+  ],
+  "components": [
+    {
+      "type": "accordion",
+      "sdkName": "Accordion",
+      "category": "layout",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Collapsible disclosure sections for secondary details or FAQs.",
+      "when_not_to_use": "Do not use for primary peer navigation; use Tabs instead.",
+      "props": {
+        "sections": "Array<{ title: string; content: UINode | UINode[] }>"
+      },
+      "example": {
+        "type": "Accordion",
+        "props": {
+          "sections": [
+            {
+              "title": "Details",
+              "content": {
+                "type": "Text",
+                "props": {
+                  "content": "Body"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "agentpresence",
+      "sdkName": "AgentPresence",
+      "category": "feedback",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [
+        "status",
+        "action",
+        "need",
+        "needs",
+        "progress"
+      ],
+      "forbiddenAncestors": [],
+      "when_to_use": "Show live agent work/wait/fail/idle status, task, progress, and pending human need.",
+      "when_not_to_use": "Do not invent status values outside work|wait|fail|idle; kernel fills status/need/progress.",
+      "props": {
+        "status": "'work' | 'wait' | 'fail' | 'idle' (kernel-owned)",
+        "action": "string (kernel-owned)",
+        "need": "string (kernel-owned)",
+        "needs": "number (kernel-owned)",
+        "progress": "number | null (kernel-owned)",
+        "avatar": "string"
+      },
+      "example": {
+        "type": "AgentPresence",
+        "props": {
+          "avatar": "webbee"
+        }
+      }
+    },
+    {
+      "type": "alert",
+      "sdkName": "Alert",
+      "category": "feedback",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Inline contextual banner for info, success, warning, or error notices.",
+      "when_not_to_use": "Do not use for blocking approval gates; use GateCard instead.",
+      "props": {
+        "type": "'info' | 'success' | 'warning' | 'error'",
+        "title": "string",
+        "message": "string"
+      },
+      "example": {
+        "type": "Alert",
+        "props": {
+          "type": "info",
+          "title": "Status",
+          "message": "Connected."
+        }
+      }
+    },
+    {
+      "type": "audio",
+      "sdkName": "Audio",
+      "category": "media",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Embed an audio recording with playback controls.",
+      "when_not_to_use": "Do not use javascript: or data: URLs.",
+      "props": {
+        "src": "string (https:// or /)",
+        "title": "string",
+        "controls": "boolean"
+      },
+      "example": {
+        "type": "Audio",
+        "props": {
+          "src": "https://example.com/audio.mp3",
+          "title": "Clip",
+          "controls": true
+        }
+      }
+    },
+    {
+      "type": "avatar",
+      "sdkName": "Avatar",
+      "category": "media",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Compact person or agent visual identifier.",
+      "when_not_to_use": "Do not use for large content photos; use Image instead.",
+      "props": {
+        "src": "string",
+        "fallback": "string",
+        "size": "'sm' | 'md' | 'lg'"
+      },
+      "example": {
+        "type": "Avatar",
+        "props": {
+          "fallback": "AI",
+          "size": "md"
+        }
+      }
+    },
+    {
+      "type": "badge",
+      "sdkName": "Badge",
+      "category": "feedback",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Short status tag, count, or category label (1-3 words).",
+      "when_not_to_use": "Do not use for interactive buttons or long sentences.",
+      "props": {
+        "label": "string",
+        "color": "string",
+        "variant": "string"
+      },
+      "example": {
+        "type": "Badge",
+        "props": {
+          "label": "Active",
+          "color": "green"
+        }
+      }
+    },
+    {
+      "type": "button",
+      "sdkName": "Button",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [
+        "requires_panel_release"
+      ],
+      "forbiddenAncestors": [
+        "button"
+      ],
+      "when_to_use": "Trigger an action or submit a form; requires_panel_release is kernel/gateway-owned.",
+      "when_not_to_use": "Never nest Button inside Button; do not set requires_panel_release from author trees.",
+      "props": {
+        "label": "string",
+        "variant": "'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'",
+        "on_click": "ActionSpec",
+        "disabled": "boolean",
+        "loading": "boolean",
+        "requires_panel_release": "boolean (kernel-owned)"
+      },
+      "example": {
+        "type": "Button",
+        "props": {
+          "label": "Refresh",
+          "variant": "primary"
+        }
+      }
+    },
+    {
+      "type": "canvas",
+      "sdkName": "Canvas",
+      "category": "canvas",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [
+        "building",
+        "version",
+        "built_at",
+        "age_s",
+        "fresh",
+        "counts",
+        "first",
+        "board_version",
+        "board_names",
+        "nodes[].id",
+        "nodes[].kind",
+        "nodes[].surface",
+        "nodes[].name",
+        "nodes[].title",
+        "nodes[].state",
+        "nodes[].task",
+        "nodes[].done",
+        "nodes[].all",
+        "nodes[].need",
+        "nodes[].needs",
+        "nodes[].error",
+        "nodes[].project",
+        "nodes[].moved_at",
+        "nodes[].online",
+        "nodes[].mode",
+        "nodes[].control",
+        "nodes[].label",
+        "links[].id",
+        "links[].from",
+        "links[].to",
+        "links[].about",
+        "links[].expects",
+        "links[].at"
+      ],
+      "forbiddenAncestors": [],
+      "when_to_use": "Interactive multi-agent work board with nodes, directional links (+N bundling), pair frames, and drag/zoom.",
+      "when_not_to_use": "Do not use for static topology graphs; use Graph instead. Live node/link/board meta fields are kernel-owned.",
+      "props": {
+        "nodes": "CanvasNode[] (kernel-owned fields)",
+        "links": "CanvasLink[] (kernel-owned fields)",
+        "building": "boolean (kernel-owned)",
+        "board": "{ id?: string; agents: Record<string, { x: number; y: number }>; pairs: CanvasPair[] }",
+        "selected_node_id": "string",
+        "interactive": "boolean",
+        "show_controls": "boolean",
+        "on_node_click": "canvas.node.select",
+        "on_node_move": "canvas.node.move",
+        "on_pair_upsert": "canvas.pair.upsert",
+        "on_pair_delete": "canvas.pair.delete",
+        "on_auto_layout": "canvas.layout.auto"
+      },
+      "example": {
+        "type": "Canvas",
+        "props": {
+          "interactive": true,
+          "show_controls": true,
+          "nodes": [],
+          "links": []
+        }
+      }
+    },
+    {
+      "type": "card",
+      "sdkName": "Card",
+      "category": "layout",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Group a single cohesive unit of content on surface-1.",
+      "when_not_to_use": "Avoid nesting Card inside Card; never put WorkspaceShell inside Card.",
+      "props": {
+        "title": "string",
+        "subtitle": "string",
+        "content": "UINode | UINode[]",
+        "children": "UINode[]"
+      },
+      "example": {
+        "type": "Card",
+        "props": {
+          "title": "Summary",
+          "content": {
+            "type": "Text",
+            "props": {
+              "content": "All systems nominal."
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "chart",
+      "sdkName": "Chart",
+      "category": "data",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Plot numeric time-series or categorical comparisons (line, bar, area, pie).",
+      "when_not_to_use": "Do not use for 1-2 scalar KPIs; use Stat/Stats instead.",
+      "props": {
+        "type": "'line' | 'bar' | 'area' | 'pie'",
+        "x_key": "string",
+        "data": "Record<string, unknown>[]"
+      },
+      "example": {
+        "type": "Chart",
+        "props": {
+          "type": "line",
+          "x_key": "label",
+          "data": [
+            {
+              "label": "Mon",
+              "value": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "checkbox",
+      "sdkName": "Checkbox",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Boolean consent or multi-option form checkbox.",
+      "when_not_to_use": "For instant on/off settings prefer Toggle.",
+      "props": {
+        "label": "string",
+        "param_name": "string",
+        "checked": "boolean"
+      },
+      "example": {
+        "type": "Checkbox",
+        "props": {
+          "label": "Include archived",
+          "param_name": "archived",
+          "checked": false
+        }
+      }
+    },
+    {
+      "type": "code",
+      "sdkName": "Code",
+      "category": "media",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Display syntax-highlighted code snippets or command output.",
+      "when_not_to_use": "For file diffs use DiffView instead.",
+      "props": {
+        "language": "string",
+        "content": "string"
+      },
+      "example": {
+        "type": "Code",
+        "props": {
+          "language": "json",
+          "content": "{\"ok\": true}"
+        }
+      }
+    },
+    {
+      "type": "datatable",
+      "sdkName": "DataTable",
+      "category": "data",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [
+        "data_table"
+      ],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Tabular view for >= 3 homogeneous records with structured columns.",
+      "when_not_to_use": "For 2-8 key/value attributes of one object use KeyValue instead.",
+      "props": {
+        "columns": "Column[]",
+        "rows": "Record<string, unknown>[]"
+      },
+      "example": {
+        "type": "DataTable",
+        "props": {
+          "columns": [
+            {
+              "key": "name",
+              "label": "Name"
+            }
+          ],
+          "rows": [
+            {
+              "name": "webbee"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "datepicker",
+      "sdkName": "DatePicker",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Select a calendar date (YYYY-MM-DD).",
+      "when_not_to_use": "Do not use free-text Input for structured dates.",
+      "props": {
+        "label": "string",
+        "value": "string",
+        "param_name": "string"
+      },
+      "example": {
+        "type": "DatePicker",
+        "props": {
+          "placeholder": "Pick date",
+          "value": "2026-12-01"
+        }
+      }
+    },
+    {
+      "type": "dialog",
+      "sdkName": "Dialog",
+      "category": "overlay",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Focused modal confirmation or short task overlay.",
+      "when_not_to_use": "For kernel approval gates use GateCard; for side inspection use SlideOver.",
+      "props": {
+        "title": "string",
+        "content": "string | UINode",
+        "confirm_label": "string",
+        "cancel_label": "string"
+      },
+      "example": {
+        "type": "Dialog",
+        "props": {
+          "title": "Notice",
+          "content": "Proceed?",
+          "confirm_label": "OK"
+        }
+      }
+    },
+    {
+      "type": "diffview",
+      "sdkName": "DiffView",
+      "category": "data",
+      "status": "stable",
+      "since": "1.0.0-part1",
+      "aliases": [
+        "diff_view"
+      ],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Show unified code/config file diffs with additions, deletions, hunks, and truncation flag.",
+      "when_not_to_use": "For full file content without changes use Code instead.",
+      "props": {
+        "path": "string (required)",
+        "hunks": "Array<{ header?: string; lines: Array<{ type: \"ctx\"|\"add\"|\"del\"; text: string; old_line?: number; new_line?: number }> }>",
+        "language": "string",
+        "additions": "number",
+        "deletions": "number",
+        "truncated": "boolean"
+      },
+      "example": {
+        "type": "DiffView",
+        "props": {
+          "path": "src/index.ts",
+          "additions": 1,
+          "deletions": 0,
+          "hunks": [
+            {
+              "header": "@@ -1,1 +1,2 @@",
+              "lines": [
+                {
+                  "type": "add",
+                  "text": "export const ok = true;",
+                  "new_line": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "divider",
+      "sdkName": "Divider",
+      "category": "layout",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Subtle horizontal separator between logical groups.",
+      "when_not_to_use": "Do not overuse dividers when whitespace gap suffices.",
+      "props": {
+        "label": "string"
+      },
+      "example": {
+        "type": "Divider",
+        "props": {
+          "label": "Details"
+        }
+      }
+    },
+    {
+      "type": "empty",
+      "sdkName": "Empty",
+      "category": "feedback",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Honest empty-state placeholder when a list or view has zero items.",
+      "when_not_to_use": "Do not use for errors (use Error) or loading states (use Loading).",
+      "props": {
+        "message": "string",
+        "icon": "string"
+      },
+      "example": {
+        "type": "Empty",
+        "props": {
+          "message": "No items yet",
+          "icon": "Inbox"
+        }
+      }
+    },
+    {
+      "type": "error",
+      "sdkName": "Error",
+      "category": "feedback",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Display a failed load or unrecoverable block error with recovery details.",
+      "when_not_to_use": "For non-blocking warnings use Alert.",
+      "props": {
+        "title": "string",
+        "message": "string"
+      },
+      "example": {
+        "type": "Error",
+        "props": {
+          "title": "Load failed",
+          "message": "Retry in a moment."
+        }
+      }
+    },
+    {
+      "type": "fileupload",
+      "sdkName": "FileUpload",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Upload one or more files with MIME/size constraints.",
+      "when_not_to_use": "Do not use for plain text input.",
+      "props": {
+        "accept": "string",
+        "max_size_mb": "number"
+      },
+      "example": {
+        "type": "FileUpload",
+        "props": {
+          "accept": "image/*",
+          "max_size_mb": 5
+        }
+      }
+    },
+    {
+      "type": "form",
+      "sdkName": "Form",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [
+        "button",
+        "form"
+      ],
+      "when_to_use": "Collect structured user inputs and submit as a single action.",
+      "when_not_to_use": "Never nest Form inside Form or inside Button.",
+      "props": {
+        "submit_label": "string",
+        "action": "string",
+        "children": "UINode[]"
+      },
+      "example": {
+        "type": "Form",
+        "props": {
+          "submit_label": "Save",
+          "action": "save",
+          "children": [
+            {
+              "type": "Input",
+              "props": {
+                "param_name": "name",
+                "placeholder": "Name"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "gatecard",
+      "sdkName": "GateCard",
+      "category": "governance",
+      "status": "stable",
+      "since": "1.0.0-part1",
+      "aliases": [
+        "gate_card"
+      ],
+      "kernelOwnedFields": [
+        "confirmation_id",
+        "action",
+        "app_id",
+        "params",
+        "user_id",
+        "status",
+        "created_at",
+        "ttl",
+        "requires_panel_release",
+        "released_via",
+        "released_at"
+      ],
+      "forbiddenAncestors": [],
+      "when_to_use": "Canonical human-approval gate card backed by /v1/confirmations.",
+      "when_not_to_use": "Confirmation fields are kernel-owned; never forge status/confirmation_id from author trees.",
+      "props": {
+        "confirmation_id": "string (kernel-owned)",
+        "action": "string (kernel-owned)",
+        "app_id": "string (kernel-owned)",
+        "params": "Record<string, unknown> (kernel-owned)",
+        "user_id": "string (kernel-owned)",
+        "status": "'pending' | 'approved' | 'rejected' | 'expired' (kernel-owned)",
+        "created_at": "string (kernel-owned)",
+        "ttl": "number (kernel-owned)",
+        "requires_panel_release": "boolean (kernel-owned)",
+        "released_via": "string (kernel-owned)",
+        "released_at": "string (kernel-owned)",
+        "human_only": "boolean (host-derived)",
+        "on_decide": "gate.decide"
+      },
+      "example": {
+        "type": "GateCard",
+        "props": {
+          "human_only": true,
+          "on_decide": "gate.decide"
+        }
+      }
+    },
+    {
+      "type": "ghost",
+      "sdkName": "Ghost",
+      "category": "feedback",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Subtle preview or muted ghost container for tentative/placeholder UI.",
+      "when_not_to_use": "Do not use for primary interactive controls.",
+      "props": {
+        "label": "string",
+        "children": "UINode[]"
+      },
+      "example": {
+        "type": "Ghost",
+        "props": {
+          "label": "Preview"
+        }
+      }
+    },
+    {
+      "type": "graph",
+      "sdkName": "Graph",
+      "category": "data",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Visualize general node-edge network topology (Cytoscape).",
+      "when_not_to_use": "For interactive multi-agent room boards use Canvas instead.",
+      "props": {
+        "nodes": "GraphNode[]",
+        "edges": "GraphEdge[]"
+      },
+      "example": {
+        "type": "Graph",
+        "props": {
+          "nodes": [
+            {
+              "id": "a",
+              "label": "A"
+            }
+          ],
+          "edges": []
+        }
+      }
+    },
+    {
+      "type": "grid",
+      "sdkName": "Grid",
+      "category": "layout",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Responsive multi-column card or field grid.",
+      "when_not_to_use": "For 1D row/column alignment use Stack.",
+      "props": {
+        "columns": "number",
+        "gap": "number",
+        "children": "UINode[]"
+      },
+      "example": {
+        "type": "Grid",
+        "props": {
+          "columns": 2,
+          "children": [
+            {
+              "type": "Text",
+              "props": {
+                "content": "A"
+              }
+            },
+            {
+              "type": "Text",
+              "props": {
+                "content": "B"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "header",
+      "sdkName": "Header",
+      "category": "layout",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [
+        "status_summary"
+      ],
+      "forbiddenAncestors": [],
+      "when_to_use": "Page, section, or workspace room header with optional icon, status_summary, badges, and actions.",
+      "when_not_to_use": "status_summary is kernel-owned; do not put large tables inside Header.",
+      "props": {
+        "text": "string",
+        "level": "1 | 2 | 3 | 4",
+        "subtitle": "string",
+        "icon": "string",
+        "status_summary": "string (kernel-owned)",
+        "badges": "Array<{ label: string; color?: string }>",
+        "actions": "UINode[]"
+      },
+      "example": {
+        "type": "Header",
+        "props": {
+          "text": "Workspace",
+          "level": 2,
+          "subtitle": "Active session"
+        }
+      }
+    },
+    {
+      "type": "html",
+      "sdkName": "Html",
+      "category": "media",
+      "status": "deprecated",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Deprecated legacy raw HTML container for existing 0.2.6 extensions only (sanitized at runtime).",
+      "when_not_to_use": "Never emit html in new AI-authored trees; use Markdown, Card, KeyValue, or Stack instead.",
+      "props": {
+        "content": "string (sanitized)"
+      },
+      "example": {
+        "type": "Html",
+        "props": {
+          "content": "<p>Legacy</p>"
+        }
+      }
+    },
+    {
+      "type": "icon",
+      "sdkName": "Icon",
+      "category": "media",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Render a Lucide vector icon by name.",
+      "when_not_to_use": "Do not use raw SVG strings.",
+      "props": {
+        "name": "string",
+        "size": "number"
+      },
+      "example": {
+        "type": "Icon",
+        "props": {
+          "name": "Check",
+          "size": 16
+        }
+      }
+    },
+    {
+      "type": "image",
+      "sdkName": "Image",
+      "category": "media",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Display an image with alt text and optional caption.",
+      "when_not_to_use": "Never use javascript: URLs.",
+      "props": {
+        "src": "string",
+        "alt": "string",
+        "width": "number",
+        "height": "number",
+        "caption": "string"
+      },
+      "example": {
+        "type": "Image",
+        "props": {
+          "src": "https://placehold.co/120x80",
+          "alt": "Preview"
+        }
+      }
+    },
+    {
+      "type": "input",
+      "sdkName": "Input",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Single-line text, email, number, or password field.",
+      "when_not_to_use": "For multiline text use TextArea; for chat input use MessageComposer.",
+      "props": {
+        "label": "string",
+        "placeholder": "string",
+        "value": "string",
+        "param_name": "string",
+        "type": "string"
+      },
+      "example": {
+        "type": "Input",
+        "props": {
+          "label": "Host",
+          "placeholder": "example.com",
+          "param_name": "host"
+        }
+      }
+    },
+    {
+      "type": "keyvalue",
+      "sdkName": "KeyValue",
+      "category": "data",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Display 2-8 structured attribute pairs of a single entity.",
+      "when_not_to_use": "For >= 3 homogeneous rows use DataTable instead.",
+      "props": {
+        "items": "Array<{ key: string; value: string }>"
+      },
+      "example": {
+        "type": "KeyValue",
+        "props": {
+          "items": [
+            {
+              "key": "Status",
+              "value": "Ready"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "link",
+      "sdkName": "Link",
+      "category": "navigation",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Navigate to an internal Imperal route, https:// URL, or mailto: address.",
+      "when_not_to_use": "Never use javascript:, data:, or vbscript: URLs.",
+      "props": {
+        "label": "string",
+        "href": "string"
+      },
+      "example": {
+        "type": "Link",
+        "props": {
+          "label": "Docs",
+          "href": "https://docs.imperal.io"
+        }
+      }
+    },
+    {
+      "type": "list",
+      "sdkName": "List",
+      "category": "data",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Vertical list of concise items with title, subtitle, and optional actions.",
+      "when_not_to_use": "For multi-column sortable data use DataTable.",
+      "props": {
+        "items": "Array<{ id?: string; title: string; subtitle?: string }>"
+      },
+      "example": {
+        "type": "List",
+        "props": {
+          "items": [
+            {
+              "id": "1",
+              "title": "First item"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "loading",
+      "sdkName": "Loading",
+      "category": "feedback",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Indicate an in-flight load with an optional message.",
+      "when_not_to_use": "Do not leave Loading without a fallback when loading fails.",
+      "props": {
+        "message": "string"
+      },
+      "example": {
+        "type": "Loading",
+        "props": {
+          "message": "Loading…"
+        }
+      }
+    },
+    {
+      "type": "markdown",
+      "sdkName": "Markdown",
+      "category": "media",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Rich formatted text, headings, lists, links, and inline code.",
+      "when_not_to_use": "Do not embed raw script tags or replace structured forms with Markdown.",
+      "props": {
+        "content": "string"
+      },
+      "example": {
+        "type": "Markdown",
+        "props": {
+          "content": "**Ready** to inspect."
+        }
+      }
+    },
+    {
+      "type": "menu",
+      "sdkName": "Menu",
+      "category": "navigation",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Compact dropdown list of secondary actions.",
+      "when_not_to_use": "Do not hide the single primary CTA inside a Menu.",
+      "props": {
+        "items": "Array<{ label: string; action?: string }>"
+      },
+      "example": {
+        "type": "Menu",
+        "props": {
+          "items": [
+            {
+              "label": "Inspect"
+            },
+            {
+              "label": "Copy ID"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "messagecomposer",
+      "sdkName": "MessageComposer",
+      "category": "conversation",
+      "status": "stable",
+      "since": "1.0.0-part1",
+      "aliases": [
+        "message_composer"
+      ],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Unified room/chat message input emitting message.send with optional attachments.",
+      "when_not_to_use": "Do not use for multi-field settings forms; use Form instead.",
+      "props": {
+        "on_send": "message.send",
+        "placeholder": "string",
+        "disabled": "boolean",
+        "sending": "boolean",
+        "allow_attachments": "boolean"
+      },
+      "example": {
+        "type": "MessageComposer",
+        "props": {
+          "on_send": "message.send",
+          "placeholder": "Write a message…"
+        }
+      }
+    },
+    {
+      "type": "messagefeed",
+      "sdkName": "MessageFeed",
+      "category": "conversation",
+      "status": "stable",
+      "since": "1.0.0-part1",
+      "aliases": [
+        "message_feed"
+      ],
+      "kernelOwnedFields": [
+        "has_more",
+        "next_before_seq",
+        "messages[].id",
+        "messages[].seq",
+        "messages[].role",
+        "messages[].kind",
+        "messages[].surface",
+        "messages[].content",
+        "messages[].ts"
+      ],
+      "forbiddenAncestors": [],
+      "when_to_use": "Conversation timeline displaying messages (text/tool/note/system), nested cards, and pagination via message.load_more.",
+      "when_not_to_use": "Message records and pagination cursors are kernel-owned; never put WorkspaceShell inside MessageFeed.",
+      "props": {
+        "messages": "MessageItem[] (kernel-owned fields)",
+        "conversation_id": "string",
+        "has_more": "boolean (kernel-owned)",
+        "next_before_seq": "number (kernel-owned)",
+        "loading_more": "boolean",
+        "on_load_more": "message.load_more"
+      },
+      "example": {
+        "type": "MessageFeed",
+        "props": {
+          "conversation_id": "conv-1",
+          "messages": [],
+          "on_load_more": "message.load_more"
+        }
+      }
+    },
+    {
+      "type": "morphingstate",
+      "sdkName": "MorphingState",
+      "category": "feedback",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [
+        "morphing_card",
+        "morphing_state",
+        "morphingcard"
+      ],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Adaptive state card that transitions across urgency/risk/cognitive summary phases with affordances.",
+      "when_not_to_use": "Do not hardcode locale strings when confirm_label can be provided.",
+      "props": {
+        "context": "string",
+        "summary": "string",
+        "urgency": "string",
+        "risk": "string",
+        "confirm_label": "string"
+      },
+      "example": {
+        "type": "MorphingState",
+        "props": {
+          "context": "deploy",
+          "summary": "Waiting for review",
+          "confirm_label": "Confirm"
+        }
+      }
+    },
+    {
+      "type": "multiselect",
+      "sdkName": "MultiSelect",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Pick multiple values from a bounded option list.",
+      "when_not_to_use": "For single selection use Select; for free-form tags use TagInput.",
+      "props": {
+        "options": "Array<{ label: string; value: string }>",
+        "values": "string[]",
+        "placeholder": "string"
+      },
+      "example": {
+        "type": "MultiSelect",
+        "props": {
+          "placeholder": "Pick tags",
+          "options": [
+            {
+              "label": "Alpha",
+              "value": "a"
+            }
+          ],
+          "values": [
+            "a"
+          ]
+        }
+      }
+    },
+    {
+      "type": "page",
+      "sdkName": "Page",
+      "category": "layout",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Top-level extension screen container with title, subtitle, and children.",
+      "when_not_to_use": "For multi-view workspace rooms use WorkspaceShell.",
+      "props": {
+        "title": "string",
+        "subtitle": "string",
+        "children": "UINode[]"
+      },
+      "example": {
+        "type": "Page",
+        "props": {
+          "title": "Overview",
+          "children": [
+            {
+              "type": "Text",
+              "props": {
+                "content": "Ready."
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "progress",
+      "sdkName": "Progress",
+      "category": "feedback",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Show bounded 0-100 completion progress with label.",
+      "when_not_to_use": "For indeterminate wait use Loading.",
+      "props": {
+        "value": "number (0..100)",
+        "label": "string",
+        "variant": "string"
+      },
+      "example": {
+        "type": "Progress",
+        "props": {
+          "value": 65,
+          "label": "Syncing"
+        }
+      }
+    },
+    {
+      "type": "radiogroup",
+      "sdkName": "RadioGroup",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [
+        "radio_group"
+      ],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Mutually exclusive choice among 2-5 visible options.",
+      "when_not_to_use": "For >5 options use Select.",
+      "props": {
+        "options": "Array<{ label: string; value: string }>",
+        "value": "string",
+        "param_name": "string"
+      },
+      "example": {
+        "type": "RadioGroup",
+        "props": {
+          "param_name": "mode",
+          "value": "fast",
+          "options": [
+            {
+              "label": "Fast",
+              "value": "fast"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "richeditor",
+      "sdkName": "RichEditor",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Rich-text document or email body editing (TipTap).",
+      "when_not_to_use": "For short chat replies use MessageComposer; for plain text use TextArea.",
+      "props": {
+        "content": "string",
+        "placeholder": "string"
+      },
+      "example": {
+        "type": "RichEditor",
+        "props": {
+          "content": "<p>Draft</p>",
+          "placeholder": "Write…"
+        }
+      }
+    },
+    {
+      "type": "section",
+      "sdkName": "Section",
+      "category": "layout",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Named content group inside a Page or view.",
+      "when_not_to_use": "Do not stack empty Section wrappers.",
+      "props": {
+        "title": "string",
+        "children": "UINode[]"
+      },
+      "example": {
+        "type": "Section",
+        "props": {
+          "title": "Settings",
+          "children": [
+            {
+              "type": "Text",
+              "props": {
+                "content": "Configured."
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "select",
+      "sdkName": "Select",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Single-choice dropdown from a known list of options.",
+      "when_not_to_use": "For multiple choices use MultiSelect.",
+      "props": {
+        "options": "Array<{ label: string; value: string }>",
+        "value": "string",
+        "placeholder": "string"
+      },
+      "example": {
+        "type": "Select",
+        "props": {
+          "placeholder": "Choose",
+          "value": "1",
+          "options": [
+            {
+              "label": "One",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "slideover",
+      "sdkName": "SlideOver",
+      "category": "overlay",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Contextual side inspector in modal overlay or docked mode.",
+      "when_not_to_use": "Never nest WorkspaceShell inside SlideOver.",
+      "props": {
+        "title": "string",
+        "open": "boolean",
+        "mode": "'modal' | 'dock'",
+        "on_close": "slideover.close",
+        "children": "UINode[]"
+      },
+      "example": {
+        "type": "SlideOver",
+        "props": {
+          "title": "Inspector",
+          "open": true,
+          "mode": "dock",
+          "children": [
+            {
+              "type": "Text",
+              "props": {
+                "content": "Details"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "slider",
+      "sdkName": "Slider",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Adjust a bounded numeric value along a continuous or stepped range.",
+      "when_not_to_use": "For exact arbitrary numbers use Input.",
+      "props": {
+        "min": "number",
+        "max": "number",
+        "value": "number",
+        "step": "number",
+        "label": "string"
+      },
+      "example": {
+        "type": "Slider",
+        "props": {
+          "min": 0,
+          "max": 100,
+          "value": 40,
+          "step": 1,
+          "label": "Limit"
+        }
+      }
+    },
+    {
+      "type": "stack",
+      "sdkName": "Stack",
+      "category": "layout",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [
+        "column",
+        "row"
+      ],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "1D horizontal or vertical flex container with consistent spacing.",
+      "when_not_to_use": "Prefer Stack(direction=\"row\"|\"column\") over deprecated row/column aliases.",
+      "props": {
+        "direction": "'row' | 'column'",
+        "gap": "number",
+        "children": "UINode[]"
+      },
+      "example": {
+        "type": "Stack",
+        "props": {
+          "direction": "row",
+          "gap": 2,
+          "children": [
+            {
+              "type": "Badge",
+              "props": {
+                "label": "A"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "stage",
+      "sdkName": "Stage",
+      "category": "feedback",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [
+        "status",
+        "telemetry",
+        "receipt"
+      ],
+      "forbiddenAncestors": [],
+      "when_to_use": "Compact live execution HUD showing command, status, telemetry, receipt, and children.",
+      "when_not_to_use": "Live status/telemetry/receipt fields are kernel-owned.",
+      "props": {
+        "id": "string",
+        "title": "string",
+        "command": "string",
+        "status": "string (kernel-owned)",
+        "telemetry": "object (kernel-owned)",
+        "receipt": "object (kernel-owned)",
+        "children": "UINode[]"
+      },
+      "example": {
+        "type": "Stage",
+        "props": {
+          "title": "Build",
+          "command": "npm run check"
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "sdkName": "Stat",
+      "category": "data",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Highlight a single headline metric with optional trend.",
+      "when_not_to_use": "Wrap multiple Stats inside Stats.",
+      "props": {
+        "label": "string",
+        "value": "string | number",
+        "trend": "string"
+      },
+      "example": {
+        "type": "Stat",
+        "props": {
+          "label": "Active",
+          "value": "12",
+          "trend": "+2"
+        }
+      }
+    },
+    {
+      "type": "stats",
+      "sdkName": "Stats",
+      "category": "data",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Responsive row/grid of 2-6 Stat KPI cards.",
+      "when_not_to_use": "Do not place arbitrary forms inside Stats.",
+      "props": {
+        "columns": "number",
+        "children": "Stat[]"
+      },
+      "example": {
+        "type": "Stats",
+        "props": {
+          "columns": 2,
+          "children": [
+            {
+              "type": "Stat",
+              "props": {
+                "label": "Nodes",
+                "value": "4"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "tabs",
+      "sdkName": "Tabs",
+      "category": "navigation",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Switch between peer views or panels with controlled active_tab, badges, dot_tone, overflow collapse, and trailing_action.",
+      "when_not_to_use": "Keep tabs on one row using overflow=\"collapse\" rather than wrapping.",
+      "props": {
+        "tabs": "Array<{ id?: string; label: string; badge?: string | number; dot_tone?: string; content?: UINode }>",
+        "active_tab": "string",
+        "overflow": "'collapse' | 'scroll'",
+        "trailing_action": "UINode",
+        "on_change": "tabs.change"
+      },
+      "example": {
+        "type": "Tabs",
+        "props": {
+          "overflow": "collapse",
+          "tabs": [
+            {
+              "id": "a",
+              "label": "Overview",
+              "content": {
+                "type": "Text",
+                "props": {
+                  "content": "Tab A"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "taginput",
+      "sdkName": "TagInput",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Enter or remove free-form short string tags.",
+      "when_not_to_use": "For fixed option sets use MultiSelect.",
+      "props": {
+        "placeholder": "string",
+        "values": "string[]"
+      },
+      "example": {
+        "type": "TagInput",
+        "props": {
+          "placeholder": "Add tag…",
+          "values": [
+            "v1"
+          ]
+        }
+      }
+    },
+    {
+      "type": "text",
+      "sdkName": "Text",
+      "category": "media",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Plain single-style text paragraph, caption, or muted note.",
+      "when_not_to_use": "For formatted rich prose with links/code use Markdown.",
+      "props": {
+        "content": "string",
+        "variant": "'body' | 'muted' | 'caption' | 'heading'"
+      },
+      "example": {
+        "type": "Text",
+        "props": {
+          "content": "Ready.",
+          "variant": "body"
+        }
+      }
+    },
+    {
+      "type": "textarea",
+      "sdkName": "TextArea",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Multiline plain text input inside forms.",
+      "when_not_to_use": "For room/chat message sending use MessageComposer.",
+      "props": {
+        "placeholder": "string",
+        "value": "string",
+        "rows": "number"
+      },
+      "example": {
+        "type": "TextArea",
+        "props": {
+          "placeholder": "Notes…",
+          "rows": 3
+        }
+      }
+    },
+    {
+      "type": "timeline",
+      "sdkName": "Timeline",
+      "category": "data",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [
+        "turns",
+        "active_tasks",
+        "processes"
+      ],
+      "forbiddenAncestors": [],
+      "when_to_use": "Chronological list of events or Ops turns, active tasks (with task.cancel), and processes.",
+      "when_not_to_use": "Live turns/active_tasks/processes are kernel-owned.",
+      "props": {
+        "items": "Array<{ title: string; description?: string }>",
+        "turns": "TimelineTurn[] (kernel-owned)",
+        "active_tasks": "ActiveTask[] (kernel-owned)",
+        "processes": "ProcessData[] (kernel-owned)",
+        "on_cancel_task": "task.cancel"
+      },
+      "example": {
+        "type": "Timeline",
+        "props": {
+          "items": [
+            {
+              "title": "Started",
+              "description": "09:00"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "toggle",
+      "sdkName": "Toggle",
+      "category": "form",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Immediate binary on/off preference switch.",
+      "when_not_to_use": "For deferred form submission checkboxes use Checkbox.",
+      "props": {
+        "label": "string",
+        "value": "boolean"
+      },
+      "example": {
+        "type": "Toggle",
+        "props": {
+          "label": "Auto-sync",
+          "value": true
+        }
+      }
+    },
+    {
+      "type": "tooltip",
+      "sdkName": "Tooltip",
+      "category": "overlay",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Short clarifying hint attached to a control or icon.",
+      "when_not_to_use": "Do not put essential instructions or buttons inside Tooltip.",
+      "props": {
+        "content": "string",
+        "children": "UINode[]"
+      },
+      "example": {
+        "type": "Tooltip",
+        "props": {
+          "content": "More info",
+          "children": [
+            {
+              "type": "Badge",
+              "props": {
+                "label": "?"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "tree",
+      "sdkName": "Tree",
+      "category": "data",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Hierarchical folder, file, or nested resource explorer.",
+      "when_not_to_use": "For flat lists use List.",
+      "props": {
+        "nodes": "Array<{ label: string; children?: TreeNode[] }>"
+      },
+      "example": {
+        "type": "Tree",
+        "props": {
+          "nodes": [
+            {
+              "label": "src",
+              "children": [
+                {
+                  "label": "index.ts"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "video",
+      "sdkName": "Video",
+      "category": "media",
+      "status": "stable",
+      "since": "0.2.6",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Embed a video player with playback controls.",
+      "when_not_to_use": "Never use javascript: or data: URLs.",
+      "props": {
+        "src": "string (https:// or /)",
+        "controls": "boolean",
+        "width": "number"
+      },
+      "example": {
+        "type": "Video",
+        "props": {
+          "src": "https://example.com/demo.mp4",
+          "controls": true,
+          "width": 320
+        }
+      }
+    },
+    {
+      "type": "workspaceshell",
+      "sdkName": "WorkspaceShell",
+      "category": "shell",
+      "status": "stable",
+      "since": "1.0.0-part1",
+      "aliases": [
+        "workspace_shell"
+      ],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [
+        "button",
+        "card",
+        "dialog",
+        "form",
+        "gatecard",
+        "messagefeed",
+        "slideover"
+      ],
+      "when_to_use": "Top-level unified workspace frame with left_rail, header + 4-view switcher (talk|canvas|timeline|files), center slot, and collapsible right_dock.",
+      "when_not_to_use": "Always top-level; never nest WorkspaceShell inside Card, Dialog, SlideOver, Form, Button, GateCard, or MessageFeed.",
+      "props": {
+        "active_view": "'talk' | 'canvas' | 'timeline' | 'files'",
+        "views": "Array<{ id: 'talk' | 'canvas' | 'timeline' | 'files'; label: string; badge?: string | number }>",
+        "header": "UINode",
+        "center": "UINode",
+        "left_rail": "UINode",
+        "right_dock": "UINode",
+        "right_dock_open": "boolean",
+        "on_view_change": "workspace.view.change",
+        "on_toggle_right_dock": "workspace.dock.toggle"
+      },
+      "example": {
+        "type": "WorkspaceShell",
+        "props": {
+          "active_view": "talk",
+          "views": [
+            {
+              "id": "talk",
+              "label": "Talk"
+            },
+            {
+              "id": "canvas",
+              "label": "Canvas"
+            },
+            {
+              "id": "timeline",
+              "label": "Timeline"
+            },
+            {
+              "id": "files",
+              "label": "Files"
+            }
+          ],
+          "header": {
+            "type": "Header",
+            "props": {
+              "text": "Project",
+              "level": 2
+            }
+          },
+          "center": {
+            "type": "Text",
+            "props": {
+              "content": "Ready"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "aiPromptIndex": [
+    {
+      "type": "accordion",
+      "sdkName": "Accordion",
+      "category": "layout",
+      "when_to_use": "Collapsible disclosure sections for secondary details or FAQs."
+    },
+    {
+      "type": "agentpresence",
+      "sdkName": "AgentPresence",
+      "category": "feedback",
+      "when_to_use": "Show live agent work/wait/fail/idle status, task, progress, and pending human need."
+    },
+    {
+      "type": "alert",
+      "sdkName": "Alert",
+      "category": "feedback",
+      "when_to_use": "Inline contextual banner for info, success, warning, or error notices."
+    },
+    {
+      "type": "audio",
+      "sdkName": "Audio",
+      "category": "media",
+      "when_to_use": "Embed an audio recording with playback controls."
+    },
+    {
+      "type": "avatar",
+      "sdkName": "Avatar",
+      "category": "media",
+      "when_to_use": "Compact person or agent visual identifier."
+    },
+    {
+      "type": "badge",
+      "sdkName": "Badge",
+      "category": "feedback",
+      "when_to_use": "Short status tag, count, or category label (1-3 words)."
+    },
+    {
+      "type": "button",
+      "sdkName": "Button",
+      "category": "form",
+      "when_to_use": "Trigger an action or submit a form; requires_panel_release is kernel/gateway-owned."
+    },
+    {
+      "type": "canvas",
+      "sdkName": "Canvas",
+      "category": "canvas",
+      "when_to_use": "Interactive multi-agent work board with nodes, directional links (+N bundling), pair frames, and drag/zoom."
+    },
+    {
+      "type": "card",
+      "sdkName": "Card",
+      "category": "layout",
+      "when_to_use": "Group a single cohesive unit of content on surface-1."
+    },
+    {
+      "type": "chart",
+      "sdkName": "Chart",
+      "category": "data",
+      "when_to_use": "Plot numeric time-series or categorical comparisons (line, bar, area, pie)."
+    },
+    {
+      "type": "checkbox",
+      "sdkName": "Checkbox",
+      "category": "form",
+      "when_to_use": "Boolean consent or multi-option form checkbox."
+    },
+    {
+      "type": "code",
+      "sdkName": "Code",
+      "category": "media",
+      "when_to_use": "Display syntax-highlighted code snippets or command output."
+    },
+    {
+      "type": "datatable",
+      "sdkName": "DataTable",
+      "category": "data",
+      "when_to_use": "Tabular view for >= 3 homogeneous records with structured columns."
+    },
+    {
+      "type": "datepicker",
+      "sdkName": "DatePicker",
+      "category": "form",
+      "when_to_use": "Select a calendar date (YYYY-MM-DD)."
+    },
+    {
+      "type": "dialog",
+      "sdkName": "Dialog",
+      "category": "overlay",
+      "when_to_use": "Focused modal confirmation or short task overlay."
+    },
+    {
+      "type": "diffview",
+      "sdkName": "DiffView",
+      "category": "data",
+      "when_to_use": "Show unified code/config file diffs with additions, deletions, hunks, and truncation flag."
+    },
+    {
+      "type": "divider",
+      "sdkName": "Divider",
+      "category": "layout",
+      "when_to_use": "Subtle horizontal separator between logical groups."
+    },
+    {
+      "type": "empty",
+      "sdkName": "Empty",
+      "category": "feedback",
+      "when_to_use": "Honest empty-state placeholder when a list or view has zero items."
+    },
+    {
+      "type": "error",
+      "sdkName": "Error",
+      "category": "feedback",
+      "when_to_use": "Display a failed load or unrecoverable block error with recovery details."
+    },
+    {
+      "type": "fileupload",
+      "sdkName": "FileUpload",
+      "category": "form",
+      "when_to_use": "Upload one or more files with MIME/size constraints."
+    },
+    {
+      "type": "form",
+      "sdkName": "Form",
+      "category": "form",
+      "when_to_use": "Collect structured user inputs and submit as a single action."
+    },
+    {
+      "type": "gatecard",
+      "sdkName": "GateCard",
+      "category": "governance",
+      "when_to_use": "Canonical human-approval gate card backed by /v1/confirmations."
+    },
+    {
+      "type": "ghost",
+      "sdkName": "Ghost",
+      "category": "feedback",
+      "when_to_use": "Subtle preview or muted ghost container for tentative/placeholder UI."
+    },
+    {
+      "type": "graph",
+      "sdkName": "Graph",
+      "category": "data",
+      "when_to_use": "Visualize general node-edge network topology (Cytoscape)."
+    },
+    {
+      "type": "grid",
+      "sdkName": "Grid",
+      "category": "layout",
+      "when_to_use": "Responsive multi-column card or field grid."
+    },
+    {
+      "type": "header",
+      "sdkName": "Header",
+      "category": "layout",
+      "when_to_use": "Page, section, or workspace room header with optional icon, status_summary, badges, and actions."
+    },
+    {
+      "type": "icon",
+      "sdkName": "Icon",
+      "category": "media",
+      "when_to_use": "Render a Lucide vector icon by name."
+    },
+    {
+      "type": "image",
+      "sdkName": "Image",
+      "category": "media",
+      "when_to_use": "Display an image with alt text and optional caption."
+    },
+    {
+      "type": "input",
+      "sdkName": "Input",
+      "category": "form",
+      "when_to_use": "Single-line text, email, number, or password field."
+    },
+    {
+      "type": "keyvalue",
+      "sdkName": "KeyValue",
+      "category": "data",
+      "when_to_use": "Display 2-8 structured attribute pairs of a single entity."
+    },
+    {
+      "type": "link",
+      "sdkName": "Link",
+      "category": "navigation",
+      "when_to_use": "Navigate to an internal Imperal route, https:// URL, or mailto: address."
+    },
+    {
+      "type": "list",
+      "sdkName": "List",
+      "category": "data",
+      "when_to_use": "Vertical list of concise items with title, subtitle, and optional actions."
+    },
+    {
+      "type": "loading",
+      "sdkName": "Loading",
+      "category": "feedback",
+      "when_to_use": "Indicate an in-flight load with an optional message."
+    },
+    {
+      "type": "markdown",
+      "sdkName": "Markdown",
+      "category": "media",
+      "when_to_use": "Rich formatted text, headings, lists, links, and inline code."
+    },
+    {
+      "type": "menu",
+      "sdkName": "Menu",
+      "category": "navigation",
+      "when_to_use": "Compact dropdown list of secondary actions."
+    },
+    {
+      "type": "messagecomposer",
+      "sdkName": "MessageComposer",
+      "category": "conversation",
+      "when_to_use": "Unified room/chat message input emitting message.send with optional attachments."
+    },
+    {
+      "type": "messagefeed",
+      "sdkName": "MessageFeed",
+      "category": "conversation",
+      "when_to_use": "Conversation timeline displaying messages (text/tool/note/system), nested cards, and pagination via message.load_more."
+    },
+    {
+      "type": "morphingstate",
+      "sdkName": "MorphingState",
+      "category": "feedback",
+      "when_to_use": "Adaptive state card that transitions across urgency/risk/cognitive summary phases with affordances."
+    },
+    {
+      "type": "multiselect",
+      "sdkName": "MultiSelect",
+      "category": "form",
+      "when_to_use": "Pick multiple values from a bounded option list."
+    },
+    {
+      "type": "page",
+      "sdkName": "Page",
+      "category": "layout",
+      "when_to_use": "Top-level extension screen container with title, subtitle, and children."
+    },
+    {
+      "type": "progress",
+      "sdkName": "Progress",
+      "category": "feedback",
+      "when_to_use": "Show bounded 0-100 completion progress with label."
+    },
+    {
+      "type": "radiogroup",
+      "sdkName": "RadioGroup",
+      "category": "form",
+      "when_to_use": "Mutually exclusive choice among 2-5 visible options."
+    },
+    {
+      "type": "richeditor",
+      "sdkName": "RichEditor",
+      "category": "form",
+      "when_to_use": "Rich-text document or email body editing (TipTap)."
+    },
+    {
+      "type": "section",
+      "sdkName": "Section",
+      "category": "layout",
+      "when_to_use": "Named content group inside a Page or view."
+    },
+    {
+      "type": "select",
+      "sdkName": "Select",
+      "category": "form",
+      "when_to_use": "Single-choice dropdown from a known list of options."
+    },
+    {
+      "type": "slideover",
+      "sdkName": "SlideOver",
+      "category": "overlay",
+      "when_to_use": "Contextual side inspector in modal overlay or docked mode."
+    },
+    {
+      "type": "slider",
+      "sdkName": "Slider",
+      "category": "form",
+      "when_to_use": "Adjust a bounded numeric value along a continuous or stepped range."
+    },
+    {
+      "type": "stack",
+      "sdkName": "Stack",
+      "category": "layout",
+      "when_to_use": "1D horizontal or vertical flex container with consistent spacing."
+    },
+    {
+      "type": "stage",
+      "sdkName": "Stage",
+      "category": "feedback",
+      "when_to_use": "Compact live execution HUD showing command, status, telemetry, receipt, and children."
+    },
+    {
+      "type": "stat",
+      "sdkName": "Stat",
+      "category": "data",
+      "when_to_use": "Highlight a single headline metric with optional trend."
+    },
+    {
+      "type": "stats",
+      "sdkName": "Stats",
+      "category": "data",
+      "when_to_use": "Responsive row/grid of 2-6 Stat KPI cards."
+    },
+    {
+      "type": "tabs",
+      "sdkName": "Tabs",
+      "category": "navigation",
+      "when_to_use": "Switch between peer views or panels with controlled active_tab, badges, dot_tone, overflow collapse, and trailing_action."
+    },
+    {
+      "type": "taginput",
+      "sdkName": "TagInput",
+      "category": "form",
+      "when_to_use": "Enter or remove free-form short string tags."
+    },
+    {
+      "type": "text",
+      "sdkName": "Text",
+      "category": "media",
+      "when_to_use": "Plain single-style text paragraph, caption, or muted note."
+    },
+    {
+      "type": "textarea",
+      "sdkName": "TextArea",
+      "category": "form",
+      "when_to_use": "Multiline plain text input inside forms."
+    },
+    {
+      "type": "timeline",
+      "sdkName": "Timeline",
+      "category": "data",
+      "when_to_use": "Chronological list of events or Ops turns, active tasks (with task.cancel), and processes."
+    },
+    {
+      "type": "toggle",
+      "sdkName": "Toggle",
+      "category": "form",
+      "when_to_use": "Immediate binary on/off preference switch."
+    },
+    {
+      "type": "tooltip",
+      "sdkName": "Tooltip",
+      "category": "overlay",
+      "when_to_use": "Short clarifying hint attached to a control or icon."
+    },
+    {
+      "type": "tree",
+      "sdkName": "Tree",
+      "category": "data",
+      "when_to_use": "Hierarchical folder, file, or nested resource explorer."
+    },
+    {
+      "type": "video",
+      "sdkName": "Video",
+      "category": "media",
+      "when_to_use": "Embed a video player with playback controls."
+    },
+    {
+      "type": "workspaceshell",
+      "sdkName": "WorkspaceShell",
+      "category": "shell",
+      "when_to_use": "Top-level unified workspace frame with left_rail, header + 4-view switcher (talk|canvas|timeline|files), center slot, and collapsible right_dock."
+    }
+  ]
+}
