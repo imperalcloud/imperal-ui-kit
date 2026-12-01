@@ -9,7 +9,7 @@ const n = (type: string, props: Record<string, unknown> = {}): UINode => ({ type
 function buildShellTree(params: {
   activeView: 'talk' | 'canvas' | 'timeline' | 'files';
   activeRightTab: string;
-  dockOpen: boolean;
+  dockOpen: boolean | undefined;
   locale: 'ru' | 'en';
   theme: 'dark' | 'light';
 }): UINode {
@@ -113,7 +113,7 @@ function buildShellTree(params: {
     subtitle: 'feat/ui-kit-next-part1',
     mode: 'docked',
     width: 'md',
-    open: params.dockOpen,
+    ...(params.dockOpen !== undefined ? { open: params.dockOpen } : {}),
     on_close: { action: 'call', function: 'workspace.dock.toggle', params: { open: false } },
     children: [
       n('tabs', {
@@ -182,7 +182,7 @@ function buildShellTree(params: {
     left_rail: leftRail,
     center: centerContent,
     right_dock: rightDock,
-    right_dock_open: params.dockOpen,
+    ...(params.dockOpen !== undefined ? { right_dock_open: params.dockOpen } : {}),
     command_bar: {
       placeholder: isRu ? 'Найти действие или вид…' : 'Search action or view…',
       items: [
@@ -301,13 +301,15 @@ function App() {
   const initialStory = (qs.get('story') === 'components' ? 'components' : 'shell') as StoryId;
   const initialTheme = (qs.get('theme') === 'light' ? 'light' : 'dark') as 'dark' | 'light';
   const initialLocale = (qs.get('locale') === 'en' ? 'en' : 'ru') as 'ru' | 'en';
-  const initialDock = qs.get('dock') === 'closed' ? false : true;
+  const initialDockParam = qs.get('dock');
+  const initialDock: boolean | undefined =
+    initialDockParam === 'open' ? true : initialDockParam === 'closed' ? false : undefined;
 
   const [story, setStory] = useState<StoryId>(initialStory);
   const [theme, setTheme] = useState<'dark' | 'light'>(initialTheme);
   const [locale, setLocale] = useState<'ru' | 'en'>(initialLocale);
   const [activeView, setActiveView] = useState<'talk' | 'canvas' | 'timeline' | 'files'>('talk');
-  const [dockOpen, setDockOpen] = useState<boolean>(initialDock);
+  const [dockOpen, setDockOpen] = useState<boolean | undefined>(initialDock);
   const [activeRightTab, setActiveRightTab] = useState<string>('details');
   const [activeWideTab, setActiveWideTab] = useState<string>('overview');
   const [activeNarrowTab, setActiveNarrowTab] = useState<string>('info');
@@ -328,7 +330,7 @@ function App() {
       return;
     }
     if (action.function === 'workspace.dock.toggle') {
-      setDockOpen((prev) => (typeof action.params?.open === 'boolean' ? action.params.open : !prev));
+      setDockOpen((prev) => (typeof action.params?.open === 'boolean' ? action.params.open : !(prev ?? true)));
       return;
     }
     if (action.function === 'demo.right_tab.change' && action.params?.tab_id) {

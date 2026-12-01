@@ -188,5 +188,131 @@
     "tabs.change",
     "slideover.close",
     "task.cancel"
-  ]
+  ],
+  "propEnums": {
+    "workspaceshell": {
+      "active_view": [
+        "talk",
+        "canvas",
+        "timeline",
+        "files"
+      ],
+      "views[].id": [
+        "talk",
+        "canvas",
+        "timeline",
+        "files"
+      ]
+    },
+    "messagefeed": {
+      "messages[].role": [
+        "user",
+        "assistant"
+      ],
+      "messages[].kind": [
+        "request",
+        "steer",
+        "agent",
+        "final",
+        "tool",
+        "note"
+      ]
+    },
+    "diffview": {
+      "hunks[].lines[].kind": [
+        "context",
+        "add",
+        "del"
+      ]
+    },
+    "canvas": {
+      "nodes[].kind": [
+        "session",
+        "automation"
+      ],
+      "nodes[].state": [
+        "work",
+        "wait",
+        "fail",
+        "idle"
+      ],
+      "board.color": [
+        "blue",
+        "violet",
+        "green",
+        "amber",
+        "red",
+        "gray"
+      ]
+    },
+    "header": {
+      "badges[].tone": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ]
+    },
+    "tabs": {
+      "overflow": [
+        "collapse",
+        "scroll"
+      ],
+      "tabs[].dot_tone": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ]
+    },
+    "slideover": {
+      "width": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "mode": [
+        "modal",
+        "docked"
+      ]
+    },
+    "timeline": {
+      "items[].color": [
+        "blue",
+        "green",
+        "red",
+        "amber",
+        "purple",
+        "gray"
+      ],
+      "turns[].steps[].intent": [
+        "read",
+        "write",
+        "destructive"
+      ],
+      "active_tasks[].status": [
+        "running",
+        "promoted",
+        "completed",
+        "failed",
+        "cancelled"
+      ],
+      "processes[].status": [
+        "running",
+        "idle",
+        "error"
+      ]
+    },
+    "agentpresence": {
+      "status": [
+        "work",
+        "wait",
+        "fail",
+        "idle"
+      ]
+    }
+  }
 }

@@ -35,7 +35,7 @@ export const DStat: UIComponent = ({ node }) => {
     label = '',
     value = '',
     trend,
-    trend_direction = 'neutral',
+    trend_direction,
     description,
     icon,
     color,
@@ -49,8 +49,16 @@ export const DStat: UIComponent = ({ node }) => {
     color?: keyof typeof VALUE_COLORS;
   };
 
-  const trendColor = TREND_COLORS[trend_direction] ?? TREND_COLORS.neutral;
-  const TrendIcon = TREND_ICONS[trend_direction] ?? Minus;
+  const resolvedDirection: TrendDirection =
+    trend_direction ??
+    (typeof trend === 'string' && trend.trim().startsWith('+')
+      ? 'up'
+      : typeof trend === 'string' && /^[-−]/.test(trend.trim())
+        ? 'down'
+        : 'neutral');
+
+  const trendColor = TREND_COLORS[resolvedDirection] ?? TREND_COLORS.neutral;
+  const TrendIcon = resolvedDirection === 'neutral' ? null : (TREND_ICONS[resolvedDirection] ?? null);
 
   // Resolve Lucide icon by name (e.g. "Users", "Shield", "Brain")
   const IconComponent = icon ? (icons[icon as keyof typeof icons] ?? null) : null;
@@ -76,7 +84,7 @@ export const DStat: UIComponent = ({ node }) => {
       <div className="flex min-w-0 flex-wrap items-center gap-2 min-h-0">
         {trend && (
           <span className={`flex min-w-0 items-center gap-0.5 break-words text-xs font-medium ${trendColor}`}>
-            <TrendIcon className="h-3 w-3 shrink-0" />
+            {TrendIcon && <TrendIcon className="h-3 w-3 shrink-0" />}
             {trend}
           </span>
         )}

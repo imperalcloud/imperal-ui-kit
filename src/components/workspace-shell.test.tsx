@@ -233,4 +233,86 @@ describe('Step 2.2: DWorkspaceShell, DHeader, DTabs, DSlideOver', () => {
     expect(onAction).toHaveBeenCalledWith({ action: 'call', function: 'canvas.layout.auto' });
     expect(screen.queryByTestId('workspace-command-modal')).toBeNull();
   });
+
+  it('keeps right dock closed by default on compact viewports (<1024px) and opens on toggle', () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('1023px'),
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      const onAction = vi.fn();
+      render(
+        <ImperalUIProvider locale="ru" onAction={onAction}>
+          <DeclarativeRenderer
+            node={n('workspaceshell', {
+              active_view: 'talk',
+              views: [{ id: 'talk', label: 'Разговор' }],
+              header: n('header', { text: 'Пространство' }),
+              center: n('text', { content: 'Лента разговора' }),
+              right_dock: n('slideover', {
+                title: 'Контроль и ворота',
+                mode: 'docked',
+                open: true,
+                children: [n('text', { content: 'Содержимое панели' })],
+              }),
+              on_toggle_right_dock: { action: 'call', function: 'workspace.dock.toggle' },
+            })}
+            onAction={onAction}
+          />
+        </ImperalUIProvider>,
+      );
+
+      expect(screen.queryByTestId('workspace-right-dock')).toBeNull();
+      expect(screen.queryByText('Содержимое панели')).toBeNull();
+
+      fireEvent.click(screen.getByTestId('workspace-toggle-dock'));
+      expect(onAction).toHaveBeenCalledWith({
+        action: 'call',
+        function: 'workspace.dock.toggle',
+        params: { open: true },
+      });
+      expect(screen.getByTestId('workspace-right-dock')).toBeTruthy();
+      expect(screen.getByText('Содержимое панели')).toBeTruthy();
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
+
+  it('infers DStat up/down trend direction from +/- sign and renders no dash icon for neutral', () => {
+    const { container } = render(
+      <ImperalUIProvider locale="ru">
+        <DeclarativeRenderer
+          node={n('grid', {
+            columns: 3,
+            children: [
+              n('stat', { label: 'В работе', value: '2', trend: '+1' }),
+              n('stat', { label: 'Ошибки', value: '1', trend: '-1' }),
+              n('stat', { label: 'Стабильно', value: '3', trend: '0%' }),
+            ],
+          })}
+        />
+      </ImperalUIProvider>,
+    );
+
+    const plusTrend = screen.getByText('+1');
+    expect(plusTrend.className).toContain('text-success');
+    expect(plusTrend.querySelector('svg')).toBeTruthy();
+
+    const minusTrend = screen.getByText('-1');
+    expect(minusTrend.className).toContain('text-danger');
+    expect(minusTrend.querySelector('svg')).toBeTruthy();
+
+    const neutralTrend = screen.getByText('0%');
+    expect(neutralTrend.className).toContain('text-muted');
+    expect(neutralTrend.querySelector('svg')).toBeNull();
+    expect(container.textContent).not.toContain('— +1');
+  });
 });

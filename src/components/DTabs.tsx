@@ -86,14 +86,16 @@ export const DTabs: UIComponent = ({ node, onAction }) => {
       return;
     }
     const trailingW = trailingRef.current?.offsetWidth ?? 0;
-    const available = Math.max(0, barWidth - trailingW - 8);
-    const moreBtnReserve = 88;
+    const available = Math.max(0, barWidth - (trailingW > 0 ? trailingW + 8 : 0));
+    const moreBtnReserve = moreRef.current?.offsetWidth ? moreRef.current.offsetWidth + 4 : 74;
     const widths = normalizedTabs.map((tab) => {
       const el = document.getElementById(`${baseId}-tab-${tab.id}`);
       if (el && el.offsetWidth > 0) {
         measureRefs.current[tab.id] = el.offsetWidth;
       }
-      return measureRefs.current[tab.id] || Math.max(72, tab.label.length * 8 + 36);
+      const badgeExtra = typeof tab.badge === 'number' && tab.badge > 0 ? 24 : 0;
+      const dotExtra = tab.dot_tone ? 12 : 0;
+      return measureRefs.current[tab.id] || Math.max(56, tab.label.length * 7.2 + 24 + badgeExtra + dotExtra);
     });
     const total = widths.reduce((sum, w) => sum + w, 0);
     if (total <= available) {
@@ -102,8 +104,9 @@ export const DTabs: UIComponent = ({ node, onAction }) => {
     }
     let used = 0;
     let count = 0;
+    const limit = Math.max(0, available - moreBtnReserve);
     for (let i = 0; i < widths.length; i++) {
-      if (used + widths[i] <= available - moreBtnReserve) {
+      if (used + widths[i] <= limit) {
         used += widths[i];
         count++;
       } else {
@@ -115,10 +118,16 @@ export const DTabs: UIComponent = ({ node, onAction }) => {
 
   useEffect(() => {
     recalcOverflow();
-    if (overflow !== 'collapse' || typeof ResizeObserver === 'undefined' || !barRef.current) return;
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => recalcOverflow()) : null;
+    if (overflow !== 'collapse' || typeof ResizeObserver === 'undefined' || !barRef.current) {
+      return () => { if (raf !== null) cancelAnimationFrame(raf); };
+    }
     const ro = new ResizeObserver(() => recalcOverflow());
     ro.observe(barRef.current);
-    return () => ro.disconnect();
+    return () => {
+      if (raf !== null) cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, [overflow, recalcOverflow]);
 
   useEffect(() => {
@@ -208,7 +217,7 @@ export const DTabs: UIComponent = ({ node, onAction }) => {
                   if (event.key === 'End') { event.preventDefault(); moveFocus(0, normalizedTabs.length - 1 - index); }
                 }}
                 className={[
-                  'inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors border-b-2 -mb-px focus-ring',
+                  'inline-flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors border-b-2 -mb-px focus-ring',
                   isActive ? 'border-primary text-body' : 'border-transparent text-muted hover:text-body hover:border-strong',
                 ].join(' ')}
               >
@@ -256,7 +265,11 @@ export const DTabs: UIComponent = ({ node, onAction }) => {
                     >
                       <span className="inline-flex items-center gap-1.5 min-w-0">
                         {tab.dot_tone && (
-                          <span aria-hidden="true" className={`h-2 w-2 rounded-full shrink-0 ${DOT_TONES[tab.dot_tone]}`} />
+                          <span
+                            aria-hidden="true"
+                            className="h-2 w-2 rounded-full shrink-0"
+                            style={{ backgroundColor: DOT_TONES[tab.dot_tone] }}
+                          />
                         )}
                         <span className="truncate">{tab.label}</span>
                       </span>

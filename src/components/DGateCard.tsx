@@ -110,7 +110,6 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
     action: actionName,
     app_id,
     params,
-    user_id,
     status,
     created_at,
     ttl,
@@ -191,6 +190,7 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
+              {/* TODO(part2): replace raw gateway action name with human-readable title from kernel ActionEffect verdict */}
               <span className="text-sm font-semibold text-[var(--imp-color-text)] break-all">
                 {actionName}
               </span>
@@ -288,10 +288,7 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
       )}
 
       {statusInfo.pending && on_decide && (
-        <footer className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--imp-color-border-subtle)] pt-3">
-          <span className="text-[11px] text-[var(--imp-color-text-muted)]">
-            {isRu ? `Владелец: ${user_id}` : `Owner: ${user_id}`}
-          </span>
+        <footer className="mt-3.5 flex flex-wrap items-center justify-end gap-2 border-t border-[var(--imp-color-border-subtle)] pt-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"

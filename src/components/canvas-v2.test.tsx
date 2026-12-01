@@ -533,6 +533,78 @@ describe('DCanvas v2 (Part 1 contract)', () => {
     expect(screen.getByTestId('canvas-node-automation:synth-rule-4')).toBeTruthy();
   });
 
+  it('renders link lines beneath opaque cards, draws arrowheads above pair frames, routes around pair headers/cards, and dims unrelated links on node hover', () => {
+    const nodes: CanvasNodeData[] = [
+      { id: 'top-left', kind: 'session', surface: 'terminal', name: 'Webbee', state: 'work', task: 'A', done: 1, all: 2 },
+      { id: 'top-mid', kind: 'session', surface: 'mcp', name: 'Claude', state: 'wait', task: 'B', done: 1, all: 2 },
+      { id: 'top-right', kind: 'automation', surface: 'automation', name: 'WCAG CI', state: 'idle', task: 'C', done: 1, all: 1 },
+      { id: 'bot-left', kind: 'session', surface: 'terminal', name: 'Desktop', state: 'work', task: 'D', done: 1, all: 2 },
+      { id: 'bot-mid', kind: 'session', surface: 'panel', name: 'Panel', state: 'idle', task: 'E', done: 1, all: 1 },
+    ];
+    const board: CanvasBoardData = {
+      id: 'board-route',
+      name: 'Route test',
+      goal: '',
+      color: 'blue',
+      agents: {
+        'top-left': { x: 80, y: 120 },
+        'top-mid': { x: 470, y: 120 },
+        'top-right': { x: 860, y: 120 },
+        'bot-left': { x: 80, y: 400 },
+        'bot-mid': { x: 470, y: 400 },
+      },
+      pairs: [
+        { id: 'p-top', a: 'top-left', b: 'top-mid', name: 'Ревью UI Kit', goal: '' },
+        { id: 'p-bot', a: 'bot-left', b: 'bot-mid', name: 'Синхронизация клиентов', goal: '' },
+      ],
+    };
+    const links: CanvasLinkData[] = [
+      { id: 'l-vert', from: 'bot-left', to: 'top-left', about: 'ключ вида', at: 100 },
+      { id: 'l-horiz', from: 'top-right', to: 'top-left', about: 'токены', at: 200 },
+      { id: 'l-side', from: 'bot-mid', to: 'top-mid', about: 'обновление', at: 300 },
+    ];
+
+    // Check routing avoids the intermediate card (top-mid) and pair title header
+    const positions = resolveNodePositions(nodes, board, undefined, CARD_W, CARD_H);
+    const frames = computePairFrames(board, positions, CARD_W, CARD_H);
+    const routed = routeCanvasLinks({ links: foldCanvasLinks(links), positions, pairFrames: frames });
+
+    const horiz = routed.find((r) => r.link.from === 'top-right' && r.link.to === 'top-left')!;
+    // Midpoint of the quadratic Bezier should bow clearly outside top-mid's y range (120..248)
+    const horizMidY = 0.25 * horiz.y1 + 0.5 * horiz.cy + 0.25 * horiz.y2;
+    expect(horizMidY < 114 || horizMidY > 254).toBe(true);
+
+    const vert = routed.find((r) => r.link.from === 'bot-left' && r.link.to === 'top-left')!;
+    // Vertical link should steer clear of the left-aligned "Синхронизация клиентов" pair header text
+    expect(vert.x1 > 275 || vert.x1 < 70).toBe(true);
+
+    renderWithProvider({
+      type: 'canvas',
+      props: { nodes, links, board, board_version: 2 },
+    });
+
+    // Layer stacking order: links SVG (zIndex=2) < opaque nodes layer (zIndex=3) < overlay arrowheads/labels (zIndex=4)
+    const linksSvg = screen.getByTestId('canvas-links-svg');
+    const nodesLayer = screen.getByTestId('canvas-nodes-layer');
+    const overlaySvg = screen.getByTestId('canvas-overlay-svg');
+    expect(Number(linksSvg.style.zIndex)).toBeLessThan(Number(nodesLayer.style.zIndex));
+    expect(Number(nodesLayer.style.zIndex)).toBeLessThan(Number(overlaySvg.style.zIndex));
+
+    // Arrowhead for top-right -> top-left exists in the top overlay layer
+    expect(screen.getByTestId('canvas-link-arrow-top-right-top-left')).toBeTruthy();
+
+    // Hovering a node highlights its connected links and dims unrelated links
+    const botMidCard = screen.getByTestId('canvas-node-bot-mid');
+    fireEvent.mouseEnter(botMidCard);
+    expect(screen.getByTestId('canvas-link-bot-mid-top-mid').getAttribute('data-highlighted')).toBe('true');
+    expect(screen.getByTestId('canvas-link-bot-mid-top-mid').getAttribute('data-dimmed')).toBe('false');
+    expect(screen.getByTestId('canvas-link-top-right-top-left').getAttribute('data-dimmed')).toBe('true');
+    expect(screen.getByTestId('canvas-link-arrow-top-right-top-left').getAttribute('data-dimmed')).toBe('true');
+
+    fireEvent.mouseLeave(botMidCard);
+    expect(screen.getByTestId('canvas-link-top-right-top-left').getAttribute('data-dimmed')).toBe('false');
+  });
+
   it('keeps backward compatibility with legacy edges & status props', () => {
     renderWithProvider({
       type: 'canvas',

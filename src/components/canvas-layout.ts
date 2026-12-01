@@ -388,6 +388,33 @@ function formatLinkLabel(link: FoldedLink): string {
   return base;
 }
 
+function sampleQuadHitsRect(
+  x1: number,
+  y1: number,
+  cx: number,
+  cy: number,
+  x2: number,
+  y2: number,
+  rect: Rect,
+  pad: number,
+): number {
+  let hits = 0;
+  const steps = 14;
+  for (let i = 1; i < steps; i += 1) {
+    const t = i / steps;
+    const pt = quadPoint(x1, y1, cx, cy, x2, y2, t);
+    if (
+      pt.x >= rect.x - pad &&
+      pt.x <= rect.x + rect.w + pad &&
+      pt.y >= rect.y - pad &&
+      pt.y <= rect.y + rect.h + pad
+    ) {
+      hits += 1;
+    }
+  }
+  return hits;
+}
+
 export function routeCanvasLinks(params: {
   links: FoldedLink[];
   positions: Record<string, { x: number; y: number }>;
@@ -407,7 +434,19 @@ export function routeCanvasLinks(params: {
     cardH = CARD_H,
   } = params;
 
-  const cardRects: Rect[] = Object.values(positions).map((p) => ({ x: p.x, y: p.y, w: cardW, h: cardH }));
+  const cardRectEntries = Object.entries(positions).map(([id, p]) => ({
+    id,
+    rect: { x: p.x, y: p.y, w: cardW, h: cardH } as Rect,
+  }));
+  const cardRects: Rect[] = cardRectEntries.map((entry) => entry.rect);
+
+  // Header label area of each pair frame (where the pair title text is drawn)
+  const pairTitleRects: Rect[] = pairFrames.map((pf) => ({
+    x: pf.rect.x + 6,
+    y: pf.rect.y + 2,
+    w: Math.min(pf.rect.w - 28, Math.max(120, Math.ceil((pf.pair.name || '').length * 8.5 + 32))),
+    h: 34,
+  }));
 
   // Sort priority: hovered -> connected to selected -> has extraCount -> newer `at`
   const ordered = [...links].sort((a, b) => {
@@ -440,13 +479,67 @@ export function routeCanvasLinks(params: {
     const nx = -dy / len;
     const ny = dx / len;
 
-    // Slight curve even for unidirectional links so overlapping collinear edges separate cleanly
-    const bend = link.curveSign !== 0 ? link.curveSign * Math.min(44, Math.max(24, len * 0.12)) : Math.min(18, len * 0.05);
-    const midX = (fromCx + toCx) / 2 + nx * bend;
-    const midY = (fromCy + toCy) / 2 + ny * bend;
+    const baseBend =
+      link.curveSign !== 0
+        ? link.curveSign * Math.min(44, Math.max(24, len * 0.12))
+        : Math.min(18, len * 0.05);
 
-    const start = rectAnchor(fromCx, fromCy, cardW / 2 + 2, cardH / 2 + 2, midX, midY);
-    const end = rectAnchor(toCx, toCy, cardW / 2 + 6, cardH / 2 + 6, midX, midY);
+    const bendCandidates =
+      link.curveSign !== 0
+        ? [
+            baseBend,
+            link.curveSign * 90,
+            link.curveSign * 160,
+            link.curveSign * 220,
+            link.curveSign * 290,
+          ]
+        : [baseBend, -baseBend, 80, -80, 150, -150, 220, -220, 290, -290];
+
+    const otherCards = cardRectEntries
+      .filter((entry) => entry.id !== link.from && entry.id !== link.to)
+      .map((entry) => entry.rect);
+
+    let bestMidX = (fromCx + toCx) / 2 + nx * baseBend;
+    let bestMidY = (fromCy + toCy) / 2 + ny * baseBend;
+    let bestStart = rectAnchor(fromCx, fromCy, cardW / 2 + 2, cardH / 2 + 2, bestMidX, bestMidY);
+    let bestEnd = rectAnchor(toCx, toCy, cardW / 2 + 4, cardH / 2 + 4, bestMidX, bestMidY);
+    let bestScore = Infinity;
+
+    for (const candBend of bendCandidates) {
+      const cMidX = (fromCx + toCx) / 2 + nx * candBend;
+      const cMidY = (fromCy + toCy) / 2 + ny * candBend;
+      const cStart = rectAnchor(fromCx, fromCy, cardW / 2 + 2, cardH / 2 + 2, cMidX, cMidY);
+      const cEnd = rectAnchor(toCx, toCy, cardW / 2 + 4, cardH / 2 + 4, cMidX, cMidY);
+
+      let penalty = 0;
+      for (const cr of otherCards) {
+        penalty += sampleQuadHitsRect(cStart.x, cStart.y, cMidX, cMidY, cEnd.x, cEnd.y, cr, 6) * 100;
+      }
+      for (const tr of pairTitleRects) {
+        penalty += sampleQuadHitsRect(cStart.x, cStart.y, cMidX, cMidY, cEnd.x, cEnd.y, tr, 3) * 45;
+        if (
+          (cStart.x >= tr.x - 3 && cStart.x <= tr.x + tr.w + 3 && cStart.y >= tr.y - 3 && cStart.y <= tr.y + tr.h + 3) ||
+          (cEnd.x >= tr.x - 3 && cEnd.x <= tr.x + tr.w + 3 && cEnd.y >= tr.y - 3 && cEnd.y <= tr.y + tr.h + 3)
+        ) {
+          penalty += 45;
+        }
+      }
+
+      const totalScore = penalty + Math.abs(candBend) * 0.02;
+      if (totalScore < bestScore) {
+        bestScore = totalScore;
+        bestMidX = cMidX;
+        bestMidY = cMidY;
+        bestStart = cStart;
+        bestEnd = cEnd;
+      }
+      if (penalty === 0) break;
+    }
+
+    const midX = bestMidX;
+    const midY = bestMidY;
+    const start = bestStart;
+    const end = bestEnd;
     const pathD = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
 
     const labelText = formatLinkLabel(link);

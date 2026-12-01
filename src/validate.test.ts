@@ -306,23 +306,171 @@ describe('validateUITree — structural, security & AI self-correction checks', 
     expect(res2.errors.some((e) => e.code === 'INVALID_ENUM' && e.path === '$.props.active_view')).toBe(true);
   });
 
-  it('blocks unsafe URL schemes (javascript:, data:, vbscript:) and allows https:, mailto:, relative paths', () => {
-    const badLink = validateUITree({ type: 'Link', props: { label: 'Click', href: 'javascript:alert(1)' } });
-    expect(badLink.valid).toBe(false);
-    expect(badLink.errors[0].code).toBe('UNSAFE_URL');
+  it('validates slideover.mode strictly against contract (modal | docked), rejecting dock', () => {
+    expect(validateUITree({ type: 'SlideOver', props: { mode: 'modal' } }, { source: 'author' }).valid).toBe(true);
+    expect(validateUITree({ type: 'SlideOver', props: { mode: 'docked' } }, { source: 'author' }).valid).toBe(true);
+    const bad = validateUITree({ type: 'SlideOver', props: { mode: 'dock' } }, { source: 'author' });
+    expect(bad.valid).toBe(false);
+    expect(bad.errors[0].code).toBe('INVALID_ENUM');
+    expect(bad.errors[0].expected).toEqual(['modal', 'docked']);
+  });
+
+  it('treats gatecard.status as free-form string without enum restriction (live gateway values like released or omitted)', () => {
+    const waiting = validateUITree({
+      type: 'GateCard',
+      props: { confirmation_id: 'c1', action: 'ssh.restart', user_id: 'u1', requires_panel_release: false },
+    }, { source: 'kernel' });
+    expect(waiting.valid).toBe(true);
+
+    const released = validateUITree({
+      type: 'GateCard',
+      props: { confirmation_id: 'c2', action: 'billing.charge', user_id: 'u1', status: 'released', requires_panel_release: true },
+    }, { source: 'kernel' });
+    expect(released.valid).toBe(true);
+
+    const customStatus = validateUITree({
+      type: 'GateCard',
+      props: { confirmation_id: 'c3', action: 'billing.charge', user_id: 'u1', status: 'custom_gateway_state', requires_panel_release: false },
+    }, { source: 'kernel' });
+    expect(customStatus.valid).toBe(true);
+  });
+
+  it('validates messagefeed messages[].role and kind per contract v2.1 for kernel and strips them for author', () => {
+    const validKernel = validateUITree({
+      type: 'MessageFeed',
+      props: {
+        messages: [
+          { id: 'm1', role: 'user', kind: 'request', content: 'Hi', ts: '2026-12-01T00:00:00Z' },
+          { id: 'm2', role: 'assistant', kind: 'final', content: 'Hello', ts: '2026-12-01T00:00:01Z' },
+          { id: 'm3', role: 'user', kind: 'tool', content: 'step', ts: '2026-12-01T00:00:02Z' },
+          { id: 'm4', role: 'user', kind: 'note', content: 'note', ts: '2026-12-01T00:00:03Z' },
+          { id: 'm5', role: 'user', kind: 'steer', content: 'steer', ts: '2026-12-01T00:00:04Z' },
+          { id: 'm6', role: 'assistant', kind: 'agent', content: 'agent msg', ts: '2026-12-01T00:00:05Z' },
+          { id: 'm7', role: 'user', content: 'panel chat without kind', ts: '2026-12-01T00:00:06Z' },
+        ],
+      },
+    }, { source: 'kernel' });
+    expect(validKernel.valid).toBe(true);
+    expect(validKernel.errors).toEqual([]);
+
+    const badKernel = validateUITree({
+      type: 'MessageFeed',
+      props: {
+        messages: [
+          { id: 'm1', role: 'system', kind: 'text', content: 'bad', ts: '2026-12-01T00:00:00Z' },
+          { id: 'm2', role: 'assistant', kind: 'answer', content: 'no answer kind', ts: '2026-12-01T00:00:01Z' },
+        ],
+      },
+    }, { source: 'kernel' });
+    expect(badKernel.valid).toBe(false);
+    expect(badKernel.errors.map((e) => e.path)).toEqual(
+      expect.arrayContaining([
+        '$.props.messages[0].role',
+        '$.props.messages[0].kind',
+        '$.props.messages[1].kind',
+      ]),
+    );
+  });
+
+  it('blocks unsafe URL schemes (http://, protocol-relative //, /\\, whitespace/mixed-case javascript:, data:, vbscript:) and allows https:, mailto:, single-slash routes', () => {
+    const unsafeUrls = [
+      'http://insecure.example/x',
+      '//evil.example/x',
+      '/\\evil.example',
+      ' javascript:alert(1)',
+      'JaVaScRiPt:alert(1)',
+      'data:text/html,<script>alert(1)</script>',
+      'vbscript:msgbox(1)',
+    ];
+    for (const url of unsafeUrls) {
+      const res = validateUITree({ type: 'Link', props: { label: 'Click', href: url } });
+      expect(res.valid, `expected unsafe URL to fail: ${url}`).toBe(false);
+      expect(res.errors[0].code, `expected UNSAFE_URL for: ${url}`).toBe('UNSAFE_URL');
+    }
 
     const badImg = validateUITree({ type: 'Image', props: { src: 'data:text/html,<script>alert(1)</script>' } });
     expect(badImg.valid).toBe(false);
     expect(badImg.errors[0].code).toBe('UNSAFE_URL');
 
-    const okLink = validateUITree({ type: 'Link', props: { label: 'Docs', href: 'https://docs.imperal.io' } });
-    expect(okLink.valid).toBe(true);
+    const okUrls = [
+      'https://docs.imperal.io',
+      '/workspace/talk',
+      'mailto:hi@imperal.io',
+      '#section-1',
+      './relative',
+      '../parent',
+    ];
+    for (const url of okUrls) {
+      const res = validateUITree({ type: 'Link', props: { label: 'Safe', href: url } });
+      expect(res.valid, `expected safe URL to pass: ${url}`).toBe(true);
+    }
+  });
 
-    const okRel = validateUITree({ type: 'Link', props: { label: 'Room', href: '/workspace/talk' } });
-    expect(okRel.valid).toBe(true);
+  it('validates all 3 Part 1 reference examples from room-nodes-contract-v2.md (kernel passes with 0 errors; author strips exact kernelOwnedFields)', async () => {
+    const fs = await import('node:fs');
+    const mdUrl = new URL('../../phase0/room-nodes-contract-v2.md', import.meta.url);
+    if (!fs.existsSync(mdUrl)) return;
+    const md = fs.readFileSync(mdUrl, 'utf8');
+    const s15 = md.indexOf('## 1.5.');
+    const s2 = md.indexOf('# ЧАСТЬ 2.');
+    const block = md.slice(s15, s2);
+    const jsonBlocks = [...block.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]) as UINode);
+    expect(jsonBlocks).toHaveLength(3);
 
-    const okMail = validateUITree({ type: 'Link', props: { label: 'Support', href: 'mailto:hi@imperal.io' } });
-    expect(okMail.valid).toBe(true);
+    // 1. Every reference example passes validateUITree with source='kernel' and 0 errors
+    for (let i = 0; i < jsonBlocks.length; i++) {
+      const res = validateUITree(jsonBlocks[i], { source: 'kernel' });
+      expect(res.errors, `Example ${i + 1} failed kernel validation: ${JSON.stringify(res.errors)}`).toEqual([]);
+      expect(res.valid).toBe(true);
+      expect(res.strippedFields).toEqual([]);
+    }
+
+    // 2. Same examples with source='author' strip kernelOwnedFields and raise only KERNEL_OWNED_FIELD errors
+    const ex1Author = validateUITree(jsonBlocks[0], { source: 'author' });
+    expect(ex1Author.valid).toBe(false);
+    expect(ex1Author.errors.every((e) => e.code === 'KERNEL_OWNED_FIELD')).toBe(true);
+    expect(ex1Author.strippedFields).toEqual(
+      expect.arrayContaining([
+        '$.props.header.props.status_summary',
+        '$.props.center.props.building',
+        '$.props.center.props.version',
+        '$.props.center.props.board_version',
+        '$.props.center.props.nodes[0].state',
+        '$.props.center.props.links[0].about',
+        '$.props.right_dock.props.children[0].props.status',
+        '$.props.right_dock.props.children[0].props.need',
+      ]),
+    );
+
+    const ex2Author = validateUITree(jsonBlocks[1], { source: 'author' });
+    expect(ex2Author.valid).toBe(false);
+    expect(ex2Author.errors.every((e) => e.code === 'KERNEL_OWNED_FIELD')).toBe(true);
+    expect(ex2Author.strippedFields).toEqual(
+      expect.arrayContaining([
+        '$.props.header.props.status_summary',
+        '$.props.header.props.actions[0].props.requires_panel_release',
+        '$.props.center.children[0].props.has_more',
+        '$.props.center.children[0].props.messages[0].role',
+        '$.props.center.children[0].props.messages[0].kind',
+        '$.props.center.children[0].props.messages[1].cards[1].props.confirmation_id',
+        '$.props.center.children[0].props.messages[1].cards[1].props.requires_panel_release',
+      ]),
+    );
+    // human_only is host-owned, NOT stripped
+    const ex2Gate = (((ex2Author.sanitized?.props.center as { children?: UINode[] })?.children?.[0]?.props.messages as Array<{ cards?: UINode[] }>)?.[1]?.cards?.[1]);
+    expect(ex2Gate?.props.human_only).toBe(true);
+    expect('requires_panel_release' in (ex2Gate?.props ?? {})).toBe(false);
+
+    const ex3Author = validateUITree(jsonBlocks[2], { source: 'author' });
+    expect(ex3Author.valid).toBe(false);
+    expect(ex3Author.errors.every((e) => e.code === 'KERNEL_OWNED_FIELD')).toBe(true);
+    expect(ex3Author.strippedFields).toEqual(
+      expect.arrayContaining([
+        '$.props.center.props.turns',
+        '$.props.center.props.active_tasks',
+        '$.props.center.props.processes',
+      ]),
+    );
   });
 
   it('warns when an on_* handler uses an event name outside Part 1 clientEvents', () => {

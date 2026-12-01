@@ -508,58 +508,24 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
             </div>
           ))}
 
-          {/* Layer 2: SVG Edges / Links with Arrowheads & Collision-free Labels */}
+          {/* Layer 2: SVG Link Curves (strictly below opaque cards, above pair frames) */}
           <svg
             width={svgWidth}
             height={svgHeight}
             className="absolute top-0 left-0 pointer-events-none overflow-visible"
+            style={{ zIndex: 2 }}
             data-testid="canvas-links-svg"
           >
-            <defs>
-              <marker
-                id={markerDefaultId}
-                viewBox="0 0 8 7"
-                refX="7"
-                refY="3.5"
-                markerWidth="7"
-                markerHeight="7"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 8 3.5 L 0 7 z" fill="var(--imp-canvas-link)" />
-              </marker>
-              <marker
-                id={markerActiveId}
-                viewBox="0 0 8 7"
-                refX="7"
-                refY="3.5"
-                markerWidth="7"
-                markerHeight="7"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 8 3.5 L 0 7 z" fill="var(--imp-canvas-link-hover)" />
-              </marker>
-              <marker
-                id={markerDangerId}
-                viewBox="0 0 8 7"
-                refX="7"
-                refY="3.5"
-                markerWidth="7"
-                markerHeight="7"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 8 3.5 L 0 7 z" fill="var(--imp-color-danger)" />
-              </marker>
-            </defs>
-
-            {/* Pass 1: all link paths so arrows never draw over another link's label pill */}
             {routedLinks.map((routed) => {
               const { link } = routed;
-              const isHighlighted =
+              const hasHoverFocus = hoveredNodeId !== null || hoveredLinkKey !== null;
+              const isHoverMatch =
                 hoveredLinkKey === link.key ||
-                selected_node_id === link.from ||
-                selected_node_id === link.to ||
-                hoveredNodeId === link.from ||
-                hoveredNodeId === link.to;
+                (hoveredNodeId !== null && (hoveredNodeId === link.from || hoveredNodeId === link.to));
+              const isSelectedMatch =
+                selected_node_id === link.from || selected_node_id === link.to;
+              const isHighlighted = isHoverMatch || (!hasHoverFocus && isSelectedMatch);
+              const isDimmed = hasHoverFocus && !isHoverMatch;
 
               const strokeColor = link.failed
                 ? 'var(--imp-color-danger)'
@@ -567,18 +533,15 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
                   ? 'var(--imp-canvas-link-hover)'
                   : 'var(--imp-canvas-link)';
 
-              const markerEnd = link.failed
-                ? `url(#${markerDangerId})`
-                : isHighlighted
-                  ? `url(#${markerActiveId})`
-                  : `url(#${markerDefaultId})`;
-
               return (
                 <g
                   key={link.key}
                   data-testid={`canvas-link-${link.from}-${link.to}`}
                   data-extra-count={link.extraCount}
-                  className="pointer-events-auto"
+                  data-highlighted={isHighlighted ? 'true' : 'false'}
+                  data-dimmed={isDimmed ? 'true' : 'false'}
+                  className="pointer-events-auto transition-opacity"
+                  style={{ opacity: isDimmed ? 0.16 : 1 }}
                   onMouseEnter={() => setHoveredLinkKey(link.key)}
                   onMouseLeave={() => setHoveredLinkKey((cur) => (cur === link.key ? null : cur))}
                 >
@@ -588,60 +551,14 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
                     stroke={strokeColor}
                     strokeWidth={isHighlighted ? 2.25 : 1.75}
                     strokeDasharray={link.animated ? '5,4' : undefined}
-                    markerEnd={markerEnd}
                   />
-                </g>
-              );
-            })}
-
-            {/* Pass 2: all collision-free link label pills drawn cleanly above every link path */}
-            {routedLinks.map((routed) => {
-              const { link } = routed;
-              const activeLabelRect = routed.labelRect;
-              if (!routed.labelText || !activeLabelRect) return null;
-
-              const isHighlighted =
-                hoveredLinkKey === link.key ||
-                selected_node_id === link.from ||
-                selected_node_id === link.to ||
-                hoveredNodeId === link.from ||
-                hoveredNodeId === link.to;
-
-              return (
-                <g
-                  key={`label-${link.key}`}
-                  data-testid={`canvas-link-label-${link.from}-${link.to}`}
-                  className="pointer-events-auto"
-                  onMouseEnter={() => setHoveredLinkKey(link.key)}
-                  onMouseLeave={() => setHoveredLinkKey((cur) => (cur === link.key ? null : cur))}
-                >
-                  <rect
-                    x={activeLabelRect.x}
-                    y={activeLabelRect.y}
-                    width={activeLabelRect.w}
-                    height={activeLabelRect.h}
-                    rx={6}
-                    fill="var(--imp-canvas-link-label-bg)"
-                    stroke={isHighlighted ? 'var(--imp-canvas-link-hover)' : 'var(--imp-color-border)'}
-                    strokeWidth={1}
-                  />
-                  <text
-                    x={activeLabelRect.x + activeLabelRect.w / 2}
-                    y={activeLabelRect.y + activeLabelRect.h / 2 + 3.5}
-                    fill="var(--imp-canvas-link-label-ink)"
-                    fontSize={11}
-                    fontFamily="var(--imp-font-mono)"
-                    textAnchor="middle"
-                  >
-                    {routed.labelText}
-                  </text>
                 </g>
               );
             })}
           </svg>
 
-          {/* Layer 3: Interactive Nodes */}
-          <div className="absolute top-0 left-0">
+          {/* Layer 3: Opaque Interactive Nodes (above link lines so long links stay underneath) */}
+          <div className="absolute top-0 left-0" style={{ zIndex: 3 }} data-testid="canvas-nodes-layer">
             {nodes.map((n) => {
               const pos = positions[n.id] ?? { x: 40, y: 40 };
               const state = normalizeNodeState(n);
@@ -832,37 +749,139 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
             })}
           </div>
 
-          {/* Layer 4: Hovered/selected fallback link labels rendered above cards so they are never clipped */}
+          {/* Layer 4: Arrowheads at target card edges (above pair frames) & link label pills */}
           <svg
             width={svgWidth}
             height={svgHeight}
             className="absolute top-0 left-0 pointer-events-none overflow-visible"
-            aria-hidden="true"
+            style={{ zIndex: 4 }}
+            data-testid="canvas-overlay-svg"
           >
+            <defs>
+              <marker
+                id={markerDefaultId}
+                viewBox="0 0 8 7"
+                refX="7"
+                refY="3.5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 0 L 8 3.5 L 0 7 z" fill="var(--imp-canvas-link)" />
+              </marker>
+              <marker
+                id={markerActiveId}
+                viewBox="0 0 8 7"
+                refX="7"
+                refY="3.5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 0 L 8 3.5 L 0 7 z" fill="var(--imp-canvas-link-hover)" />
+              </marker>
+              <marker
+                id={markerDangerId}
+                viewBox="0 0 8 7"
+                refX="7"
+                refY="3.5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 0 L 8 3.5 L 0 7 z" fill="var(--imp-color-danger)" />
+              </marker>
+            </defs>
+
+            {/* Arrowheads drawn at the target card perimeter above pair frames */}
             {routedLinks.map((routed) => {
-              if (routed.labelRect || !routed.labelText) return null;
               const { link } = routed;
-              const isHighlighted = hoveredLinkKey === link.key;
-              if (!isHighlighted) return null;
-              const w = Math.min(200, Math.max(48, routed.labelText.length * 6.5 + 16));
-              const h = 22;
-              const x = routed.fallbackPoint.x - w / 2;
-              const y = routed.fallbackPoint.y - h / 2;
+              const hasHoverFocus = hoveredNodeId !== null || hoveredLinkKey !== null;
+              const isHoverMatch =
+                hoveredLinkKey === link.key ||
+                (hoveredNodeId !== null && (hoveredNodeId === link.from || hoveredNodeId === link.to));
+              const isSelectedMatch =
+                selected_node_id === link.from || selected_node_id === link.to;
+              const isHighlighted = isHoverMatch || (!hasHoverFocus && isSelectedMatch);
+              const isDimmed = hasHoverFocus && !isHoverMatch;
+
+              const markerEnd = link.failed
+                ? `url(#${markerDangerId})`
+                : isHighlighted
+                  ? `url(#${markerActiveId})`
+                  : `url(#${markerDefaultId})`;
+
+              // Tangent at t=1 of quadratic Bezier Q(cx, cy, x2, y2) points from (cx, cy) to (x2, y2)
+              const tdx = routed.x2 - routed.cx;
+              const tdy = routed.y2 - routed.cy;
+              const tLen = Math.hypot(tdx, tdy) || 1;
+              const tailX = routed.x2 - (tdx / tLen) * 2;
+              const tailY = routed.y2 - (tdy / tLen) * 2;
+
               return (
-                <g key={`overlay-${link.key}`} data-testid={`canvas-link-label-${link.from}-${link.to}`}>
+                <path
+                  key={`arrow-${link.key}`}
+                  data-testid={`canvas-link-arrow-${link.from}-${link.to}`}
+                  data-dimmed={isDimmed ? 'true' : 'false'}
+                  d={`M ${tailX.toFixed(1)} ${tailY.toFixed(1)} L ${routed.x2.toFixed(1)} ${routed.y2.toFixed(1)}`}
+                  fill="none"
+                  stroke="transparent"
+                  strokeWidth={isHighlighted ? 2.25 : 1.75}
+                  style={{ opacity: isDimmed ? 0.16 : 1 }}
+                  markerEnd={markerEnd}
+                />
+              );
+            })}
+
+            {/* Collision-free link label pills & hovered fallback labels */}
+            {routedLinks.map((routed) => {
+              const { link } = routed;
+              if (!routed.labelText) return null;
+              const hasHoverFocus = hoveredNodeId !== null || hoveredLinkKey !== null;
+              const isHoverMatch =
+                hoveredLinkKey === link.key ||
+                (hoveredNodeId !== null && (hoveredNodeId === link.from || hoveredNodeId === link.to));
+              const isSelectedMatch =
+                selected_node_id === link.from || selected_node_id === link.to;
+              const isHighlighted = isHoverMatch || (!hasHoverFocus && isSelectedMatch);
+              const isDimmed = hasHoverFocus && !isHoverMatch;
+
+              const activeLabelRect =
+                routed.labelRect ??
+                (hoveredLinkKey === link.key
+                  ? {
+                      x: routed.fallbackPoint.x - Math.min(200, Math.max(48, routed.labelText.length * 6.5 + 16)) / 2,
+                      y: routed.fallbackPoint.y - 11,
+                      w: Math.min(200, Math.max(48, routed.labelText.length * 6.5 + 16)),
+                      h: 22,
+                    }
+                  : null);
+
+              if (!activeLabelRect) return null;
+
+              return (
+                <g
+                  key={`label-${link.key}`}
+                  data-testid={`canvas-link-label-${link.from}-${link.to}`}
+                  data-dimmed={isDimmed ? 'true' : 'false'}
+                  className="pointer-events-auto transition-opacity"
+                  style={{ opacity: isDimmed ? 0.2 : 1 }}
+                  onMouseEnter={() => setHoveredLinkKey(link.key)}
+                  onMouseLeave={() => setHoveredLinkKey((cur) => (cur === link.key ? null : cur))}
+                >
                   <rect
-                    x={x}
-                    y={y}
-                    width={w}
-                    height={h}
+                    x={activeLabelRect.x}
+                    y={activeLabelRect.y}
+                    width={activeLabelRect.w}
+                    height={activeLabelRect.h}
                     rx={6}
                     fill="var(--imp-canvas-link-label-bg)"
-                    stroke="var(--imp-canvas-link-hover)"
+                    stroke={isHighlighted ? 'var(--imp-canvas-link-hover)' : 'var(--imp-color-border)'}
                     strokeWidth={1}
                   />
                   <text
-                    x={x + w / 2}
-                    y={y + h / 2 + 3.5}
+                    x={activeLabelRect.x + activeLabelRect.w / 2}
+                    y={activeLabelRect.y + activeLabelRect.h / 2 + 3.5}
                     fill="var(--imp-canvas-link-label-ink)"
                     fontSize={11}
                     fontFamily="var(--imp-font-mono)"

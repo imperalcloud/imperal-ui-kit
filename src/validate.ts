@@ -57,6 +57,10 @@ const DEPRECATED_TYPES = new Set(contract.deprecatedNodeTypes.map((t) => t.toLow
 const RENDERER_EXTENSIONS = new Set(Object.keys(contract.rendererExtensions).map((t) => t.toLowerCase()));
 const CLIENT_EVENTS = new Set(contract.clientEvents);
 const KERNEL_OWNED_MAP: Record<string, readonly string[]> = contract.kernelOwnedFields;
+const KERNEL_OWNED_SET_MAP: Record<string, ReadonlySet<string>> = Object.fromEntries(
+  Object.entries(KERNEL_OWNED_MAP).map(([type, fields]) => [type, new Set(fields)]),
+);
+const PROP_ENUMS_MAP: Record<string, Record<string, readonly string[]>> = contract.propEnums;
 
 const ALIAS_CANONICAL: Record<string, string> = {
   row: 'stack',
@@ -79,36 +83,6 @@ const FORBIDDEN_ANCESTORS: Record<string, ReadonlySet<string>> = {
   button: new Set(['button']),
 };
 
-const ENUM_RULES: Record<string, Record<string, readonly string[]>> = {
-  workspaceshell: {
-    active_view: ['talk', 'canvas', 'timeline', 'files'],
-  },
-  agentpresence: {
-    status: ['work', 'wait', 'fail', 'idle'],
-  },
-  slideover: {
-    mode: ['modal', 'dock'],
-  },
-  tabs: {
-    overflow: ['collapse', 'scroll'],
-  },
-  gatecard: {
-    status: ['pending', 'approved', 'rejected', 'expired'],
-  },
-};
-
-const ARRAY_ITEM_ENUM_RULES: Record<string, Record<string, Record<string, readonly string[]>>> = {
-  canvas: {
-    nodes: { state: ['work', 'wait', 'fail', 'idle'] },
-  },
-  messagefeed: {
-    messages: {
-      kind: ['text', 'tool', 'note', 'system'],
-      role: ['user', 'assistant', 'system', 'tool'],
-    },
-  },
-};
-
 const EVENT_NAMESPACES = ['workspace.', 'message.', 'gate.', 'canvas.', 'tabs.', 'slideover.', 'task.'];
 const URL_PROPS: Record<string, readonly string[]> = {
   link: ['href', 'url'],
@@ -117,7 +91,8 @@ const URL_PROPS: Record<string, readonly string[]> = {
   video: ['src'],
 };
 
-const SINGLE_NODE_SLOTS = ['header', 'left_rail', 'center', 'right_dock', 'content', 'footer'] as const;
+const SINGLE_NODE_SLOTS = ['header', 'left_rail', 'center', 'right_dock', 'content', 'footer', 'trailing_action'] as const;
+const ARRAY_NODE_SLOTS = ['children', 'actions'] as const;
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -128,15 +103,77 @@ function isUINodeLike(v: unknown): v is UINode {
 }
 
 function isSafeUrl(raw: string): boolean {
-  const trimmed = raw.trim().toLowerCase();
+  const trimmed = raw.trim();
   if (!trimmed) return true;
-  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('./') || trimmed.startsWith('../')) {
+  // Reject ASCII control characters (prevents tab/newline obfuscated schemes like "java\tscript:").
+  for (let i = 0; i < trimmed.length; i++) {
+    const code = trimmed.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return false;
+  }
+  // Internal route: single leading '/' NOT followed by '/' (protocol-relative) or '\' (backslash bypass).
+  if (trimmed.startsWith('/')) {
+    return trimmed.length === 1 || (trimmed[1] !== '/' && trimmed[1] !== '\\');
+  }
+  if (trimmed.startsWith('#') || trimmed.startsWith('./') || trimmed.startsWith('../')) {
     return true;
   }
-  if (trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('mailto:')) {
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith('https://') || lower.startsWith('mailto:')) {
     return true;
   }
+  // Reject http://, javascript:, data:, vbscript:, backslash-prefixed paths, and any other explicit scheme.
+  if (trimmed.startsWith('\\')) return false;
   return !trimmed.includes(':');
+}
+
+function collectValuesAtSpec(
+  root: Record<string, unknown>,
+  spec: string,
+  basePath: string,
+): Array<{ path: string; value: unknown }> {
+  const segments = spec.split('.');
+  const out: Array<{ path: string; value: unknown }> = [];
+
+  function walk(current: unknown, idx: number, curPath: string): void {
+    if (!isRecord(current)) return;
+    const seg = segments[idx];
+    const isArray = seg.endsWith('[]');
+    const key = isArray ? seg.slice(0, -2) : seg;
+    if (!Object.prototype.hasOwnProperty.call(current, key)) return;
+    const nextVal = current[key];
+
+    if (isArray) {
+      if (!Array.isArray(nextVal)) return;
+      for (let i = 0; i < nextVal.length; i++) {
+        const elemPath = `${curPath}.${key}[${i}]`;
+        if (idx === segments.length - 1) {
+          out.push({ path: elemPath, value: nextVal[i] });
+        } else {
+          walk(nextVal[i], idx + 1, elemPath);
+        }
+      }
+      return;
+    }
+
+    const nextPath = `${curPath}.${key}`;
+    if (idx === segments.length - 1) {
+      out.push({ path: nextPath, value: nextVal });
+    } else {
+      walk(nextVal, idx + 1, nextPath);
+    }
+  }
+
+  walk(root, 0, basePath);
+  return out;
+}
+
+function isKernelOwnedSpec(canonicalType: string, spec: string): boolean {
+  const owned = KERNEL_OWNED_SET_MAP[canonicalType];
+  if (!owned) return false;
+  if (owned.has(spec)) return true;
+  // Also treat subfields of a kernel-owned array/object (e.g. "turns[].steps[].intent" when "turns" is kernel-owned) as kernel-owned.
+  const topKey = spec.split('.')[0].replace(/\[\]$/, '');
+  return owned.has(topKey);
 }
 
 function suggestCanonicalState(got: unknown, expected: readonly string[]): string {
@@ -347,7 +384,7 @@ export function validateUITree(
     const rawProps = isRecord(raw.props) ? raw.props : {};
     const clonedProps: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(rawProps)) {
-      if (k === 'children' && Array.isArray(v)) {
+      if ((ARRAY_NODE_SLOTS as readonly string[]).includes(k) && Array.isArray(v)) {
         clonedProps[k] = v;
       } else if ((SINGLE_NODE_SLOTS as readonly string[]).includes(k) && isUINodeLike(v)) {
         clonedProps[k] = v;
@@ -365,55 +402,36 @@ export function validateUITree(
       applyKernelOwnedChecks(canonical, clonedProps, path, stripKernelOwned, errors, strippedFields);
     }
 
-    // 2. Enum checks (top-level props)
-    const enumRules = ENUM_RULES[canonical];
-    if (enumRules) {
-      for (const [propName, allowed] of Object.entries(enumRules)) {
-        const val = clonedProps[propName];
-        if (val !== undefined && val !== null && (typeof val !== 'string' || !allowed.includes(val))) {
-          const best = suggestCanonicalState(val, allowed);
-          errors.push({
-            path: `${path}.props.${propName}`,
-            code: 'INVALID_ENUM',
-            severity: 'error',
-            message: `Invalid value for "${canonical}.${propName}".`,
-            got: val,
-            expected: allowed,
-            suggestion: `Replace ${propName}=${JSON.stringify(val)} with "${best}".`,
-          });
+    // 2. Contract-driven enum checks (sourced strictly from contracts/imperal-sdk-ui.json#propEnums)
+    const propEnums = PROP_ENUMS_MAP[canonical];
+    if (propEnums) {
+      for (const [spec, allowed] of Object.entries(propEnums)) {
+        // Kernel-owned fields are already rejected/stripped for source='author';
+        // validate their enum values only for kernel/host trees.
+        if (source === 'author' && isKernelOwnedSpec(canonical, spec)) {
+          continue;
         }
-      }
-    }
-
-    // 3. Array item enum checks (when present, e.g. kernel/host or author-provided)
-    const arrayEnums = ARRAY_ITEM_ENUM_RULES[canonical];
-    if (arrayEnums) {
-      for (const [arrProp, fieldMap] of Object.entries(arrayEnums)) {
-        const arr = clonedProps[arrProp];
-        if (!Array.isArray(arr)) continue;
-        for (let i = 0; i < arr.length; i++) {
-          const item = arr[i];
-          if (!isRecord(item)) continue;
-          for (const [fieldName, allowed] of Object.entries(fieldMap)) {
-            const val = item[fieldName];
-            if (val !== undefined && val !== null && (typeof val !== 'string' || !allowed.includes(val))) {
-              const best = suggestCanonicalState(val, allowed);
-              errors.push({
-                path: `${path}.props.${arrProp}[${i}].${fieldName}`,
-                code: 'INVALID_ENUM',
-                severity: 'error',
-                message: `Invalid value for "${canonical}.${arrProp}[].${fieldName}".`,
-                got: val,
-                expected: allowed,
-                suggestion: `Replace ${fieldName}=${JSON.stringify(val)} with "${best}".`,
-              });
-            }
+        const entries = collectValuesAtSpec(clonedProps, spec, `${path}.props`);
+        for (const entry of entries) {
+          const val = entry.value;
+          if (val !== undefined && val !== null && (typeof val !== 'string' || !allowed.includes(val))) {
+            const best = suggestCanonicalState(val, allowed);
+            const leafName = spec.split('.').pop() ?? spec;
+            errors.push({
+              path: entry.path,
+              code: 'INVALID_ENUM',
+              severity: 'error',
+              message: `Invalid value for "${canonical}.${spec}".`,
+              got: val,
+              expected: allowed,
+              suggestion: `Replace ${leafName}=${JSON.stringify(val)} with "${best}".`,
+            });
           }
         }
       }
     }
 
-    // 4. URL safety checks
+    // 3. URL safety checks (https://, mailto:, or single-slash relative Imperal route)
     const urlProps = URL_PROPS[canonical];
     if (urlProps) {
       for (const propName of urlProps) {
@@ -425,15 +443,25 @@ export function validateUITree(
             severity: 'error',
             message: `Unsafe URL scheme in "${canonical}.${propName}".`,
             got: val,
-            suggestion: 'Use an https://, http://, mailto:, or relative Imperal route.',
+            suggestion: 'Use an https://, mailto:, or internal Imperal route starting with a single "/".',
           });
         }
       }
     }
 
-    // 5. Client event namespace check for on_* handlers
+    // 4. Client event namespace & URL safety check for on_* handlers
     for (const [propName, val] of Object.entries(clonedProps)) {
       if (!propName.startsWith('on_') || !isRecord(val)) continue;
+      if (typeof val.url === 'string' && !isSafeUrl(val.url)) {
+        errors.push({
+          path: `${path}.props.${propName}.url`,
+          code: 'UNSAFE_URL',
+          severity: 'error',
+          message: `Unsafe URL scheme in "${canonical}.${propName}.url".`,
+          got: val.url,
+          suggestion: 'Use an https://, mailto:, or internal Imperal route starting with a single "/".',
+        });
+      }
       const actionName = val.action;
       if (typeof actionName === 'string' && actionName.trim() && !CLIENT_EVENTS.has(actionName)) {
         if (EVENT_NAMESPACES.some((ns) => actionName.startsWith(ns))) {
@@ -462,7 +490,7 @@ export function validateUITree(
 
     const nextAncestors = [...ancestors, canonical];
 
-    // 6. Recurse into single UINode slots
+    // 5. Recurse into single UINode slots
     for (const slot of SINGLE_NODE_SLOTS) {
       if (isUINodeLike(clonedProps[slot])) {
         const child = visit(clonedProps[slot], `${path}.props.${slot}`, depth + 1, nextAncestors);
@@ -471,11 +499,14 @@ export function validateUITree(
       }
     }
 
-    // 7. Recurse into props.children
-    if (Array.isArray(clonedProps.children)) {
-      clonedProps.children = clonedProps.children
-        .map((ch, idx) => (isUINodeLike(ch) ? visit(ch, `${path}.props.children[${idx}]`, depth + 1, nextAncestors) : ch))
-        .filter((ch) => ch !== null);
+    // 6. Recurse into array UINode slots (props.children, props.actions)
+    for (const slot of ARRAY_NODE_SLOTS) {
+      const list = clonedProps[slot];
+      if (Array.isArray(list)) {
+        clonedProps[slot] = list
+          .map((ch, idx) => (isUINodeLike(ch) ? visit(ch, `${path}.props.${slot}[${idx}]`, depth + 1, nextAncestors) : ch))
+          .filter((ch) => ch !== null);
+      }
     }
 
     // 8. Recurse into tabs[].content / sections[].content / messages[].cards[]
@@ -485,6 +516,15 @@ export function validateUITree(
       for (let i = 0; i < items.length; i++) {
         const entry = items[i];
         if (!isRecord(entry)) continue;
+        if (Array.isArray(entry.children)) {
+          entry.children = entry.children
+            .map((ch, j) =>
+              isUINodeLike(ch)
+                ? visit(ch, `${path}.props.${collectionProp}[${i}].children[${j}]`, depth + 1, nextAncestors)
+                : ch,
+            )
+            .filter((ch) => ch !== null);
+        }
         if (isUINodeLike(entry.content)) {
           const child = visit(entry.content, `${path}.props.${collectionProp}[${i}].content`, depth + 1, nextAncestors);
           if (child) entry.content = child;

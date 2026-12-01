@@ -41,9 +41,29 @@ export interface WorkspaceShellProps {
   on_toggle_right_dock?: UIAction;
 }
 
+function useIsCompactViewport(): boolean {
+  const [compact, setCompact] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia('(max-width: 1023px)').matches;
+  });
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const update = () => setCompact(mq.matches);
+    update();
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', update);
+      return () => mq.removeEventListener('change', update);
+    }
+    return undefined;
+  }, []);
+  return compact;
+}
+
 export const DWorkspaceShell: UIComponent = ({ node, onAction }) => {
   const ui = useImperalUI();
   const dispatch = onAction ?? ui.onAction;
+  const isCompact = useIsCompactViewport();
   const {
     active_view = 'talk',
     views = [],
@@ -51,14 +71,16 @@ export const DWorkspaceShell: UIComponent = ({ node, onAction }) => {
     left_rail,
     center,
     right_dock,
-    right_dock_open = true,
+    right_dock_open,
     command_bar,
     on_view_change,
     on_toggle_right_dock,
   } = (node.props || {}) as WorkspaceShellProps;
 
   const [leftOpen, setLeftOpen] = useState(true);
-  const [dockOpen, setDockOpen] = useState<boolean>(right_dock_open);
+  const [dockOpen, setDockOpen] = useState<boolean>(() =>
+    right_dock_open !== undefined ? right_dock_open : !isCompact,
+  );
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
   const [cmdIndex, setCmdIndex] = useState(0);
@@ -67,8 +89,12 @@ export const DWorkspaceShell: UIComponent = ({ node, onAction }) => {
   const cmdDialogTitleId = useId();
 
   useEffect(() => {
-    setDockOpen(right_dock_open);
-  }, [right_dock_open]);
+    if (right_dock_open !== undefined) {
+      setDockOpen(right_dock_open);
+    } else {
+      setDockOpen(!isCompact);
+    }
+  }, [right_dock_open, isCompact]);
 
   const commandItems = useMemo(() => command_bar?.items ?? [], [command_bar?.items]);
   const filteredCommands = useMemo(() => {
@@ -163,15 +189,15 @@ export const DWorkspaceShell: UIComponent = ({ node, onAction }) => {
       data-active-view={active_view}
     >
       {/* Top workspace chrome bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-hair bg-panel px-4 py-2.5 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+      <header className="flex flex-wrap items-start sm:items-center justify-between gap-3 border-b border-hair bg-panel px-4 py-2.5 shrink-0">
+        <div className="flex items-start gap-2.5 min-w-[min(100%,20rem)] flex-1">
           {left_rail && (
             <button
               type="button"
               onClick={() => setLeftOpen((prev) => !prev)}
               aria-label={ui.messages.toggleSidebar}
               aria-expanded={leftOpen}
-              className="icon-btn-sm grid shrink-0 place-items-center text-muted hover:bg-raised hover:text-body focus-ring"
+              className="icon-btn-sm mt-0.5 grid shrink-0 place-items-center text-muted hover:bg-raised hover:text-body focus-ring"
               data-testid="workspace-toggle-left"
             >
               <PanelLeft aria-hidden="true" className="h-4 w-4" />
@@ -184,11 +210,11 @@ export const DWorkspaceShell: UIComponent = ({ node, onAction }) => {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 max-w-full shrink-0">
           {views.length > 0 && (
             <nav
               aria-label="Workspace views"
-              className="inline-flex items-center gap-1 rounded-lg border border-hair bg-app p-1"
+              className="inline-flex max-w-full overflow-x-auto items-center gap-1 rounded-lg border border-hair bg-app p-1"
               data-testid="workspace-view-switcher"
             >
               {views.map((view) => {

@@ -50,7 +50,7 @@ export const DHeader: UIComponent = ({ node, onAction }) => {
     3: 'text-lg',
     4: 'text-base',
   };
-  const cls = `${sizes[level] || 'text-xl'} font-semibold text-body truncate`;
+  const cls = `${sizes[level] || 'text-xl'} font-semibold text-body leading-tight break-words`;
 
   const heading =
     level === 1 ? <h1 className={cls}>{text}</h1> :
@@ -81,32 +81,32 @@ export const DHeader: UIComponent = ({ node, onAction }) => {
     : [];
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 min-w-0">
-      <div className="flex items-start gap-2.5 min-w-0">
+    <div className="flex flex-wrap items-start justify-between gap-3 min-w-0">
+      <div className="flex items-start gap-2.5 min-w-[min(100%,14rem)] flex-1">
         {icon && (
           <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-raised border border-hair text-body">
             <DIcon node={{ type: 'icon', props: { name: icon, size: 'md' } }} />
           </span>
         )}
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             {heading}
             {badges.map((badge, index) => (
               <span
                 key={`${badge.label}-${index}`}
-                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${BADGE_TONES[badge.tone ?? 'neutral']}`}
+                className={`inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium ${BADGE_TONES[badge.tone ?? 'neutral']}`}
               >
                 {badge.label}
               </span>
             ))}
           </div>
-          {subtitle && <p className="text-sm text-muted mt-0.5 truncate">{subtitle}</p>}
+          {subtitle && <p className="text-sm text-muted mt-0.5 leading-snug break-words">{subtitle}</p>}
           {summaryItems.length > 0 && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-2" data-testid="header-status-summary">
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-testid="header-status-summary">
               {summaryItems.map((item) => (
                 <span
                   key={item.key}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-hair bg-card px-2 py-0.5 text-xs text-muted"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-hair bg-card px-2 py-0.5 text-xs text-muted"
                 >
                   <span
                     aria-hidden="true"

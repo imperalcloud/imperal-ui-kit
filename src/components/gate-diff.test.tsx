@@ -41,6 +41,7 @@ describe('DGateCard (Part 1 contract)', () => {
     const card = screen.getByTestId('gatecard-cnf-42');
     expect(card.getAttribute('data-human-only')).toBe('true');
     expect(card.getAttribute('data-requires-panel-release')).toBe('true');
+    expect(card.textContent).not.toContain('imp_u_owner');
 
     // Warning and human-only badge visible
     expect(screen.getByTestId('gatecard-human-only-badge')).toBeTruthy();

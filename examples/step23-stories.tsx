@@ -357,8 +357,9 @@ function buildCanvasEmptyTree(): UINode {
   });
 }
 
-function buildRoomTalkTree(): UINode {
+function buildRoomTalkTree(dockOpen?: boolean): UINode {
   const now = Math.floor(Date.now() / 1000);
+  const isoAgo = (sec: number) => new Date((now - sec) * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
   const diffNode = n('DiffView', {
     path: 'imperal-ui-kit/src/components/DGateCard.tsx',
     language: 'tsx',
@@ -384,7 +385,6 @@ function buildRoomTalkTree(): UINode {
     action: 'stripe.charge_invoice',
     app_id: 'billing',
     user_id: 'imp_u_tE-J9c_NxX',
-    status: 'pending',
     created_at: now - 40,
     ttl: 300,
     requires_panel_release: true,
@@ -398,7 +398,6 @@ function buildRoomTalkTree(): UINode {
     action: 'ssh.restart_service',
     app_id: 'conn-ssh',
     user_id: 'imp_u_tE-J9c_NxX',
-    status: 'pending',
     created_at: now - 95,
     ttl: 300,
     requires_panel_release: false,
@@ -416,19 +415,20 @@ function buildRoomTalkTree(): UINode {
         id: 'm119',
         seq: 119,
         role: 'user',
-        kind: 'user',
+        kind: 'request',
         surface: 'panel',
+        author_name: 'Валентин',
         content: 'Проверь правки DGateCard и покажи дифф перед перезапуском сервиса.',
-        ts: now - 160,
+        ts: isoAgo(160),
       },
       {
         id: 'm120',
         seq: 120,
-        role: 'assistant',
+        role: 'user',
         kind: 'tool',
         surface: 'terminal',
         content: 'git diff imperal-ui-kit/src/components/DGateCard.tsx -> +6 / -2',
-        ts: now - 140,
+        ts: isoAgo(140),
       },
       {
         id: 'm121',
@@ -436,27 +436,29 @@ function buildRoomTalkTree(): UINode {
         role: 'assistant',
         kind: 'agent',
         surface: 'mcp',
+        author_name: 'Claude · Ядро и шлюз',
         content: 'Клод: проверил контракт — requires_panel_release остаётся kernel-owned и отбрасывается валидатором для author.',
-        ts: now - 120,
+        ts: isoAgo(120),
       },
       {
         id: 'm122',
         seq: 122,
         role: 'assistant',
-        kind: 'assistant',
+        kind: 'final',
         surface: 'terminal',
+        author_name: 'Webbee',
         content: 'Вот изменение в `DGateCard` и карточка подтверждения перед перезапуском панели:',
-        ts: now - 95,
+        ts: isoAgo(95),
         cards: [diffNode, gateRegular],
       },
       {
         id: 'm123',
         seq: 123,
-        role: 'system',
+        role: 'assistant',
         kind: 'note',
         surface: 'panel',
         content: 'Ветка feat/ui-kit-next-part1 готова к проверке без публикации тега.',
-        ts: now - 30,
+        ts: isoAgo(30),
       },
     ],
   });
@@ -473,25 +475,32 @@ function buildRoomTalkTree(): UINode {
       { id: 'talk', label: 'Разговор', badge: 2 },
       { id: 'canvas', label: 'Холст' },
       { id: 'timeline', label: 'Лента' },
-      { id: 'files', label: 'Файлы' },
+      { id: 'files', label: 'Файлы', disabled: true },
     ],
     header: n('Header', {
       text: 'UI Kit Next · Разговор и ворота',
       subtitle: 'Проверка DMessageFeed, DMessageComposer, DGateCard, DDiffView',
       icon: 'layers',
       status_summary: { work: 2, wait: 1, fail: 0, idle: 3 },
-      badges: [{ label: 'feat/ui-kit-next-part1', variant: 'info' }],
-      actions: [{ label: 'Обновить', variant: 'secondary', on_click: { action: 'call', function: 'refresh' } }],
+      badges: [{ label: 'feat/ui-kit-next-part1', tone: 'info' }],
+      actions: [
+        n('button', {
+          label: 'Обновить',
+          variant: 'secondary',
+          size: 'sm',
+          on_click: { action: 'call', function: 'refresh' },
+        }),
+      ],
     }),
     center: n('Stack', {
       direction: 'column',
       gap: 4,
       children: [feed, composer],
     }),
-    right_dock_open: true,
+    ...(dockOpen !== undefined ? { right_dock_open: dockOpen } : {}),
     right_dock: n('SlideOver', {
-      open: true,
-      mode: 'dock',
+      ...(dockOpen !== undefined ? { open: dockOpen } : {}),
+      mode: 'docked',
       title: 'Контроль и ворота',
       children: [
         n('AgentPresence', {
@@ -621,8 +630,12 @@ function App() {
   const params = new URLSearchParams(window.location.search);
   const initialStory = (params.get('story') as StoryId) || 'canvas-live';
   const initialTheme = params.get('theme') === 'light' ? 'light' : 'dark';
+  const dockParam = params.get('dock');
+  const initialDock: boolean | undefined =
+    dockParam === 'open' ? true : dockParam === 'closed' ? false : undefined;
   const [story] = useState<StoryId>(initialStory);
   const [theme] = useState<'dark' | 'light'>(initialTheme);
+  const [dockOpen, setDockOpen] = useState<boolean | undefined>(initialDock);
   const [lastAction, setLastAction] = useState<string>('');
 
   useEffect(() => {
@@ -631,6 +644,9 @@ function App() {
 
   const handleAction = (action: UIAction) => {
     setLastAction(JSON.stringify(action));
+    if (action.action === 'workspace.dock.toggle' || action.function === 'workspace.dock.toggle') {
+      setDockOpen((prev) => (typeof action.params?.open === 'boolean' ? action.params.open : !(prev ?? true)));
+    }
   };
 
   let node: UINode;
@@ -645,7 +661,7 @@ function App() {
       node = buildCanvasEmptyTree();
       break;
     case 'room-talk':
-      node = buildRoomTalkTree();
+      node = buildRoomTalkTree(dockOpen);
       break;
     case 'room-ops':
       node = buildRoomOpsTree();
