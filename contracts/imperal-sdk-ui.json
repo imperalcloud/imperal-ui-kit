@@ -1,6 +1,6 @@
 {
   "contractVersion": 2,
-  "sdkVersionTested": "6.16.0",
+  "sdkVersionTested": "6.17.0",
   "visualNodeTypes": [
     "accordion",
     "agentpresence",
