@@ -1,5 +1,7 @@
 node_modules/
-dist/
+# dist/ is committed so consumers installing directly from a git tag
+# (npm install git+https://github.com/imperalcloud/imperal-ui-kit.git#vX.Y.Z)
+# receive the built ESM bundle, .d.ts types, and dist/styles.css without needing build tools.
 *.log
 coverage/
 
