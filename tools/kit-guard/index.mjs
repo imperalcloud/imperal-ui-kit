@@ -6,6 +6,7 @@ import {
   applyAllowPaths,
   DEFAULT_IGNORE_FILE_PATTERNS,
   loadConfig,
+  normalizeKnownDuplicates,
   normalizeRelPath,
   resolveRuleId,
 } from './config.mjs';
@@ -126,6 +127,13 @@ function mergeConfig(baseConfig, overrides) {
     applyAllowPaths(nextAllow, overrides.allowPaths);
     merged.allowPaths = nextAllow;
   }
+  if (overrides.knownDuplicates) {
+    const byPath = new Map((baseConfig.knownDuplicates || []).map((entry) => [entry.path, entry]));
+    for (const entry of normalizeKnownDuplicates(overrides.knownDuplicates)) {
+      byPath.set(entry.path, entry);
+    }
+    merged.knownDuplicates = [...byPath.values()];
+  }
   return merged;
 }
 
@@ -148,6 +156,9 @@ export function runKitGuard(options) {
     'G4-NO-DUPLICATE-COMPONENT': 0,
     'G5-NO-LOCAL-KIT-DEP': 0,
   };
+
+  /** @type {Set<string>} */
+  const g4ReportedFiles = new Set();
 
   for (const { absPath, relPath } of files) {
     const content = readFileSync(absPath, 'utf8');
@@ -177,8 +188,34 @@ export function runKitGuard(options) {
       if (config.allowPaths['G4-NO-DUPLICATE-COMPONENT'].has(relPath)) {
         exemptedByRule['G4-NO-DUPLICATE-COMPONENT'] += 1;
       } else {
-        allFindings.push(...scanG4DuplicateComponents(relPath, content, kitCatalog));
+        const g4Hits = scanG4DuplicateComponents(relPath, content, kitCatalog);
+        if (g4Hits.length > 0) {
+          g4ReportedFiles.add(relPath);
+          allFindings.push(...g4Hits);
+        }
       }
+    }
+  }
+
+  if (config.enabledRules.has('G4-NO-DUPLICATE-COMPONENT') && config.knownDuplicates.length > 0) {
+    for (const entry of config.knownDuplicates) {
+      if (config.allowPaths['G4-NO-DUPLICATE-COMPONENT'].has(entry.path)) {
+        exemptedByRule['G4-NO-DUPLICATE-COMPONENT'] += 1;
+        continue;
+      }
+      if (g4ReportedFiles.has(entry.path)) continue;
+      const absPath = resolve(rootDir, entry.path);
+      if (!existsSync(absPath)) continue;
+      allFindings.push({
+        rule: 'G4-NO-DUPLICATE-COMPONENT',
+        file: entry.path,
+        line: 1,
+        column: 1,
+        match: `knownDuplicate -> ${entry.replacement}`,
+        message: `Known duplicate component "${entry.path}" duplicates @imperal/ui-kit (${entry.replacement}).${entry.note ? ` ${entry.note}` : ''}`,
+        suggestion: `Migrate "${entry.path}" to ${entry.replacement} from "@imperal/ui-kit" and remove the local duplicate.`,
+        snippet: '',
+      });
     }
   }
 

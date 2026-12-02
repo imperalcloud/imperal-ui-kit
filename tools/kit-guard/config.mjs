@@ -64,6 +64,52 @@ export function resolveRuleId(key, context = 'config') {
   return ruleId;
 }
 
+export function isExplicitRelPath(norm) {
+  if (!norm || /[*?{}]/.test(norm)) return false;
+  const segments = norm.split('/');
+  for (const seg of segments) {
+    if (!seg || seg === '.' || seg === '..') return false;
+    if (seg.includes('[') || seg.includes(']')) {
+      // Allow Next.js dynamic route directory segments like [slug], [...slug], [[...slug]]
+      // while still rejecting glob character classes like [a-z] or inline foo[ab].tsx.
+      if (!/^(\[\[\.\.\.[A-Za-z0-9_]+\]\]|\[(\.\.\.)?[A-Za-z0-9_]+\])$/.test(seg)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+export function normalizeKnownDuplicates(rawList) {
+  if (rawList == null) return [];
+  if (!Array.isArray(rawList)) {
+    throw new Error('config.knownDuplicates must be an array of file paths or { path, replacement, note? } objects');
+  }
+  const byPath = new Map();
+  for (const item of rawList) {
+    let rawPath;
+    let replacement = '@imperal/ui-kit';
+    let note = '';
+    if (typeof item === 'string') {
+      rawPath = item;
+    } else if (item && typeof item === 'object' && !Array.isArray(item)) {
+      rawPath = item.path;
+      if (item.replacement != null) replacement = String(item.replacement).trim() || '@imperal/ui-kit';
+      if (item.note != null) note = String(item.note).trim();
+    } else {
+      throw new Error('knownDuplicates entries must be a relative file path string or an object with a "path" field');
+    }
+    const norm = normalizeRelPath(rawPath);
+    if (!isExplicitRelPath(norm)) {
+      throw new Error(
+        `knownDuplicates entry "${rawPath}" must be an explicit relative file path, not a wildcard pattern`,
+      );
+    }
+    byPath.set(norm, { path: norm, replacement, note });
+  }
+  return [...byPath.values()];
+}
+
 export function applyAllowPaths(targetAllowPaths, rawAllow) {
   if (rawAllow == null) return targetAllowPaths;
   if (typeof rawAllow !== 'object' || Array.isArray(rawAllow)) {
@@ -83,7 +129,7 @@ export function applyAllowPaths(targetAllowPaths, rawAllow) {
     }
     for (const item of items) {
       const norm = normalizeRelPath(item);
-      if (!norm || /[*?[\]{}]/.test(norm)) {
+      if (!isExplicitRelPath(norm)) {
         throw new Error(
           `allowPaths.${key} entry "${item}" must be an explicit file path, not a wildcard pattern`,
         );
@@ -145,6 +191,8 @@ export function loadConfig(rootDir, configPath) {
 
   applyAllowPaths(allowPaths, raw.allowPaths || {});
 
+  const knownDuplicates = normalizeKnownDuplicates(raw.knownDuplicates || []);
+
   const enabledRules = Array.isArray(raw.rules) && raw.rules.length > 0
     ? raw.rules.map((r) => resolveRuleId(r, 'config.rules'))
     : [...ALL_RULES];
@@ -156,6 +204,7 @@ export function loadConfig(rootDir, configPath) {
     ignoreDirs,
     includeTests,
     allowPaths,
+    knownDuplicates,
     enabledRules: new Set(enabledRules),
     baselineFile: raw.baselineFile
       ? resolve(absRoot, raw.baselineFile)

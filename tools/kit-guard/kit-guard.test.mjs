@@ -359,4 +359,87 @@ describe('kit-guard exemptions, ratchet baseline, and CLI', () => {
       }),
     ).toThrow(/G2-NO-PALETTE-TAILWIND does not permit allowPaths exemptions/);
   });
+
+  it('tracks domain-named knownDuplicates in G4 without double-counting name matches and clears them on removal', () => {
+    const dir = createTempProject({
+      'package.json': JSON.stringify({ name: 'known-dups-fixture' }),
+      'kit-guard.config.json': JSON.stringify({
+        knownDuplicates: [
+          { path: 'src/components/HiveCard.tsx', replacement: 'DCard', note: 'marketing card wrapper' },
+          'src/components/SignupModal.tsx',
+          { path: 'src/components/Button.tsx', replacement: 'DButton' },
+          'src/components/AlreadyRemoved.tsx',
+        ],
+      }),
+      'src/components/HiveCard.tsx': `export function HiveCard() { return <div className="bg-card" />; }\n`,
+      'src/components/SignupModal.tsx': `export function SignupModal() { return <div className="bg-panel" />; }\n`,
+      'src/components/Button.tsx': `export function Button() { return <button className="bg-primary" />; }\n`,
+    });
+
+    const initial = runKitGuard({ rootDir: dir, ignoreBaseline: true });
+    expect(initial.ok).toBe(false);
+    const g4Files = initial.findings
+      .filter((f) => f.rule === 'G4-NO-DUPLICATE-COMPONENT')
+      .map((f) => f.file)
+      .sort();
+    // Button.tsx is matched by catalog name only once (not duplicated by knownDuplicates),
+    // AlreadyRemoved.tsx does not exist and produces no finding.
+    expect(g4Files).toEqual([
+      'src/components/Button.tsx',
+      'src/components/HiveCard.tsx',
+      'src/components/SignupModal.tsx',
+    ]);
+    const hiveHit = initial.findings.find((f) => f.file === 'src/components/HiveCard.tsx');
+    expect(hiveHit?.suggestion).toContain('DCard');
+
+    // Wildcards in knownDuplicates are rejected
+    expect(() =>
+      runKitGuard({
+        rootDir: dir,
+        ignoreBaseline: true,
+        configOverrides: { knownDuplicates: ['src/components/*.tsx'] },
+      }),
+    ).toThrow(/explicit relative file path, not a wildcard pattern/);
+  });
+
+  it('allows Next.js dynamic route segments like [slug] in allowPaths while rejecting glob character classes', () => {
+    const dir = createTempProject({
+      'package.json': JSON.stringify({ name: 'nextjs-route-fixture' }),
+      'src/app/blog/[slug]/opengraph-image.tsx': `export default function Img() { return { background: '#06080f' }; }\n`,
+      'src/app/other/card.tsx': `export function CardBox() { return <div style={{ color: '#ff0000' }} />; }\n`,
+    });
+
+    const result = runKitGuard({
+      rootDir: dir,
+      ignoreBaseline: true,
+      configOverrides: {
+        allowPaths: {
+          'G1-NO-RAW-COLOR': ['src/app/blog/[slug]/opengraph-image.tsx'],
+        },
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.exemptedByRule['G1-NO-RAW-COLOR']).toBe(1);
+    expect(result.findings.filter((f) => f.rule === 'G1-NO-RAW-COLOR').map((f) => f.file)).toEqual([
+      'src/app/other/card.tsx',
+    ]);
+
+    for (const badPattern of [
+      'src/app/[a-z]/opengraph-image.tsx',
+      'src/app/foo[ab].tsx',
+      'src/app/*/opengraph-image.tsx',
+    ]) {
+      expect(() =>
+        runKitGuard({
+          rootDir: dir,
+          ignoreBaseline: true,
+          configOverrides: {
+            allowPaths: {
+              'G1-NO-RAW-COLOR': [badPattern],
+            },
+          },
+        }),
+      ).toThrow(/explicit file path, not a wildcard pattern/);
+    }
+  });
 });

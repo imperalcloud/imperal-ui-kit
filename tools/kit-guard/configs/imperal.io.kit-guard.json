@@ -1,0 +1,41 @@
+{
+  "allowPaths": {
+    "G1-NO-RAW-COLOR": [
+      "src/app/apple-icon.tsx",
+      "src/app/icon.tsx",
+      "src/app/opengraph-image.tsx",
+      "src/app/marketplace/opengraph-image.tsx",
+      "src/app/marketplace/[slug]/opengraph-image.tsx",
+      "src/app/blog/[slug]/opengraph-image.tsx",
+      "src/lib/seo/share.ts"
+    ]
+  },
+  "knownDuplicates": [
+    { "path": "src/components/guest-live/ActivityChip.tsx", "replacement": "DBadge", "note": "status chip wrapper" },
+    { "path": "src/components/guest-live/Tooltip.tsx", "replacement": "DTooltip", "note": "local tooltip" },
+    { "path": "src/components/legal/LegalPrimitives.tsx", "replacement": "DCard / DAlert / DKeyValue", "note": "legal primitives" },
+    { "path": "src/components/markdown/CodeBlock.tsx", "replacement": "DCode", "note": "code block wrapper" },
+    { "path": "src/components/markdown/Markdown.tsx", "replacement": "DMarkdown", "note": "markdown renderer" },
+    { "path": "src/components/marketing/Button.tsx", "replacement": "DButton", "note": "marketing button" },
+    { "path": "src/components/marketing/CopyCommandButton.tsx", "replacement": "DButton / DCode", "note": "copy button" },
+    { "path": "src/components/marketing/HexBadge.tsx", "replacement": "DBadge", "note": "badge wrapper" },
+    { "path": "src/components/marketing/HiveCard.tsx", "replacement": "DCard", "note": "card wrapper" },
+    { "path": "src/components/marketing/MobileMenu.tsx", "replacement": "DSlideOver / DMenu", "note": "mobile drawer menu" },
+    { "path": "src/components/marketing/NavDropdown.tsx", "replacement": "DMenu", "note": "navigation dropdown" },
+    { "path": "src/components/marketing/PageFaq.tsx", "replacement": "DAccordion", "note": "FAQ accordion" },
+    { "path": "src/components/marketing/SignupButton.tsx", "replacement": "DButton", "note": "signup CTA button" },
+    { "path": "src/components/marketing/SignupModal.tsx", "replacement": "DDialog", "note": "signup modal" },
+    { "path": "src/components/marketing/SignupWizard.tsx", "replacement": "DForm / DInput / DSelect", "note": "signup wizard form" },
+    { "path": "src/components/marketing/blog/BlogCard.tsx", "replacement": "DCard", "note": "blog article card" },
+    { "path": "src/components/marketing/pricing/InfoTip.tsx", "replacement": "DTooltip", "note": "pricing tooltip" },
+    { "path": "src/components/marketing/pricing/PlanCard.tsx", "replacement": "DCard", "note": "pricing plan card" },
+    { "path": "src/components/marketing/pricing/PricingCalculator.tsx", "replacement": "DSlider / DCard / DStat", "note": "pricing calculator controls" },
+    { "path": "src/components/marketing/webbee-code/InstallPicker.tsx", "replacement": "DTabs / DCode", "note": "install method tabs" },
+    { "path": "src/components/marketplace/AppCard.tsx", "replacement": "DCard", "note": "marketplace app card" },
+    { "path": "src/components/marketplace/AppGridSkeleton.tsx", "replacement": "Skeleton", "note": "loading skeleton" },
+    { "path": "src/components/marketplace/AppIcon.tsx", "replacement": "DAppIcon", "note": "marketplace app icon" },
+    { "path": "src/components/marketplace/CategoryFilter.tsx", "replacement": "DTabs / DBadge", "note": "category filter chips" },
+    { "path": "src/components/marketplace/MarketplaceBrowser.tsx", "replacement": "DInput / DTabs / DEmpty", "note": "marketplace browser controls" },
+    { "path": "src/components/marketplace/StatCards.tsx", "replacement": "DStats / DStat", "note": "marketplace stat cards" }
+  ]
+}
