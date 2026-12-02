@@ -3,12 +3,27 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { captureShots, PROJECT_PROFILES } from './capture.mjs';
 import { compareDirectories, formatMarkdownReport } from './compare.mjs';
+import { GATEWAY_PROFILES, recordSnapshot, startSnapshotServer } from './snapshot.mjs';
 
 function printHelp() {
   console.log(`Usage:
+  visual-diff snapshot --out <file> [options]
+  visual-diff serve-snapshot --snapshot <file> [options]
   visual-diff capture --out <dir> [options]
   visual-diff compare --before <dir> --after <dir> [options]
   visual-diff noise --out <dir> [options]
+
+Snapshot options:
+  --profile <site>                 Preset gateway endpoints (${Object.keys(GATEWAY_PROFILES).join(', ')})
+  --base-url <url>                 Override snapshot base URL
+  --urls <u1,u2>                   Additional explicit URLs or paths to record
+  --no-icons                       Do not auto-record /v1/marketplace/apps/<id>/icon SVGs
+  --out <file>                     Output snapshot JSON path
+
+Serve-snapshot options:
+  --snapshot <file>                Snapshot JSON file to replay over HTTP
+  --host <host>                    Bind host (default 127.0.0.1)
+  --port <port>                    Bind port (default 0 = ephemeral)
 
 Capture / Noise options:
   --project <site|panel|desktop>   Use preset routes/widths/themes
@@ -17,6 +32,9 @@ Capture / Noise options:
   --widths <375,768,1440>          Comma-separated viewport widths
   --themes <dark,light>            Comma-separated themes
   --cdp-port <port>                Attach to existing Chrome/Brave CDP port
+  --snapshot <file>                Replay frozen gateway responses in browser via CDP Fetch
+  --mask-selector <css>            Repeatable CSS selector to record as dynamic maskRects
+  --mask-selectors <s1,s2>         Comma-separated CSS selectors to record as dynamic maskRects
   --viewport-only                  Capture viewport only (not full page)
   --no-freeze                      Do not inject animation-freeze CSS
   --settle-ms <ms>                 Settle wait after load/theme switch (default 450)
@@ -29,12 +47,21 @@ Compare options:
   --report <file>                  Write Markdown report file
   --threshold <0..1>               pixelmatch threshold (default 0)
   --max-diff-percent <pct>         Allowed diff % per shot (default 0)
+  --no-manifest-masks              Ignore maskRects stored in manifest.json
   --json                           Emit full JSON result to stdout
 `);
 }
 
 function parseArgs(argv) {
-  const args = { _: [] };
+  const args = { _: [], 'mask-selector': [] };
+  const boolFlags = new Set([
+    'viewport-only',
+    'no-freeze',
+    'no-icons',
+    'no-manifest-masks',
+    'json',
+    'help',
+  ]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (!a.startsWith('--')) {
@@ -42,8 +69,10 @@ function parseArgs(argv) {
       continue;
     }
     const key = a.slice(2);
-    if (key === 'viewport-only' || key === 'no-freeze' || key === 'json' || key === 'help') {
+    if (boolFlags.has(key)) {
       args[key] = true;
+    } else if (key === 'mask-selector') {
+      args['mask-selector'].push(argv[++i]);
     } else {
       args[key] = argv[++i];
     }
@@ -69,6 +98,10 @@ async function runCapture(args, outDir) {
   const themes = parseCsv(args.themes) || profile?.themes || ['dark', 'light'];
   const cdpPort = args['cdp-port'] ? Number(args['cdp-port']) : null;
   const settleMs = args['settle-ms'] ? Number(args['settle-ms']) : 450;
+  const maskSelectors = [
+    ...(Array.isArray(args['mask-selector']) ? args['mask-selector'] : []),
+    ...(parseCsv(args['mask-selectors']) || []),
+  ];
 
   return captureShots({
     baseUrl,
@@ -80,6 +113,8 @@ async function runCapture(args, outDir) {
     freezeAnimations: !args['no-freeze'],
     viewportOnly: Boolean(args['viewport-only']),
     settleMs,
+    snapshot: args.snapshot ? path.resolve(args.snapshot) : null,
+    maskSelectors,
   });
 }
 
@@ -92,6 +127,49 @@ async function main() {
     process.exit(0);
   }
 
+  if (cmd === 'snapshot') {
+    if (!args.out) throw new Error('snapshot requires --out <file>');
+    const snap = await recordSnapshot({
+      profile: args.profile || (args.urls ? null : 'site'),
+      baseUrl: args['base-url'] || null,
+      urls: parseCsv(args.urls) || [],
+      outFile: path.resolve(args.out),
+      includeMarketplaceIcons: args['no-icons'] ? false : null,
+    });
+    if (args.json) {
+      console.log(JSON.stringify({
+        outFile: path.resolve(args.out),
+        profile: snap.profile,
+        baseUrl: snap.baseUrl,
+        recordedAt: snap.recordedAt,
+        entryCount: snap.entryCount,
+      }, null, 2));
+    } else {
+      console.log(`Recorded ${snap.entryCount} snapshot entry(ies) to ${path.resolve(args.out)} (profile=${snap.profile ?? 'custom'})`);
+    }
+    return;
+  }
+
+  if (cmd === 'serve-snapshot') {
+    if (!args.snapshot) throw new Error('serve-snapshot requires --snapshot <file>');
+    const srv = await startSnapshotServer(path.resolve(args.snapshot), {
+      host: args.host || '127.0.0.1',
+      port: args.port != null ? Number(args.port) : 0,
+    });
+    if (args.json) {
+      console.log(JSON.stringify({ url: srv.url, entryCount: srv.entryCount, env: srv.envForSite() }));
+    } else {
+      console.log(`Serving ${srv.entryCount} snapshot entry(ies) at ${srv.url}`);
+    }
+    const stop = async () => {
+      await srv.close();
+      process.exit(0);
+    };
+    process.on('SIGINT', stop);
+    process.on('SIGTERM', stop);
+    return;
+  }
+
   if (cmd === 'capture') {
     if (!args.out) throw new Error('capture requires --out <dir>');
     const manifest = await runCapture(args, path.resolve(args.out));
@@ -100,7 +178,8 @@ async function main() {
     } else {
       const overflow = manifest.shots.filter((s) => s.hasOverflowX).length;
       const errors = manifest.shots.reduce((a, s) => a + s.consoleErrors.length + s.pageErrors.length, 0);
-      console.log(`Captured ${manifest.shots.length} shot(s) into ${path.resolve(args.out)} (overflowX=${overflow}, errors=${errors})`);
+      const masked = manifest.shots.reduce((a, s) => a + (s.maskRects?.length || 0), 0);
+      console.log(`Captured ${manifest.shots.length} shot(s) into ${path.resolve(args.out)} (overflowX=${overflow}, errors=${errors}, maskedRects=${masked})`);
     }
     return;
   }
@@ -111,6 +190,7 @@ async function main() {
       diffDir: args.diff ? path.resolve(args.diff) : null,
       threshold: args.threshold != null ? Number(args.threshold) : 0,
       maxDiffPercent: args['max-diff-percent'] != null ? Number(args['max-diff-percent']) : 0,
+      useManifestMasks: !args['no-manifest-masks'],
     });
 
     if (args.report) {
@@ -147,6 +227,7 @@ async function main() {
       diffDir,
       threshold: args.threshold != null ? Number(args.threshold) : 0,
       maxDiffPercent: args['max-diff-percent'] != null ? Number(args['max-diff-percent']) : 0,
+      useManifestMasks: !args['no-manifest-masks'],
     });
     const md = formatMarkdownReport(result, 'Visual Diff Noise Measurement (run1 vs run2)');
     fs.writeFileSync(path.join(baseOut, 'noise-report.md'), md);

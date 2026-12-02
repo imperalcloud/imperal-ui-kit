@@ -6,8 +6,61 @@ import pixelmatch from 'pixelmatch';
 const { PNG } = pngjs;
 
 /**
+ * Normalize and clamp mask rectangles to image bounds.
+ */
+export function normalizeMaskRects(maskRects, width, height) {
+  if (!Array.isArray(maskRects) || maskRects.length === 0) return [];
+  const out = [];
+  for (const r of maskRects) {
+    if (!r || typeof r !== 'object') continue;
+    const x1 = Math.max(0, Math.min(width, Math.floor(Number(r.x) || 0)));
+    const y1 = Math.max(0, Math.min(height, Math.floor(Number(r.y) || 0)));
+    const x2 = Math.max(x1, Math.min(width, Math.ceil((Number(r.x) || 0) + (Number(r.width) || 0))));
+    const y2 = Math.max(y1, Math.min(height, Math.ceil((Number(r.y) || 0) + (Number(r.height) || 0))));
+    if (x2 > x1 && y2 > y1) {
+      out.push({ x: x1, y: y1, width: x2 - x1, height: y2 - y1 });
+    }
+  }
+  return out;
+}
+
+function applyMaskRectsToBuffers(dataA, dataB, width, height, maskRects) {
+  const rects = normalizeMaskRects(maskRects, width, height);
+  if (rects.length === 0) return { maskedRects: 0, maskedPixels: 0 };
+
+  const seen = new Uint8Array(width * height);
+  let maskedPixels = 0;
+
+  for (const r of rects) {
+    for (let y = r.y; y < r.y + r.height; y++) {
+      const rowOffset = y * width;
+      for (let x = r.x; x < r.x + r.width; x++) {
+        const pIdx = rowOffset + x;
+        if (seen[pIdx] === 0) {
+          seen[pIdx] = 1;
+          maskedPixels++;
+        }
+        const i = pIdx << 2;
+        dataA[i] = 0;
+        dataA[i + 1] = 0;
+        dataA[i + 2] = 0;
+        dataA[i + 3] = 255;
+        dataB[i] = 0;
+        dataB[i + 1] = 0;
+        dataB[i + 2] = 0;
+        dataB[i + 3] = 255;
+      }
+    }
+  }
+
+  return { maskedRects: rects.length, maskedPixels };
+}
+
+/**
  * Decode a PNG Buffer and compute strict pixel diff against another PNG Buffer.
  * Uses pngjs + pixelmatch (no hand-rolled PNG decoders).
+ * Optional `maskRects` (array of `{ x, y, width, height }`) excludes dynamic
+ * regions from comparison without mutating the source PNGs on disk.
  */
 export function comparePngBuffers(beforeBuf, afterBuf, options = {}) {
   const {
@@ -15,6 +68,7 @@ export function comparePngBuffers(beforeBuf, afterBuf, options = {}) {
     includeAA = true,
     alpha = 0.1,
     diffColor = [255, 0, 110],
+    maskRects = [],
   } = options;
 
   const imgA = PNG.sync.read(beforeBuf);
@@ -41,12 +95,21 @@ export function comparePngBuffers(beforeBuf, afterBuf, options = {}) {
       diffPixels: outW * outH,
       diffPercent: 100,
       maxChannelDelta: 255,
+      maskedRects: 0,
+      maskedPixels: 0,
       diffBuffer: PNG.sync.write(diffPng),
     };
   }
 
   const { width, height } = imgA;
   const totalPixels = width * height;
+  const { maskedRects, maskedPixels } = applyMaskRectsToBuffers(
+    imgA.data,
+    imgB.data,
+    width,
+    height,
+    maskRects,
+  );
   const diffPng = new PNG({ width, height });
 
   const diffPixels = pixelmatch(
@@ -84,6 +147,8 @@ export function comparePngBuffers(beforeBuf, afterBuf, options = {}) {
     diffPixels,
     diffPercent: Number(diffPercent.toFixed(6)),
     maxChannelDelta,
+    maskedRects,
+    maskedPixels,
     diffBuffer: diffPixels > 0 ? PNG.sync.write(diffPng) : null,
   };
 }
@@ -121,8 +186,28 @@ function listPngs(dir) {
     .sort();
 }
 
+function loadManifestMaskMap(dir) {
+  const map = new Map();
+  if (!dir) return map;
+  const manifestPath = path.join(dir, 'manifest.json');
+  if (!fs.existsSync(manifestPath)) return map;
+  try {
+    const raw = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    for (const shot of raw?.shots || []) {
+      if (shot?.file && Array.isArray(shot.maskRects) && shot.maskRects.length > 0) {
+        map.set(shot.file, shot.maskRects);
+      }
+    }
+  } catch {
+    // Ignore unreadable manifest and proceed without manifest masks.
+  }
+  return map;
+}
+
 /**
  * Compare two directories of PNG screenshots shot-for-shot.
+ * Automatically applies `maskRects` recorded in `beforeDir/manifest.json` and
+ * `afterDir/manifest.json` unless `useManifestMasks: false`.
  */
 export function compareDirectories(beforeDir, afterDir, options = {}) {
   const {
@@ -130,6 +215,9 @@ export function compareDirectories(beforeDir, afterDir, options = {}) {
     threshold = 0,
     maxDiffPercent = 0,
     includeAA = true,
+    useManifestMasks = true,
+    maskRects = [],
+    maskRectsByFile = null,
   } = options;
 
   const beforeFiles = listPngs(beforeDir);
@@ -137,6 +225,8 @@ export function compareDirectories(beforeDir, afterDir, options = {}) {
   const beforeSet = new Set(beforeFiles);
   const afterSet = new Set(afterFiles);
   const allFiles = Array.from(new Set([...beforeFiles, ...afterFiles])).sort();
+  const beforeMasks = useManifestMasks ? loadManifestMaskMap(beforeDir) : new Map();
+  const afterMasks = useManifestMasks ? loadManifestMaskMap(afterDir) : new Map();
 
   const items = [];
   let passed = 0;
@@ -146,6 +236,7 @@ export function compareDirectories(beforeDir, afterDir, options = {}) {
   let dimensionMismatch = 0;
   let maxDiffPercentObserved = 0;
   let totalDiffPixels = 0;
+  let totalMaskedRects = 0;
 
   for (const file of allFiles) {
     const inBefore = beforeSet.has(file);
@@ -165,9 +256,24 @@ export function compareDirectories(beforeDir, afterDir, options = {}) {
     const beforePath = path.join(beforeDir, file);
     const afterPath = path.join(afterDir, file);
     const diffOutPath = diffDir ? path.join(diffDir, file.replace(/\.png$/i, '.diff.png')) : null;
-    const res = comparePngFiles(beforePath, afterPath, diffOutPath, { threshold, includeAA });
+    const perFileOverride =
+      maskRectsByFile instanceof Map
+        ? maskRectsByFile.get(file) || []
+        : (maskRectsByFile && Array.isArray(maskRectsByFile[file]) ? maskRectsByFile[file] : []);
+    const combinedMasks = [
+      ...(beforeMasks.get(file) || []),
+      ...(afterMasks.get(file) || []),
+      ...(Array.isArray(maskRects) ? maskRects : []),
+      ...perFileOverride,
+    ];
+    const res = comparePngFiles(beforePath, afterPath, diffOutPath, {
+      threshold,
+      includeAA,
+      maskRects: combinedMasks,
+    });
 
     totalDiffPixels += res.diffPixels;
+    totalMaskedRects += res.maskedRects || 0;
     if (res.diffPercent > maxDiffPercentObserved) {
       maxDiffPercentObserved = res.diffPercent;
     }
@@ -203,6 +309,7 @@ export function compareDirectories(beforeDir, afterDir, options = {}) {
       dimensionMismatch,
       broken,
       totalDiffPixels,
+      totalMaskedRects,
       maxDiffPercentObserved: Number(maxDiffPercentObserved.toFixed(6)),
     },
     items,
@@ -218,7 +325,7 @@ export function formatMarkdownReport(result, title = 'Visual Diff Report') {
     `# ${title}`,
     '',
     `- **Verdict:** ${result.ok ? 'PASS (0 visual regressions)' : 'FAIL'}`,
-    `- **Summary:** total=${s.total}, passed=${s.passed}, changed=${s.changed} (>${result.maxDiffPercent}%), broken=${s.broken} (missing=${s.missing}, extra=${s.extra}, dim_mismatch=${s.dimensionMismatch})`,
+    `- **Summary:** total=${s.total}, passed=${s.passed}, changed=${s.changed} (>${result.maxDiffPercent}%), broken=${s.broken} (missing=${s.missing}, extra=${s.extra}, dim_mismatch=${s.dimensionMismatch})${s.totalMaskedRects ? `, maskedRects=${s.totalMaskedRects}` : ''}`,
     `- **Max diff observed:** ${s.maxDiffPercentObserved}% (total diff pixels: ${s.totalDiffPixels})`,
     `- **Before:** \`${result.beforeDir}\``,
     `- **After:** \`${result.afterDir}\``,

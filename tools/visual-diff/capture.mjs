@@ -2,6 +2,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import {
+  buildSnapshotIndex,
+  decodeEntryBody,
+  loadSnapshot,
+  matchSnapshotEntry,
+} from './snapshot.mjs';
 
 const DEFAULT_WIDTHS = [375, 768, 1440];
 const DEFAULT_THEMES = ['dark', 'light'];
@@ -210,15 +216,25 @@ export async function captureShots(options) {
     viewportOnly = false,
     settleMs = 350,
     height = 900,
+    snapshot = null,
+    maskSelectors = [],
   } = options;
 
   if (!baseUrl) throw new Error('captureShots requires baseUrl');
   if (!outDir) throw new Error('captureShots requires outDir');
 
+  const loadedSnapshot = snapshot ? loadSnapshot(snapshot) : null;
+  const snapshotIndex = loadedSnapshot ? buildSnapshotIndex(loadedSnapshot) : null;
+  const snapshotOriginSet = snapshotIndex ? new Set(snapshotIndex.origins) : null;
+  const normalizedMaskSelectors = Array.isArray(maskSelectors)
+    ? maskSelectors.map((s) => String(s).trim()).filter(Boolean)
+    : [];
+
   fs.mkdirSync(outDir, { recursive: true });
   const browser = await resolveBrowserWs(cdpPort);
   const client = new CdpClient(browser.wsUrl);
   let targetId = null;
+  let offFetchPaused = null;
 
   try {
     await client.connect();
@@ -229,6 +245,50 @@ export async function captureShots(options) {
     await client.send('Page.enable', {}, sessionId);
     await client.send('Runtime.enable', {}, sessionId);
     await client.send('Network.enable', {}, sessionId);
+
+    let activeSnapshotHits = 0;
+    let activeSnapshotMisses = 0;
+    if (snapshotIndex && snapshotIndex.origins.length > 0) {
+      await client.send('Fetch.enable', {
+        patterns: snapshotIndex.origins.map((origin) => ({
+          urlPattern: `${origin}/*`,
+          requestStage: 'Request',
+        })),
+      }, sessionId);
+      offFetchPaused = client.on('Fetch.requestPaused', async (p) => {
+        const reqUrl = p.request?.url || '';
+        const method = String(p.request?.method || 'GET').toUpperCase();
+        try {
+          if ((method === 'GET' || method === 'HEAD') && reqUrl) {
+            let parsedOrigin = null;
+            try { parsedOrigin = new URL(reqUrl).origin; } catch {}
+            if (parsedOrigin && snapshotOriginSet.has(parsedOrigin)) {
+              const entry = matchSnapshotEntry(snapshotIndex, reqUrl);
+              if (entry) {
+                activeSnapshotHits++;
+                const bodyBuf = method === 'HEAD' ? Buffer.alloc(0) : decodeEntryBody(entry);
+                await client.send('Fetch.fulfillRequest', {
+                  requestId: p.requestId,
+                  responseCode: entry.status || 200,
+                  responseHeaders: [
+                    { name: 'content-type', value: entry.contentType || 'application/octet-stream' },
+                    { name: 'access-control-allow-origin', value: '*' },
+                    { name: 'cache-control', value: 'no-store' },
+                    { name: 'x-visual-diff-snapshot', value: 'hit' },
+                  ],
+                  body: bodyBuf.toString('base64'),
+                }, sessionId);
+                return;
+              }
+              activeSnapshotMisses++;
+            }
+          }
+          await client.send('Fetch.continueRequest', { requestId: p.requestId }, sessionId);
+        } catch {
+          // Target or navigation may have moved on before the request resolved.
+        }
+      }, sessionId);
+    }
 
     const shots = [];
 
@@ -241,6 +301,8 @@ export async function captureShots(options) {
           const consoleErrors = [];
           const pageErrors = [];
           const failedRequests = [];
+          activeSnapshotHits = 0;
+          activeSnapshotMisses = 0;
           let mainStatus = null;
           let mainRequestId = null;
           const requestUrls = new Map();
@@ -435,6 +497,32 @@ export async function captureShots(options) {
               returnByValue: true,
               expression: `(() => {
                 const de = document.documentElement;
+                const maskSelectors = ${JSON.stringify(normalizedMaskSelectors)};
+                const viewportOnlyFlag = ${JSON.stringify(Boolean(viewportOnly))};
+                const maskRects = [];
+                for (const selector of maskSelectors) {
+                  let nodes = [];
+                  try {
+                    nodes = Array.from(document.querySelectorAll(selector));
+                  } catch {
+                    nodes = [];
+                  }
+                  for (const el of nodes) {
+                    const r = el.getBoundingClientRect();
+                    if (!r || r.width <= 0 || r.height <= 0) continue;
+                    const ox = viewportOnlyFlag ? 0 : window.scrollX;
+                    const oy = viewportOnlyFlag ? 0 : window.scrollY;
+                    const x = Math.max(0, Math.floor(r.left + ox));
+                    const y = Math.max(0, Math.floor(r.top + oy));
+                    const right = Math.ceil(r.right + ox);
+                    const bottom = Math.ceil(r.bottom + oy);
+                    const w = right - x;
+                    const h = bottom - y;
+                    if (w > 0 && h > 0) {
+                      maskRects.push({ x, y, width: w, height: h, selector });
+                    }
+                  }
+                }
                 return {
                   url: location.href,
                   title: document.title,
@@ -443,6 +531,7 @@ export async function captureShots(options) {
                   scrollWidth: de.scrollWidth,
                   scrollHeight: Math.max(de.scrollHeight, document.body ? document.body.scrollHeight : 0),
                   hasOverflowX: de.scrollWidth > window.innerWidth + 1,
+                  maskRects,
                 };
               })()`,
             }, sessionId);
@@ -471,6 +560,12 @@ export async function captureShots(options) {
               stylesheetsPending: readyInfo.stylesheetsPending ?? null,
               imagesTotal: readyInfo.imagesTotal ?? null,
               imagesBroken: readyInfo.imagesBroken ?? null,
+              ...(Array.isArray(metrics.maskRects) && metrics.maskRects.length > 0
+                ? { maskRects: metrics.maskRects }
+                : {}),
+              ...(snapshotIndex
+                ? { snapshotHits: activeSnapshotHits, snapshotMisses: activeSnapshotMisses }
+                : {}),
               failedRequests: failedRequests.slice(),
               consoleErrors,
               pageErrors,
@@ -491,11 +586,16 @@ export async function captureShots(options) {
       baseUrl,
       freezeAnimations,
       viewportOnly,
+      ...(snapshot ? { snapshot: typeof snapshot === 'string' ? path.resolve(snapshot) : '<inline>' } : {}),
+      ...(normalizedMaskSelectors.length > 0 ? { maskSelectors: normalizedMaskSelectors } : {}),
       shots,
     };
     fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
     return manifest;
   } finally {
+    if (offFetchPaused) {
+      try { offFetchPaused(); } catch {}
+    }
     if (targetId) {
       try { await client.send('Target.closeTarget', { targetId }); } catch {}
     }
