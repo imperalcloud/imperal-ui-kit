@@ -91,7 +91,7 @@
     "type": "git",
     "url": "git+https://github.com/imperalcloud/imperal-ui-kit.git"
   },
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "keywords": [
     "imperal",
     "ui",
