@@ -2356,6 +2356,7 @@
   --imp-space-24: 6rem;
   --imp-space-32: 8rem;
   --imp-font-sans: 'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --imp-font-heading: var(--imp-font-sans);
   --imp-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --imp-text-xs: 0.75rem;
   --imp-text-sm: 0.875rem;
@@ -2407,6 +2408,8 @@
   --imp-blur-lg: 16px;
   --imp-density-factor: 1;
   --imp-radius-scale: 1;
+  --imp-surface-hue: 285.8;
+  --imp-surface-tint: 0;
   --imp-radius-sm: calc(0.25rem  * var(--imp-radius-scale));
   --imp-radius-md: calc(0.375rem * var(--imp-radius-scale));
   --imp-radius-lg: calc(0.5rem   * var(--imp-radius-scale));
@@ -2499,28 +2502,77 @@
   --imp-color-danger: var(--imp-red-600);
   --imp-color-info: var(--imp-blue-600);
   --imp-color-surface-0: #f6f7f9;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-surface-0: color-mix(in srgb, #f6f7f9, oklch(0.9759 0.014 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-surface-1: #ffffff;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-surface-1: color-mix(in srgb, #ffffff, oklch(0.9960 0.004 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-surface-2: #eceef2;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-surface-2: color-mix(in srgb, #eceef2, oklch(0.9487 0.018 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-surface-3: #dfe1e7;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-surface-3: color-mix(in srgb, #dfe1e7, oklch(0.9099 0.022 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-text: #18181b;
   --imp-color-text-muted: #4b4b56;
   --imp-color-text-subtle: #62626f;
   --imp-color-text-on-primary: #ffffff;
+  --imp-color-text-on-primary-hover: #ffffff;
   --imp-color-border-subtle: #e6e7ea;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border-subtle: color-mix(in srgb, #e6e7ea, oklch(0.9281 0.020 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-surface-card: #ffffff;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-surface-card: color-mix(in srgb, #ffffff, oklch(0.9960 0.004 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-border-card: #e2e3e8;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border-card: color-mix(in srgb, #e2e3e8, oklch(0.9165 0.024 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-border-card-hover: #c9cad2;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border-card-hover: color-mix(in srgb, #c9cad2, oklch(0.8406 0.032 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-surface-input: #fbfbfc;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-surface-input: color-mix(in srgb, #fbfbfc, oklch(0.9884 0.008 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-border-input: #dcdde3;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border-input: color-mix(in srgb, #dcdde3, oklch(0.8980 0.026 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-border-input-hover: #c9cad2;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border-input-hover: color-mix(in srgb, #c9cad2, oklch(0.8406 0.032 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-text-placeholder: #666673;
   --imp-color-border: #d7d8de;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border: color-mix(in srgb, #d7d8de, oklch(0.8832 0.028 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-border-strong: #b6b7c0;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border-strong: color-mix(in srgb, #b6b7c0, oklch(0.7814 0.036 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-elevation-overlay: 0 12px 32px -12px rgb(9 9 11 / 0.16);
   --imp-color-focus-ring: rgb(from var(--imp-color-primary) r g b / 0.4);
   --imp-shell-header-bg: #ffffff;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-shell-header-bg: color-mix(in srgb, #ffffff, oklch(0.9960 0.004 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-shell-rail-bg: #f2f3f6;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-shell-rail-bg: color-mix(in srgb, #f2f3f6, oklch(0.9642 0.016 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-shell-dock-bg: #ffffff;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-shell-dock-bg: color-mix(in srgb, #ffffff, oklch(0.9960 0.004 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-status-work-ink: #166534;
   --imp-status-work-bg: #ecfdf3;
   --imp-status-work-border: #bbf7d0;
@@ -2596,36 +2648,89 @@
   --imp-graph-node-default: var(--imp-color-surface-2);
   --imp-graph-edge-default: var(--imp-color-border);
   --imp-code-bg: rgb(from var(--imp-color-surface-2) r g b / 0.5);
+  --imp-term-bg: #fafafa;
+  --imp-term-fg: #18181b;
+  --imp-term-cursor: var(--imp-color-primary);
+  --imp-term-selection: rgb(from var(--imp-color-primary) r g b / 0.22);
 }
 :root, :root[data-theme="dark"] {
   --imp-color-primary: var(--imp-blue-600);
-  --imp-color-primary-hover: var(--imp-blue-500);
+  --imp-color-primary-hover: var(--imp-blue-700);
   --imp-color-accent: var(--imp-blue-400);
   --imp-color-success: var(--imp-green-400);
   --imp-color-warning: var(--imp-yellow-400);
   --imp-color-danger: var(--imp-red-400);
   --imp-color-info: var(--imp-blue-300);
   --imp-color-surface-0: var(--imp-gray-950);
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-surface-0: color-mix(in srgb, var(--imp-gray-950), oklch(0.1408 0.018 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-surface-1: var(--imp-gray-900);
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-surface-1: color-mix(in srgb, var(--imp-gray-900), oklch(0.2103 0.026 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-surface-2: var(--imp-gray-800);
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-surface-2: color-mix(in srgb, var(--imp-gray-800), oklch(0.2739 0.028 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-surface-3: var(--imp-gray-700);
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-surface-3: color-mix(in srgb, var(--imp-gray-700), oklch(0.3703 0.032 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-text: var(--imp-gray-50);
   --imp-color-text-muted: var(--imp-gray-400);
   --imp-color-text-subtle: #8e8e98;
   --imp-color-text-on-primary: #ffffff;
+  --imp-color-text-on-primary-hover: #ffffff;
   --imp-color-border-subtle: #32323a;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border-subtle: color-mix(in srgb, #32323a, oklch(0.3203 0.040 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-border: var(--imp-gray-700);
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border: color-mix(in srgb, var(--imp-gray-700), oklch(0.3703 0.048 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-border-strong: #56565f;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border-strong: color-mix(in srgb, #56565f, oklch(0.4564 0.055 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-surface-card: #141415;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-surface-card: color-mix(in srgb, #141415, oklch(0.1917 0.024 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-border-card: #1c1c21;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border-card: color-mix(in srgb, #1c1c21, oklch(0.2286 0.035 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-border-card-hover: #2a2a32;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border-card-hover: color-mix(in srgb, #2a2a32, oklch(0.2883 0.045 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-surface-input: hsl(240 6% 5% / 1);
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-surface-input: color-mix(in srgb, hsl(240 6% 5% / 1), oklch(0.1553 0.020 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-border-input: #1c1c21;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border-input: color-mix(in srgb, #1c1c21, oklch(0.2286 0.035 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-border-input-hover: #2a2a32;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-color-border-input-hover: color-mix(in srgb, #2a2a32, oklch(0.2883 0.045 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-color-text-placeholder: hsl(240 5% 50% / 1);
   --imp-shell-header-bg: #111113;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-shell-header-bg: color-mix(in srgb, #111113, oklch(0.1785 0.022 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-shell-rail-bg: #0d0d10;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-shell-rail-bg: color-mix(in srgb, #0d0d10, oklch(0.1605 0.020 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-shell-dock-bg: #111113;
+  @supports (color: color-mix(in lab, red, red)) {
+    --imp-shell-dock-bg: color-mix(in srgb, #111113, oklch(0.1785 0.022 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+  }
   --imp-status-work-ink: #86efac;
   --imp-status-work-bg: #0d261a;
   --imp-status-work-border: #1e4d33;
@@ -2684,37 +2789,90 @@
   --imp-msg-agent-border: #23232a;
   --imp-msg-tool-bg: #101013;
   --imp-msg-tool-border: #23232a;
+  --imp-term-bg: var(--imp-color-surface-0);
+  --imp-term-fg: #f4f4f5;
+  --imp-term-cursor: var(--imp-blue-500);
+  --imp-term-selection: rgb(from var(--imp-blue-500) r g b / 0.30);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --imp-color-primary: var(--imp-blue-600);
-    --imp-color-primary-hover: var(--imp-blue-500);
+    --imp-color-primary-hover: var(--imp-blue-700);
     --imp-color-accent: var(--imp-blue-400);
     --imp-color-success: var(--imp-green-400);
     --imp-color-warning: var(--imp-yellow-400);
     --imp-color-danger: var(--imp-red-400);
     --imp-color-info: var(--imp-blue-300);
     --imp-color-surface-0: var(--imp-gray-950);
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-surface-0: color-mix(in srgb, var(--imp-gray-950), oklch(0.1408 0.018 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-surface-1: var(--imp-gray-900);
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-surface-1: color-mix(in srgb, var(--imp-gray-900), oklch(0.2103 0.026 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-surface-2: var(--imp-gray-800);
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-surface-2: color-mix(in srgb, var(--imp-gray-800), oklch(0.2739 0.028 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-surface-3: var(--imp-gray-700);
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-surface-3: color-mix(in srgb, var(--imp-gray-700), oklch(0.3703 0.032 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-text: var(--imp-gray-50);
     --imp-color-text-muted: var(--imp-gray-400);
     --imp-color-text-subtle: #8e8e98;
     --imp-color-text-on-primary: #ffffff;
+    --imp-color-text-on-primary-hover: #ffffff;
     --imp-color-border-subtle: #32323a;
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-border-subtle: color-mix(in srgb, #32323a, oklch(0.3203 0.040 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-border: var(--imp-gray-700);
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-border: color-mix(in srgb, var(--imp-gray-700), oklch(0.3703 0.048 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-border-strong: #56565f;
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-border-strong: color-mix(in srgb, #56565f, oklch(0.4564 0.055 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-surface-card: #141415;
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-surface-card: color-mix(in srgb, #141415, oklch(0.1917 0.024 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-border-card: #1c1c21;
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-border-card: color-mix(in srgb, #1c1c21, oklch(0.2286 0.035 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-border-card-hover: #2a2a32;
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-border-card-hover: color-mix(in srgb, #2a2a32, oklch(0.2883 0.045 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-surface-input: hsl(240 6% 5% / 1);
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-surface-input: color-mix(in srgb, hsl(240 6% 5% / 1), oklch(0.1553 0.020 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-border-input: #1c1c21;
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-border-input: color-mix(in srgb, #1c1c21, oklch(0.2286 0.035 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-border-input-hover: #2a2a32;
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-color-border-input-hover: color-mix(in srgb, #2a2a32, oklch(0.2883 0.045 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-color-text-placeholder: hsl(240 5% 50% / 1);
     --imp-shell-header-bg: #111113;
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-shell-header-bg: color-mix(in srgb, #111113, oklch(0.1785 0.022 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-shell-rail-bg: #0d0d10;
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-shell-rail-bg: color-mix(in srgb, #0d0d10, oklch(0.1605 0.020 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-shell-dock-bg: #111113;
+    @supports (color: color-mix(in lab, red, red)) {
+      --imp-shell-dock-bg: color-mix(in srgb, #111113, oklch(0.1785 0.022 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
+    }
     --imp-status-work-ink: #86efac;
     --imp-status-work-bg: #0d261a;
     --imp-status-work-border: #1e4d33;
@@ -2773,6 +2931,10 @@
     --imp-msg-agent-border: #23232a;
     --imp-msg-tool-bg: #101013;
     --imp-msg-tool-border: #23232a;
+    --imp-term-bg: var(--imp-color-surface-0);
+    --imp-term-fg: #f4f4f5;
+    --imp-term-cursor: var(--imp-blue-500);
+    --imp-term-selection: rgb(from var(--imp-blue-500) r g b / 0.30);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2869,6 +3031,10 @@
   }
   .imperal-ui .hover\:bg-primary-hover:hover {
     background-color: var(--imp-color-primary-hover);
+    color: var(--imp-color-text-on-primary-hover);
+  }
+  .imperal-ui .font-heading {
+    font-family: var(--imp-font-heading);
   }
   .imperal-ui .btn-pad-sm {
     padding: var(--imp-btn-padding-y-sm) var(--imp-btn-padding-x-sm);

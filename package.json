@@ -1,8 +1,11 @@
 {
   "name": "@imperal/ui-kit",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Imperal declarative UINode -> React renderer — the same UI components the Imperal Panel uses.",
   "type": "module",
+  "bin": {
+    "imp-guard": "./tools/kit-guard/cli.mjs"
+  },
   "exports": {
     ".": {
       "import": "./dist/index.js",
@@ -29,6 +32,9 @@
     "dist",
     "catalog/components.json",
     "contracts/imperal-sdk-ui.json",
+    "tools/kit-guard",
+    "!tools/kit-guard/*.test.mjs",
+    "vendor/design-tokens",
     "README.md",
     "styles.d.ts"
   ],

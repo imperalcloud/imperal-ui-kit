@@ -442,4 +442,18 @@ describe('kit-guard exemptions, ratchet baseline, and CLI', () => {
       ).toThrow(/explicit file path, not a wildcard pattern/);
     }
   });
+
+  it('prefers consumer node_modules/@imperal/design-tokens/tokens.css when present', () => {
+    const dir = createTempProject({
+      'package.json': JSON.stringify({ name: 'consumer-tokens-fixture' }),
+      'node_modules/@imperal/design-tokens/tokens.css': ':root { --imp-custom-consumer-token: #123456; }\n',
+      'src/styles.css': '.bad { --imp-custom-consumer-token: #000000; }\n',
+    });
+
+    const result = runKitGuard({ rootDir: dir, ignoreBaseline: true });
+    expect(result.ok).toBe(false);
+    expect(result.tokensCount).toBe(1);
+    expect(result.summaryByRule['G3-NO-IMP-OVERRIDE']).toBe(1);
+    expect(result.findings.some((f) => f.rule === 'G3-NO-IMP-OVERRIDE' && f.match === '--imp-custom-consumer-token')).toBe(true);
+  });
 });

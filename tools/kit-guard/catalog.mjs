@@ -108,8 +108,13 @@ export function loadKitCatalog(catalogPath = DEFAULT_CATALOG_PATH) {
  * @imperal/design-tokens so G3 distinguishes real design tokens from
  * app-local layout CSS variables (e.g. --imp-composer-h).
  */
-export function loadCanonicalTokens(tokensPath) {
-  const candidates = tokensPath ? [tokensPath] : DEFAULT_TOKENS_PATHS;
+export function loadCanonicalTokens(tokensPath, rootDir) {
+  const candidates = tokensPath
+    ? [tokensPath]
+    : [
+        ...(rootDir ? [resolve(rootDir, 'node_modules/@imperal/design-tokens/tokens.css')] : []),
+        ...DEFAULT_TOKENS_PATHS,
+      ];
   let css = null;
   let resolvedPath = null;
   for (const p of candidates) {

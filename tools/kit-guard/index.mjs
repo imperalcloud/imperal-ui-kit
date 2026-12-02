@@ -144,7 +144,7 @@ export function runKitGuard(options) {
   const config = mergeConfig(baseConfig, options.configOverrides);
 
   const kitCatalog = loadKitCatalog(options.catalogPath);
-  const tokensCatalog = loadCanonicalTokens(options.tokensPath);
+  const tokensCatalog = loadCanonicalTokens(options.tokensPath, rootDir);
   const files = walkSourceFiles(rootDir, config.scanDirs, config.ignoreDirs, config.includeTests);
 
   /** @type {Array<any>} */

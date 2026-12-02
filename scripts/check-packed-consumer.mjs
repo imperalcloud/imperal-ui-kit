@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
 
@@ -60,6 +60,11 @@ writeFileSync(join(work, 'tsconfig.json'), JSON.stringify({
 execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: work, stdio: 'inherit' });
 execFileSync('npm', ['run', 'check'], { cwd: work, stdio: 'inherit' });
 execFileSync('node', ['--input-type=module', '--eval', "await import('@imperal/ui-kit'); await import('@imperal/ui-kit/provider'); await import('@imperal/ui-kit/lazy'); console.log('runtime exports resolve')"], { cwd: work, stdio: 'inherit' });
+const guardDir = join(work, 'guard-smoke');
+mkdirSync(join(guardDir, 'src'), { recursive: true });
+writeFileSync(join(guardDir, 'package.json'), JSON.stringify({ name: 'guard-smoke', private: true }, null, 2));
+writeFileSync(join(guardDir, 'src', 'clean.css'), '.box { color: var(--imp-color-text); }\n');
+execFileSync(join(work, 'node_modules', '.bin', 'imp-guard'), ['--root', guardDir, '--no-baseline'], { cwd: work, stdio: 'inherit' });
 const assets = join(work, 'dist', 'assets');
 const jsSizes = readdirSync(assets).filter(name => name.endsWith('.js')).map(name => ({ name, size: statSync(join(assets, name)).size }));
 const lazyEntry = jsSizes.find(asset => asset.name.startsWith('lazy-'));
