@@ -80,6 +80,8 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "jest-axe": "^10.0.0",
     "jsdom": "^26.1.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
     "postcss": "^8.5.15",
     "postcss-prefixwrap": "^1.58.0",
     "react": "19.1.0",
