@@ -307,6 +307,10 @@
     width: calc(var(--spacing) * 4);
     height: calc(var(--spacing) * 4);
   }
+  .imperal-ui .size-6 {
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+  }
   .imperal-ui .h-1 {
     height: var(--spacing);
   }
@@ -652,6 +656,9 @@
   }
   .imperal-ui .rotate-90 {
     rotate: 90deg;
+  }
+  .imperal-ui .rotate-180 {
+    rotate: 180deg;
   }
   .imperal-ui .transform {
     transform: var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,);
@@ -1044,6 +1051,9 @@
       border-color: color-mix(in oklab, var(--imp-color-danger) 40%, transparent);
     }
   }
+  .imperal-ui .border-info {
+    border-color: var(--imp-color-info);
+  }
   .imperal-ui .border-info\/40 {
     border-color: var(--imp-color-info);
     @supports (color: color-mix(in lab, red, red)) {
@@ -1070,6 +1080,9 @@
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklab, var(--imp-color-primary) 40%, transparent);
     }
+  }
+  .imperal-ui .border-success {
+    border-color: var(--imp-color-success);
   }
   .imperal-ui .border-success\/20 {
     border-color: var(--imp-color-success);
@@ -1724,6 +1737,9 @@
   }
   .imperal-ui .opacity-45 {
     opacity: 45%;
+  }
+  .imperal-ui .opacity-50 {
+    opacity: 50%;
   }
   .imperal-ui .opacity-60 {
     opacity: 60%;
@@ -2492,6 +2508,23 @@
   --imp-shell-rail-width: 15.5rem;
   --imp-shell-dock-width: 22rem;
   --imp-shell-header-height: 3.25rem;
+  --imp-shell-surface-0: var(--imp-gray-950);
+  --imp-shell-surface-1: var(--imp-gray-900);
+  --imp-shell-surface-2: var(--imp-gray-900);
+  --imp-shell-surface-3: var(--imp-gray-800);
+  --imp-shell-scrim: var(--imp-gray-950);
+  --imp-shell-nav-bg: var(--imp-gray-950);
+  --imp-shell-pill-bg: var(--imp-gray-950);
+  --imp-shell-portal-mid: var(--imp-gray-950);
+  --imp-shell-ink-white: #ffffff;
+  --imp-shell-ink-black: #000000;
+  --imp-shell-term-out: var(--imp-gray-400);
+  --imp-shell-term-dim: var(--imp-gray-500);
+  --imp-shell-term-placeholder: var(--imp-gray-600);
+  --imp-shell-slate-100: var(--imp-gray-100);
+  --imp-shell-slate-200: var(--imp-gray-200);
+  --imp-shell-slate-300: var(--imp-gray-300);
+  --imp-shell-slate-400: var(--imp-gray-400);
 }
 :root[data-theme="light"] {
   --imp-color-primary: var(--imp-blue-600);
@@ -2573,6 +2606,8 @@
   @supports (color: color-mix(in lab, red, red)) {
     --imp-shell-dock-bg: color-mix(in srgb, #ffffff, oklch(0.9960 0.004 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
   }
+  --imp-shell-border: var(--imp-color-border-subtle);
+  --imp-shell-text: var(--imp-color-text);
   --imp-status-work-ink: #166534;
   --imp-status-work-bg: #ecfdf3;
   --imp-status-work-border: #bbf7d0;
@@ -2731,6 +2766,8 @@
   @supports (color: color-mix(in lab, red, red)) {
     --imp-shell-dock-bg: color-mix(in srgb, #111113, oklch(0.1785 0.022 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
   }
+  --imp-shell-border: var(--imp-color-border-subtle);
+  --imp-shell-text: var(--imp-color-text);
   --imp-status-work-ink: #86efac;
   --imp-status-work-bg: #0d261a;
   --imp-status-work-border: #1e4d33;
@@ -2873,6 +2910,8 @@
     @supports (color: color-mix(in lab, red, red)) {
       --imp-shell-dock-bg: color-mix(in srgb, #111113, oklch(0.1785 0.022 var(--imp-surface-hue, 285.8)) calc(clamp(0, var(--imp-surface-tint, 0), 1) * 100%));
     }
+    --imp-shell-border: var(--imp-color-border-subtle);
+    --imp-shell-text: var(--imp-color-text);
     --imp-status-work-ink: #86efac;
     --imp-status-work-bg: #0d261a;
     --imp-status-work-border: #1e4d33;

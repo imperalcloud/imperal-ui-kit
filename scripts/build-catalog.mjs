@@ -526,9 +526,16 @@ const META = {
     sdkName: 'Select',
     category: 'form',
     since: '0.2.6',
-    when_to_use: 'Single-choice dropdown from a known list of options.',
+    when_to_use: 'Single-choice dropdown from a known list of options; set searchable=true for long or metadata-rich catalogs.',
     when_not_to_use: 'For multiple choices use MultiSelect.',
-    props: { options: 'Array<{ label: string; value: string }>', value: 'string', placeholder: 'string' },
+    props: {
+      options: "Array<{ label: string; value: string; disabled?: boolean; subtitle?: string; badges?: Array<string | { label: string; tone?: 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info' }>; group?: string; keywords?: string[] }>",
+      value: 'string',
+      placeholder: 'string',
+      searchable: 'boolean',
+      search_placeholder: 'string',
+      empty_message: 'string',
+    },
     example: { type: 'Select', props: { placeholder: 'Choose', value: '1', options: [{ label: 'One', value: '1' }] } },
   },
   slideover: {
