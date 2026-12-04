@@ -1,21 +1,46 @@
-# @imperal/ui-kit
+<div align="center">
 
-Canonical, responsive React renderer for Imperal declarative `UINode` payloads.
+# 🐝 Imperal UI Kit (`@imperal/ui-kit`)
 
-The package is host-portable: SDK payloads render without panel-only imports. The UI root owns the `.imperal-ui` CSS boundary, locale, direction, theme, action/confirmation adapters, error reporting and optional application-icon adapter.
+### Part of Imperal - The Ecosystem for AI, Agents, and People
 
-## Local development
+**The React renderer for Imperal declarative UI: one `UINode` payload from an app or an agent becomes the same accessible, themeable interface in every host.**
 
-Canonical design tokens live in the sibling `@imperal/design-tokens` repository. Local builds compile them into `dist/styles.css`; consumers do not need the sibling checkout.
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![React](https://img.shields.io/badge/react-%3E%3D19-61dafb?logo=react&logoColor=white)](https://react.dev)
+[![Release](https://img.shields.io/github/v/tag/imperalcloud/imperal-ui-kit?label=release&color=FFB800)](https://github.com/imperalcloud/imperal-ui-kit/tags)
+[![Protocol: ICNLI](https://img.shields.io/badge/protocol-ICNLI-ff6b00)](https://icnli.org)
+[![Imperal Ecosystem](https://img.shields.io/badge/Imperal-Ecosystem-FFB800)](https://imperal.io)
+
+[Documentation](https://docs.imperal.io) · [imperal-sdk](https://github.com/imperalcloud/imperal-sdk) · [Design tokens](https://github.com/imperalcloud/imperal-design-tokens) · [Imperal Panel](https://github.com/imperalcloud/imperal-panel)
+
+</div>
+
+---
+
+## 🌐 Where it fits
+
+Apps built with [`imperal-sdk`](https://github.com/imperalcloud/imperal-sdk) and AI agents answer with data and declarative UI, not HTML. `@imperal/ui-kit` turns that UI into React components. The [Imperal web workspace](https://github.com/imperalcloud/imperal-panel), the [imperal.io](https://imperal.io) site and other hosts all render through it, styled by [`@imperal/design-tokens`](https://github.com/imperalcloud/imperal-design-tokens), so an answer looks and behaves the same wherever people meet it.
+
+- **Host-portable.** SDK payloads render without panel-only imports. The UI root owns the `.imperal-ui` CSS boundary, locale, direction, theme, action and confirmation adapters, error reporting and an optional app-icon adapter.
+- **Covers the SDK.** `contracts/imperal-sdk-ui.json` lists the SDK visual types (62 today: cards, tables, forms, charts, graphs, timelines, dialogs, a canvas, message feeds and more), and `npm run check` fails if one is missing.
+- **Accessible and safe by default.** Keyboard and focus handling, accessible names, data fallbacks for charts, sanitized rich HTML.
+
+---
+
+## 📦 Installation
+
+Install a tagged release straight from this repository:
 
 ```bash
-npm install
-npm run check
+npm install "git+https://github.com/imperalcloud/imperal-ui-kit.git#v0.3.2"
 ```
 
-The check gate runs ESLint/a11y rules, TypeScript, SDK contract validation, coverage thresholds, production/package builds, CSS isolation, bundle budgets, strict SSR rendering, dependency audit and a clean packed-consumer build.
+Peer dependencies: `react >= 19` and `react-dom >= 19`.
 
-## Consumer usage
+---
+
+## 🚀 Quick start
 
 ```tsx
 import { DeclarativeRenderer, type UINode } from '@imperal/ui-kit';
@@ -34,7 +59,7 @@ export function Preview() {
       theme="system"
       locale="en"
       onAction={async action => {
-        // Route the grounded action through the host application.
+        // Route the action through your host application.
       }}
       onError={(error, context) => reportError(error, context)}
     />
@@ -44,29 +69,17 @@ export function Preview() {
 
 `DeclarativeRenderer` creates the scoped root by default. For several renderers under one boundary, use `ImperalUIRoot` from `@imperal/ui-kit/provider` and pass `root={false}` to nested renderers.
 
-### Stable refreshes
+---
 
-Use `node.id` (or `node.key`) as stable identity. Increment `node.revision` when local UI state must reset deliberately. Controls reconcile refreshed values while equivalent rerenders preserve in-progress edits.
+## 🧩 Public entry points
 
-### Responsive sizing
-
-The kit uses semantic tokens, `rem`, `clamp()` and bounded viewport units. Avoid raw unbounded `vw` for text or controls: it harms zoom, ultrawide and small-screen accessibility. Dialogs/slideover panels use dynamic viewport units and mobile-first layouts; tables and visualisations provide overflow or accessible data fallbacks.
-
-### Focus and asynchronous actions
-
-Dialogs and slideovers trap focus, restore it on close, close on Escape and lock background scrolling. Menu follows menu-button keyboard semantics. Buttons and forms expose pending/error state and suppress duplicate asynchronous submissions.
-
-### Accessibility and content safety
-
-Interactive controls preserve keyboard and visible-focus behavior, use accessible names and maintain practical touch targets. Charts and graphs expose textual/data fallbacks. Rich HTML is sanitized during SSR and in the browser; sandboxed content remains isolated. Automated axe, keyboard, SSR, CSS-isolation and security regressions run in the release gate.
-
-## Public subpaths
-
-- `@imperal/ui-kit` — renderer and complete component API.
-- `@imperal/ui-kit/provider` — lightweight root/provider and UI primitives.
-- `@imperal/ui-kit/lazy` — opt-in deferred renderer boundary for hosts that prioritise a small initial JavaScript payload.
-- `@imperal/ui-kit/types` — type-only contract entry.
-- `@imperal/ui-kit/styles.css` — canonical scoped stylesheet.
+| Import | What it gives you |
+| :--- | :--- |
+| `@imperal/ui-kit` | The renderer and the complete component API |
+| `@imperal/ui-kit/provider` | The lightweight root/provider and UI primitives |
+| `@imperal/ui-kit/lazy` | An opt-in deferred renderer for hosts that want a small first JavaScript payload |
+| `@imperal/ui-kit/types` | Type-only contract entry |
+| `@imperal/ui-kit/styles.css` | The scoped stylesheet |
 
 ```tsx
 import { ImperalUIRoot, Skeleton } from '@imperal/ui-kit/provider';
@@ -86,15 +99,57 @@ export function DeferredPreview({ node }: { node: UINode }) {
 }
 ```
 
-The lazy entrypoint defers the complete canonical renderer while preserving provider, registry, action and error-boundary semantics. Package metadata marks only the stylesheet as side-effectful, so JavaScript exports remain tree-shakeable.
+The lazy entry point defers the full renderer while keeping provider, registry, action and error-boundary behavior. Package metadata marks only the stylesheet as side-effectful, so JavaScript exports stay tree-shakeable.
 
-## Contract and tokens
+---
 
-- `contracts/imperal-sdk-ui.json` records tested SDK visual types, nested-only types, aliases and renderer extensions.
-- `scripts/check-contract.mjs` rejects missing SDK visual types and undocumented renderer-only types.
-- `src/styles.css` consumes canonical `@imperal/design-tokens`; token payloads are not duplicated here.
-- Hard-coded Tailwind palette classes are rejected by lint; component styling uses semantic utilities.
+## 🎨 Behavior you can rely on
 
-## Publishing
+- **Stable refreshes.** Use `node.id` (or `node.key`) as stable identity. Increment `node.revision` when local UI state must reset on purpose. Controls take refreshed values while equivalent rerenders keep in-progress edits.
+- **Responsive sizing.** Semantic tokens, `rem`, `clamp()` and bounded viewport units. Dialogs and slideovers use dynamic viewport units and mobile-first layouts; tables and visualizations offer overflow or accessible data fallbacks.
+- **Focus and async actions.** Dialogs and slideovers trap focus, restore it on close, close on Escape and lock background scrolling. Menus follow menu-button keyboard semantics. Buttons and forms show pending and error state and block duplicate submissions.
+- **Content safety.** Rich HTML is sanitized during SSR and in the browser; sandboxed content stays isolated.
+- **Tokens, not hard-coded colors.** `src/styles.css` consumes `@imperal/design-tokens`; hard-coded Tailwind palette classes are rejected by lint.
 
-Validate with `npm run check`, then tag a reviewed commit. Registry publication and production-panel migration are separate release operations; production should consume an exact packed artifact/version and retain a tested rollback.
+---
+
+## 🧪 Development
+
+```bash
+npm install
+npm run check
+```
+
+The check gate runs ESLint with a11y rules, TypeScript, the SDK contract check, coverage thresholds, production and package builds, CSS isolation, bundle budgets, strict SSR rendering, a dependency audit and a clean packed-consumer build. Design tokens come from the sibling `@imperal/design-tokens` repository and are compiled into `dist/styles.css`, so consumers do not need that checkout.
+
+Releases are reviewed commits with a version tag; hosts pin an exact tag and keep a tested rollback.
+
+---
+
+## 🌐 The Imperal Ecosystem
+
+Imperal is one ecosystem that unites AI, agents, and people. The UI kit is how all of its answers look.
+
+| Part | What it is | License |
+| :--- | :--- | :--- |
+| [Imperal Cloud](https://imperal.io) | The platform: accounts, memory, apps and the marketplace | Service |
+| [imperal-panel](https://github.com/imperalcloud/imperal-panel) | The open web workspace for people and agents | AGPL-3.0 |
+| [Webbee Code](https://github.com/imperalcloud/webbee-code) | The open-source terminal coding agent | GPL-3.0-or-later |
+| [imperal-mcp](https://github.com/imperalcloud/imperal-mcp) | Memory, a code map, undo and a fact check for Claude Code, Cursor, Codex, Gemini CLI and other MCP clients | GPL-3.0-only |
+| [imperal-sdk](https://github.com/imperalcloud/imperal-sdk) | The Python SDK for apps and extensions | AGPL-3.0-only |
+| **[@imperal/ui-kit](https://github.com/imperalcloud/imperal-ui-kit)** 📍 you are here | The React renderer for declarative UI | Apache-2.0 |
+| [@imperal/design-tokens](https://github.com/imperalcloud/imperal-design-tokens) | Shared design tokens and theme presets | Apache-2.0 |
+| [ICNLI](https://icnli.org) | The open protocol of the ecosystem | CC BY-SA 4.0 |
+
+---
+
+## 📜 License
+
+Licensed under the [Apache License, Version 2.0](LICENSE). Report security issues to support@imperal.io.
+
+<div align="center">
+
+**Imperal - The Ecosystem for AI, Agents, and People.**
+*Created by Valentin Scerbacov and built at [Imperal](https://imperal.io).* 🐝
+
+</div>

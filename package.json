@@ -36,6 +36,7 @@
     "!tools/kit-guard/*.test.mjs",
     "vendor/design-tokens",
     "README.md",
+    "NOTICE",
     "styles.d.ts"
   ],
   "scripts": {
