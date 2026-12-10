@@ -68,12 +68,13 @@ export const DProgress: UIComponent = ({ node }) => {
 const CIRCLE_SIZES: Record<string, number> = { sm: 40, md: 56, lg: 72 };
 const STROKE_WIDTHS: Record<string, number> = { sm: 3, md: 4, lg: 5 };
 
+// Same roles as the bar variant (BAR_COLOR_CLASSES), so both variants follow the theme.
 const CIRCLE_COLORS: Record<ProgressColor, string> = {
-  blue: '#3b82f6',
-  green: '#22c55e',
-  red: '#ef4444',
-  yellow: '#eab308',
-  purple: '#a855f7',
+  blue: 'var(--imp-color-primary)',
+  green: 'var(--imp-color-success)',
+  red: 'var(--imp-color-danger)',
+  yellow: 'var(--imp-color-warning)',
+  purple: 'var(--imp-color-accent)',
 };
 
 interface CircularProps {

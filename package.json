@@ -49,12 +49,13 @@
     "catalog:build": "node scripts/build-catalog.mjs",
     "catalog:check": "node scripts/build-catalog.mjs --check",
     "check:packed": "node scripts/check-packed-consumer.mjs",
-    "lint": "eslint src",
+    "lint": "eslint src && npm run check:tokens",
     "coverage": "vitest run --coverage",
     "check:css": "node scripts/check-css-isolation.mjs",
     "check:bundle": "node scripts/check-bundle-budget.mjs",
     "tokens:sync": "node scripts/sync-design-tokens.mjs",
-    "tokens:check": "node scripts/sync-design-tokens.mjs --check"
+    "tokens:check": "node scripts/sync-design-tokens.mjs --check",
+    "check:tokens": "node scripts/check-token-usage.mjs"
   },
   "peerDependencies": {
     "react": ">=19",

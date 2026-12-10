@@ -6,7 +6,19 @@ import type { ChartDataPoint, UIComponent } from '../types';
 import { useImperalUI } from '../ImperalUIProvider';
 
 type ChartType = 'line' | 'bar' | 'pie';
-const PALETTE = ['var(--imp-blue-500)', 'var(--imp-green-500)', 'var(--imp-purple-500)', 'var(--imp-amber-500)', 'var(--imp-red-500)', 'var(--imp-cyan-500)', 'var(--imp-orange-500)', 'var(--imp-pink-500)'];
+// The categorical series of @imperal/design-tokens (>= 3:1 to the page, series 1..6 pairwise
+// distinct, per theme). The semantic fallback keeps a chart coloured on a token snapshot that
+// predates the dark-theme series.
+const PALETTE = [
+  'var(--imp-chart-series-1, var(--imp-color-primary))',
+  'var(--imp-chart-series-2, var(--imp-color-success))',
+  'var(--imp-chart-series-3, var(--imp-color-danger))',
+  'var(--imp-chart-series-4, var(--imp-color-warning))',
+  'var(--imp-chart-series-5, var(--imp-color-info))',
+  'var(--imp-chart-series-6, var(--imp-color-accent))',
+  'var(--imp-chart-series-7, var(--imp-color-danger))',
+  'var(--imp-chart-series-8, var(--imp-color-warning))',
+];
 const TOOLTIP_STYLE = { backgroundColor: 'var(--imp-color-surface-2)', border: '.0625rem solid var(--imp-color-border)', borderRadius: 'var(--imp-radius-md)', color: 'var(--imp-color-text)', fontSize: '.75rem' };
 const AXIS_STYLE = { fill: 'var(--imp-color-text-subtle)', fontSize: '.6875rem' };
 

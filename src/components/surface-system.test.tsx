@@ -19,6 +19,45 @@ function unwrapBaseColor(value: string): string {
 }
 
 /**
+ * 8-bit sRGB of a literal token colour, whichever notation the token file uses
+ * (v0.4 hex or v0.5+ oklch(L C H) with L as 0..1 or %). null when not a literal.
+ */
+function rgbOf(value: string): [number, number, number] | null {
+  const v = value.trim().toLowerCase();
+  const hex = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+  if (hex) {
+    const h = hex[1].length === 3 ? hex[1].split('').map((c) => c + c).join('') : hex[1];
+    const n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const ok = v.match(/^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)\s*\)$/);
+  if (!ok) return null;
+  const L = ok[1].endsWith('%') ? parseFloat(ok[1]) / 100 : parseFloat(ok[1]);
+  const C = parseFloat(ok[2]);
+  const H = (parseFloat(ok[3]) * Math.PI) / 180;
+  const a = C * Math.cos(H);
+  const b = C * Math.sin(H);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const lin = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+  const enc = (c: number) => {
+    const x = Math.min(1, Math.max(0, c));
+    return Math.round((x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055) * 255);
+  };
+  return [enc(lin[0]), enc(lin[1]), enc(lin[2])];
+}
+
+const sameRgb = (value: string, rgb: [number, number, number]) => {
+  const got = rgbOf(value);
+  return Boolean(got && got.every((c, i) => c === rgb[i]));
+};
+
+/**
  * Container chrome (border + radius + elevation) is defined ONCE, in the
  * .surface-* utilities. These tests are the guard rail: they fail if a
  * component starts hand-rolling `bg-card/40 border border-hair/50 rounded-lg`
@@ -91,9 +130,9 @@ describe('theme scoping', () => {
     const css = readFileSync(dist, 'utf8');
     const values = [...css.matchAll(/--imp-color-surface-card:\s*([^;]+);/g)]
       .map((m) => unwrapBaseColor(m[1]).toLowerCase());
-    // At least one light (#ffffff) and one dark (#141415) declaration (tint=0 base).
-    expect(values.some((v) => v === '#ffffff' || v === '#fff')).toBe(true);
-    expect(values.some((v) => v === '#141415')).toBe(true);
+    // At least one light (pure white) and one dark (rgb 20 20 21) declaration (tint=0 base).
+    expect(values.some((v) => sameRgb(v, [255, 255, 255]))).toBe(true);
+    expect(values.some((v) => sameRgb(v, [20, 20, 21]))).toBe(true);
   });
 });
 
@@ -101,19 +140,18 @@ describe('light theme legibility', () => {
   const dist = resolve(here, '../../dist/styles.css');
   const built = existsSync(dist);
 
-  const lum = (hex: string) => {
-    const h = hex.replace('#', '');
-    const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
-    const n = parseInt(full, 16);
-    return [16, 8, 0]
-      .map((shift) => ((n >> shift) & 255) / 255)
+  const lum = (value: string) => {
+    const rgb = rgbOf(value);
+    if (!rgb) throw new Error(`not a literal colour: ${value}`);
+    return rgb
+      .map((c) => c / 255)
       .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
       .reduce((acc, v, i) => acc + [0.2126, 0.7152, 0.0722][i] * v, 0);
   };
 
   // Regression: hover/selected chips map to --imp-color-surface-2 (the Tailwind
   // bridge sends `hover:bg-gray-800` there). In the light theme surface-2 was
-  // pure #ffffff, so hovering a menu link painted white on a near-white page and
+  // pure white, so hovering a menu link painted white on a near-white page and
   // the label disappeared. In LIGHT the ramp must DESCEND away from the page.
   it.skipIf(!built)('keeps the light hover surface darker than the page', () => {
     const css = readFileSync(dist, 'utf8');
@@ -138,11 +176,11 @@ describe('light theme legibility', () => {
 
     const page = read('surface-0');
     const hover = read('surface-2');
-    expect(page).toMatch(/^#/);
-    expect(hover).toMatch(/^#/);
+    expect(rgbOf(page)).not.toBeNull();
+    expect(rgbOf(hover)).not.toBeNull();
     // The hover chip must be a DARKER step, never white-on-white.
     expect(lum(hover)).toBeLessThan(lum(page));
-    expect(hover.toLowerCase()).not.toBe('#ffffff');
+    expect(sameRgb(hover, [255, 255, 255])).toBe(false);
   });
 
   // Regression: the bridge maps one variable per grey shade, shared by bg-* and
