@@ -43,7 +43,7 @@ describe('DeclarativeRenderer new visual node types (5.15)', () => {
     expect(screen.getByText('42%')).toBeDefined();
   });
 
-  it('renders spatial canvas component with nodes and edges', () => {
+  it('renders spatial canvas component with nodes and edges', async () => {
     const node: UINode = {
       type: 'canvas',
       props: {
@@ -59,8 +59,8 @@ describe('DeclarativeRenderer new visual node types (5.15)', () => {
     };
 
     render(<DeclarativeRenderer node={node} />);
+    expect(await screen.findByText('API Gateway')).toBeDefined();
     expect(screen.getByTestId('spatial-canvas')).toBeDefined();
-    expect(screen.getByText('API Gateway')).toBeDefined();
     expect(screen.getByText('Galera Postgres')).toBeDefined();
     expect(screen.getByText('12ms')).toBeDefined();
     expect(screen.getByText('Spatial Canvas • 2 nodes')).toBeDefined();

@@ -61,6 +61,20 @@ interface ImperalMessages {
     nodesCount: string;
     linksCount: string;
     pairGroup: string;
+    dialog: string;
+    selectedCount: string;
+    clear: string;
+    clearSearch: string;
+    selectAllRows: string;
+    selectRow: string;
+    previousPage: string;
+    nextPage: string;
+    prev: string;
+    next: string;
+    page: string;
+    of: string;
+    rows: string;
+    searchPlaceholder: string;
 }
 interface ImperalUIConfig {
     locale: string;

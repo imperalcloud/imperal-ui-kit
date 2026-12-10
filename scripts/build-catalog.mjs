@@ -28,7 +28,7 @@ for (const [alias, target] of Object.entries(ALIAS_TARGET)) {
 for (const list of Object.values(ALIASES_BY_TYPE)) list.sort();
 
 const FORBIDDEN_ANCESTORS = {
-  workspaceshell: ['button', 'card', 'dialog', 'form', 'gatecard', 'messagefeed', 'slideover'],
+  workspaceshell: ['button', 'card', 'dialog', 'form', 'gatecard', 'messagefeed', 'modal', 'slideover'],
   form: ['button', 'form'],
   button: ['button'],
 };
@@ -173,9 +173,17 @@ const META = {
     sdkName: 'DataTable',
     category: 'data',
     since: '0.2.6',
-    when_to_use: 'Tabular view for >= 3 homogeneous records with structured columns.',
+    when_to_use: 'Tabular view for >= 3 homogeneous records with structured columns, sorting, search, pagination, and optional row selection.',
     when_not_to_use: 'For 2-8 key/value attributes of one object use KeyValue instead.',
-    props: { columns: 'Column[]', rows: 'Record<string, unknown>[]' },
+    props: {
+      columns: 'Column[]',
+      rows: 'Record<string, unknown>[]',
+      selectable: 'boolean',
+      selection_key: 'string (row property for stable identity; defaults to "id")',
+      bulk_actions: 'Array<{ label: string; variant?: "primary"|"secondary"|"danger"|"ghost"; action?: UIAction }>',
+      searchable: 'boolean',
+      page_size: 'number',
+    },
     example: { type: 'DataTable', props: { columns: [{ key: 'name', label: 'Name' }], rows: [{ name: 'webbee' }] } },
   },
   datepicker: {
@@ -453,6 +461,28 @@ const META = {
     },
     example: { type: 'MessageFeed', props: { conversation_id: 'conv-1', messages: [], on_load_more: 'message.load_more' } },
   },
+  modal: {
+    sdkName: 'Modal',
+    category: 'overlay',
+    since: '0.4.0',
+    when_to_use: 'Responsive modal window with named sizing (xs..full or max_width), optional subtitle, dismissible/destructive confirmation modes, and scrollable body.',
+    when_not_to_use: 'For kernel approval gates use GateCard; for side inspection use SlideOver. Prefer Modal over legacy Dialog in new trees.',
+    props: {
+      title: 'string',
+      subtitle: 'string',
+      content: 'UINode | UINode[] | string',
+      size: "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | string",
+      max_width: 'string',
+      confirm_label: 'string',
+      cancel_label: 'string',
+      dismissible: 'boolean (overridden to false when destructive=true)',
+      destructive: 'boolean (forces alertdialog + non-dismissible + danger confirm)',
+      open: 'boolean',
+      on_confirm: 'UIAction',
+      on_close: 'UIAction',
+    },
+    example: { type: 'Modal', props: { title: 'Confirm change', size: 'md', content: { type: 'Text', props: { content: 'Proceed?' } } } },
+  },
   morphingstate: {
     sdkName: 'MorphingState',
     category: 'feedback',
@@ -656,6 +686,23 @@ const META = {
       on_cancel_task: 'task.cancel',
     },
     example: { type: 'Timeline', props: { items: [{ title: 'Started', description: '09:00' }] } },
+  },
+  toast: {
+    sdkName: 'Toast',
+    category: 'feedback',
+    since: '0.4.0',
+    when_to_use: 'Transient notification banner for action outcomes (info, success, warn, error) with auto-dismiss duration and optional follow-up action button.',
+    when_not_to_use: 'Do not use for persistent state that must survive refresh; use Alert or inline content instead.',
+    props: {
+      message: 'string',
+      variant: "'info' | 'success' | 'warn' | 'error'",
+      duration: 'number (ms; 0 stays until dismissed)',
+      title: 'string',
+      action: 'UIAction',
+      action_label: 'string',
+      on_dismiss: 'UIAction',
+    },
+    example: { type: 'Toast', props: { message: 'Draft saved', variant: 'success', duration: 0 } },
   },
   toggle: {
     sdkName: 'Toggle',

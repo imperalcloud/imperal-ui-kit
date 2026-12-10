@@ -169,7 +169,7 @@ export const DBulkUpload: UIComponent = ({ node }) => {
 
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={startAll} disabled={running || (!queued && !failed)}
-                className="px-3 py-1.5 rounded-md text-sm bg-primary hover:bg-primary disabled:opacity-40 disabled:cursor-not-allowed text-body inline-flex items-center gap-1.5">
+                className="px-3 py-1.5 rounded-md text-sm bg-primary hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed text-on-primary inline-flex items-center gap-1.5">
           {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
           {running ? 'Uploading…' : `Upload ${queued + failed || ''}`.trim()}
         </button>
@@ -181,7 +181,7 @@ export const DBulkUpload: UIComponent = ({ node }) => {
         )}
         {failed > 0 && (
           <button type="button" onClick={retryFailed} disabled={running}
-                  className="px-3 py-1.5 rounded-md text-sm bg-warning hover:bg-warning disabled:opacity-40 text-body inline-flex items-center gap-1.5">
+                  className="px-3 py-1.5 rounded-md text-sm bg-warning-fill hover:opacity-90 disabled:opacity-40 text-on-warning-fill inline-flex items-center gap-1.5">
             <RotateCw className="w-4 h-4" /> Retry {failed}
           </button>
         )}

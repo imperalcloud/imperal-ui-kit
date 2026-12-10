@@ -78,7 +78,7 @@ const ALIAS_CANONICAL: Record<string, string> = {
 };
 
 const FORBIDDEN_ANCESTORS: Record<string, ReadonlySet<string>> = {
-  workspaceshell: new Set(['card', 'button', 'form', 'messagefeed', 'gatecard', 'dialog', 'slideover']),
+  workspaceshell: new Set(['card', 'button', 'form', 'messagefeed', 'gatecard', 'dialog', 'modal', 'slideover']),
   form: new Set(['button', 'form']),
   button: new Set(['button']),
 };

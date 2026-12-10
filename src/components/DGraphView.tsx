@@ -711,7 +711,7 @@ const DGraphView: UIComponent = ({ node, onAction }) => {
         <button
           type="button"
           onClick={downloadPng}
-          className="px-3 py-1 bg-primary hover:bg-primary text-body rounded text-sm"
+          className="px-3 py-1 bg-primary hover:bg-primary-hover text-on-primary rounded text-sm"
           title="Download graph as PNG"
         >
           PNG
@@ -721,7 +721,7 @@ const DGraphView: UIComponent = ({ node, onAction }) => {
             type="checkbox"
             checked={showLabels}
             onChange={(e) => setShowLabels(e.target.checked)}
-            className="accent-blue-500"
+            className="accent-[var(--imp-color-primary)]"
           />
           Edge labels
         </label>
@@ -747,7 +747,7 @@ const DGraphView: UIComponent = ({ node, onAction }) => {
                   type="checkbox"
                   checked={!hidden}
                   onChange={() => toggleType(t)}
-                  className="accent-blue-500"
+                  className="accent-[var(--imp-color-primary)]"
                 />
                 <span>{t}</span>
                 <span className="text-muted">({typeCounts[t]})</span>
@@ -768,7 +768,7 @@ const DGraphView: UIComponent = ({ node, onAction }) => {
             max={Math.max(1, maxMentions)}
             value={minMentions}
             onChange={(e) => setMinMentions(Number(e.target.value))}
-            className="w-32 accent-blue-500"
+            className="w-32 accent-[var(--imp-color-primary)]"
           />
           <span className="text-muted">/ {maxMentions}</span>
         </label>
@@ -784,7 +784,7 @@ const DGraphView: UIComponent = ({ node, onAction }) => {
             step={0.05}
             value={minStrength}
             onChange={(e) => setMinStrength(Number(e.target.value))}
-            className="w-32 accent-blue-500"
+            className="w-32 accent-[var(--imp-color-primary)]"
           />
         </label>
       </div>

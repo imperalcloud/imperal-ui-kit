@@ -1,6 +1,7 @@
 // Ground-truth render check: render EVERY ui_component via the real kit
 // renderer (renderToStaticMarkup) and report html/text length + throws.
 // Run: node examples/render-check.mjs   (after `npm run build`)
+import fs from "node:fs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { DeclarativeRenderer } from "../dist/index.js";
@@ -26,6 +27,7 @@ export const PROPS = {
   },
   Card: { title: "Card title", subtitle: "Subtitle", content: T("Card body content.") },
   Chart: { type: "line", x_key: "label", data: [{ label: "Mon", value: 3 }, { label: "Tue", value: 7 }, { label: "Wed", value: 5 }] },
+  Checkbox: { label: "Accept terms", param_name: "terms", checked: true },
   Code: { language: "python", content: "def hello():\n    print('hi')" },
   Column: { children: [T("Row A"), T("Row B")] },
   DataTable: { columns: [{ key: "name", label: "Name" }, { key: "role", label: "Role" }], rows: [{ name: "Ada", role: "Admin" }, { name: "Linus", role: "Dev" }] },
@@ -38,6 +40,7 @@ export const PROPS = {
   FileUpload: { accept: "image/*", max_size_mb: 5 },
   Form: { submit_label: "Save", action: "#", children: [{ type: "Input", props: { label: "Email", placeholder: "you@example.com", param_name: "email" } }] },
   GateCard: { confirmation_id: "conf_1", action: "deploy_prod", user_id: "u_1", requires_panel_release: false, status: "pending" },
+  Ghost: { reason: "Analyzing workspace…", child: T("Preview content") },
   Graph: { nodes: [{ id: "a", label: "A" }, { id: "b", label: "B" }, { id: "c", label: "C" }], edges: [{ source: "a", target: "b" }, { source: "b", target: "c" }] },
   Grid: { columns: 2, children: [{ type: "Card", props: { title: "One" } }, { type: "Card", props: { title: "Two" } }] },
   Header: { text: "Section heading", level: 2, subtitle: "A subtitle" },
@@ -53,11 +56,13 @@ export const PROPS = {
   Menu: { items: [{ label: "Edit" }, { label: "Duplicate" }, { label: "Delete" }] },
   MessageComposer: { placeholder: "Write a message…" },
   MessageFeed: { messages: [{ id: "m1", seq: 1, role: "assistant", kind: "chat", content: "Ready to review." }] },
+  Modal: { title: "Modal title", subtitle: "Optional subtitle", size: "lg", content: T("Modal body content."), confirm_label: "Apply", cancel_label: "Cancel" },
   MorphingState: { context: "deploy", summary: "Release ready", confirm_label: "Confirm:" },
   MultiSelect: { placeholder: "Pick tags", options: [{ label: "Alpha", value: "a" }, { label: "Beta", value: "b" }], values: ["a"] },
   Page: { title: "Page title", subtitle: "Subtitle", children: [T("Page content.")] },
   Password: { placeholder: "••••••", param_name: "pwd" },
   Progress: { value: 64, label: "Uploading", variant: "primary" },
+  RadioGroup: { label: "Mode", param_name: "mode", value: "fast", options: [{ label: "Fast", value: "fast" }, { label: "Safe", value: "safe" }] },
   RichEditor: { content: "<p>Rich <b>text</b> editor.</p>", placeholder: "Write…" },
   Row: { children: [{ type: "Badge", props: { label: "A" } }, { type: "Badge", props: { label: "B" } }] },
   Section: { title: "Section", children: [T("Section content.")] },
@@ -73,6 +78,7 @@ export const PROPS = {
   Text: { content: "Example text.", variant: "body" },
   TextArea: { placeholder: "Write something…", value: "Multiline\ntext", rows: 3 },
   Timeline: { items: [{ title: "Created", description: "09:00" }, { title: "Updated", description: "10:30" }] },
+  Toast: { title: "Saved", message: "Draft saved successfully.", variant: "success", duration: 0 },
   Toggle: { label: "Enabled", value: true },
   Tooltip: { content: "Tooltip text", children: [{ type: "Button", props: { label: "Hover me" } }] },
   Tree: { nodes: [{ label: "root", children: [{ label: "child A" }, { label: "child B" }] }] },
@@ -107,5 +113,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.log(`THREW ${name.padEnd(13)} ${String(e && e.message || e).slice(0, 160)}`);
     }
   }
-  console.log(`\n=== ${ok}/${names.length} non-empty | EMPTY(${empty.length}): ${JSON.stringify(empty)} | THREW(${threw.length}): ${JSON.stringify(threw)}`);
+  const contract = JSON.parse(fs.readFileSync(new URL("../contracts/imperal-sdk-ui.json", import.meta.url), "utf8"));
+  const coveredLower = new Set(names.map((n) => n.toLowerCase()));
+  const missingContractTypes = contract.visualNodeTypes.filter((t) => !coveredLower.has(t.toLowerCase()));
+  console.log(`\n=== ${ok}/${names.length} non-empty | EMPTY(${empty.length}): ${JSON.stringify(empty)} | THREW(${threw.length}): ${JSON.stringify(threw)} | MISSING_CONTRACT(${missingContractTypes.length}): ${JSON.stringify(missingContractTypes)}`);
+  if (process.argv.includes("--strict") && (threw.length > 0 || missingContractTypes.length > 0)) {
+    process.exit(1);
+  }
 }

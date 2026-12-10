@@ -55,6 +55,20 @@ export interface ImperalMessages {
   nodesCount: string;
   linksCount: string;
   pairGroup: string;
+  dialog: string;
+  selectedCount: string;
+  clear: string;
+  clearSearch: string;
+  selectAllRows: string;
+  selectRow: string;
+  previousPage: string;
+  nextPage: string;
+  prev: string;
+  next: string;
+  page: string;
+  of: string;
+  rows: string;
+  searchPlaceholder: string;
 }
 
 const EN_MESSAGES: ImperalMessages = {
@@ -94,6 +108,20 @@ const EN_MESSAGES: ImperalMessages = {
   nodesCount: 'agents',
   linksCount: 'links',
   pairGroup: 'Pair',
+  dialog: 'Dialog',
+  selectedCount: 'selected',
+  clear: 'Clear',
+  clearSearch: 'Clear search',
+  selectAllRows: 'Select all rows',
+  selectRow: 'Select row',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+  prev: 'Prev',
+  next: 'Next',
+  page: 'Page',
+  of: 'of',
+  rows: 'rows',
+  searchPlaceholder: 'Search…',
 };
 
 const RU_MESSAGES: ImperalMessages = {
@@ -133,6 +161,20 @@ const RU_MESSAGES: ImperalMessages = {
   nodesCount: 'агентов',
   linksCount: 'связей',
   pairGroup: 'Пара',
+  dialog: 'Диалоговое окно',
+  selectedCount: 'выбрано',
+  clear: 'Сбросить',
+  clearSearch: 'Очистить поиск',
+  selectAllRows: 'Выбрать все строки',
+  selectRow: 'Выбрать строку',
+  previousPage: 'Предыдущая страница',
+  nextPage: 'Следующая страница',
+  prev: 'Назад',
+  next: 'Далее',
+  page: 'Страница',
+  of: 'из',
+  rows: 'строк',
+  searchPlaceholder: 'Поиск…',
 };
 
 export interface ImperalUIConfig {

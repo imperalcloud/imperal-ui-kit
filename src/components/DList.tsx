@@ -130,7 +130,7 @@ function DListItem({ item, onAction, selectable, isSelected, hasSelection, onTog
       onDrop={item.droppable ? handleDrop : undefined}
       className={[
         'border-b divide-hairline transition-all relative select-none',
-        item.selected || isSelected ? 'bg-primary/10 border-l-2 border-l-blue-500' : '',
+        item.selected || isSelected ? 'bg-primary/10 border-l-2 border-l-primary' : '',
         dragOver ? 'bg-primary/20 ring-1 ring-focus/50' : '',
         item.draggable ? 'cursor-grab active:cursor-grabbing' : '',
       ].join(' ')}

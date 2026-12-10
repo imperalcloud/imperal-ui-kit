@@ -30,6 +30,22 @@ function rgbOf(value: string): [number, number, number] | null {
     const n = parseInt(h, 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
+  const hsl = v.match(/^hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*\)$/);
+  if (hsl) {
+    const h = parseFloat(hsl[1]) / 360;
+    const s = parseFloat(hsl[2]) / 100;
+    const l = parseFloat(hsl[3]) / 100;
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    const ch = (t: number) => {
+      const u = (t + 1) % 1;
+      if (u < 1 / 6) return p + (q - p) * 6 * u;
+      if (u < 1 / 2) return q;
+      if (u < 2 / 3) return p + (q - p) * (2 / 3 - u) * 6;
+      return p;
+    };
+    return [Math.round(ch(h + 1 / 3) * 255), Math.round(ch(h) * 255), Math.round(ch(h - 1 / 3) * 255)];
+  }
   const ok = v.match(/^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)\s*\)$/);
   if (!ok) return null;
   const L = ok[1].endsWith('%') ? parseFloat(ok[1]) / 100 : parseFloat(ok[1]);
@@ -50,6 +66,29 @@ function rgbOf(value: string): [number, number, number] | null {
     return Math.round((x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055) * 255);
   };
   return [enc(lin[0]), enc(lin[1]), enc(lin[2])];
+}
+
+function collectBlocks(css: string, selectorRe: RegExp): string {
+  const chunks: string[] = [];
+  const re = new RegExp(selectorRe.source, selectorRe.flags.includes('g') ? selectorRe.flags : `${selectorRe.flags}g`);
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(css)) !== null) {
+    const openIdx = match.index + match[0].length - 1;
+    let depth = 0;
+    let endIdx = -1;
+    for (let i = openIdx; i < css.length; i += 1) {
+      if (css[i] === '{') depth += 1;
+      else if (css[i] === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          endIdx = i;
+          break;
+        }
+      }
+    }
+    if (endIdx > openIdx) chunks.push(css.slice(openIdx + 1, endIdx));
+  }
+  return chunks.join(';');
 }
 
 const sameRgb = (value: string, rgb: [number, number, number]) => {
@@ -98,11 +137,14 @@ describe('field system', () => {
   it.skipIf(!existsSync(resolve(here, '../../dist/styles.css')))(
     'defines the recessed field palette per theme', () => {
       const css = readFileSync(resolve(here, '../../dist/styles.css'), 'utf8');
-      // Dark: the exact values the design calls for (direct or v0.4.0 tint=0 base).
-      const inputSurfaces = [...css.matchAll(/--imp-color-surface-input:\s*([^;]+);/g)]
+      // Dark: the exact values the design calls for (direct or v0.4.0 tint=0 base;
+      // accepts both unminified CSS functions and minified hex/oklch after LightningCSS).
+      const inputSurfaces = [...css.matchAll(/--imp-color-surface-input:\s*([^;}]+)/g)]
         .map((m) => unwrapBaseColor(m[1]));
-      expect(inputSurfaces.some((v) => /^hsl\(240\s+6%\s+5%/i.test(v))).toBe(true);
-      expect(css).toMatch(/--imp-color-text-placeholder:\s*hsl\(240\s+5%\s+50%/);
+      expect(inputSurfaces.some((v) => sameRgb(v, [12, 12, 14]))).toBe(true);
+      const placeholders = [...css.matchAll(/--imp-color-text-placeholder:\s*([^;}]+)/g)]
+        .map((m) => unwrapBaseColor(m[1]));
+      expect(placeholders.some((v) => sameRgb(v, [121, 121, 134]))).toBe(true);
       // The control reads the tokens rather than a literal colour.
       expect(css).toMatch(/\.control-base\b[^}]*var\(--imp-color-surface-input\)/);
     },
@@ -128,7 +170,7 @@ describe('theme scoping', () => {
 
   it.skipIf(!built)('defines a distinct card palette for each theme', () => {
     const css = readFileSync(dist, 'utf8');
-    const values = [...css.matchAll(/--imp-color-surface-card:\s*([^;]+);/g)]
+    const values = [...css.matchAll(/--imp-color-surface-card:\s*([^;}]+)/g)]
       .map((m) => unwrapBaseColor(m[1]).toLowerCase());
     // At least one light (pure white) and one dark (rgb 20 20 21) declaration (tint=0 base).
     expect(values.some((v) => sameRgb(v, [255, 255, 255]))).toBe(true);
@@ -155,24 +197,9 @@ describe('light theme legibility', () => {
   // the label disappeared. In LIGHT the ramp must DESCEND away from the page.
   it.skipIf(!built)('keeps the light hover surface darker than the page', () => {
     const css = readFileSync(dist, 'utf8');
-    const startMatch = css.match(/:root\[data-theme=["']?light["']?\]\s*\{/);
-    expect(startMatch).toBeTruthy();
-    const openIdx = startMatch!.index! + startMatch![0].length - 1;
-    let depth = 0;
-    let endIdx = -1;
-    for (let i = openIdx; i < css.length; i += 1) {
-      if (css[i] === '{') depth += 1;
-      else if (css[i] === '}') {
-        depth -= 1;
-        if (depth === 0) {
-          endIdx = i;
-          break;
-        }
-      }
-    }
-    expect(endIdx).toBeGreaterThan(openIdx);
-    const body = css.slice(openIdx + 1, endIdx);
-    const read = (name: string) => unwrapBaseColor(body.match(new RegExp(`--imp-color-${name}:\\s*([^;]+);`))?.[1] ?? '');
+    const body = collectBlocks(css, /:root\[data-theme=["']?light["']?\]\s*\{/g);
+    expect(body.length).toBeGreaterThan(0);
+    const read = (name: string) => unwrapBaseColor(body.match(new RegExp(`--imp-color-${name}:\\s*([^;}]+)`))?.[1] ?? '');
 
     const page = read('surface-0');
     const hover = read('surface-2');

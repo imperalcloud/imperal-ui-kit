@@ -6,6 +6,13 @@ import type { UIComponent } from '../types';
 
 type AlertVariant = 'info' | 'success' | 'warn' | 'error';
 
+const TONE_ALIASES: Record<string, AlertVariant> = {
+  warning: 'warn',
+  danger: 'error',
+  err: 'error',
+  ok: 'success',
+};
+
 const VARIANT_STYLES: Record<
   AlertVariant,
   { container: string; icon: string; IconComp: React.FC<{ className?: string }> }
@@ -21,8 +28,8 @@ const VARIANT_STYLES: Record<
     IconComp: CheckCircle2,
   },
   warn: {
-    container: 'bg-yellow-500/10 border-yellow-500/20 text-yellow-300',
-    icon: 'text-yellow-400',
+    container: 'bg-warning/10 border-warning/20 text-warning',
+    icon: 'text-warning',
     IconComp: AlertTriangle,
   },
   error: {
@@ -32,16 +39,25 @@ const VARIANT_STYLES: Record<
   },
 };
 
+function resolveAlertVariant(raw: unknown): AlertVariant {
+  if (typeof raw !== 'string') return 'info';
+  const key = raw.trim().toLowerCase();
+  if (key in VARIANT_STYLES) return key as AlertVariant;
+  return TONE_ALIASES[key] ?? 'info';
+}
+
 export const DAlert: UIComponent = ({ node }) => {
   const [dismissed, setDismissed] = React.useState(false);
 
   const {
-    variant = 'info',
+    variant,
+    type,
     title,
     message = '',
     dismissible = false,
   } = node.props as {
-    variant?: AlertVariant;
+    variant?: AlertVariant | string;
+    type?: AlertVariant | string;
     title?: string;
     message?: string;
     dismissible?: boolean;
@@ -49,7 +65,7 @@ export const DAlert: UIComponent = ({ node }) => {
 
   if (dismissed) return null;
 
-  const styles = VARIANT_STYLES[variant] ?? VARIANT_STYLES.info;
+  const styles = VARIANT_STYLES[resolveAlertVariant(variant ?? type)];
   const { container, icon, IconComp } = styles;
 
   return (

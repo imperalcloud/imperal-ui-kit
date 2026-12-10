@@ -20,8 +20,10 @@ describe('automated accessibility gate', () => {
     ['form', { type: 'Form', props: { action: 'save', children: [{ type: 'Input', props: { label: 'Email', type: 'email', required: true } }] } }],
     ['tabs', { type: 'Tabs', props: { tabs: [{ id: 'one', label: 'One', children: [text('First')] }, { id: 'two', label: 'Two', children: [text('Second')] }] } }],
     ['dialog', { type: 'Dialog', props: { title: 'Confirm', content: 'Continue?' } }],
+    ['modal', { type: 'Modal', props: { title: 'Review', subtitle: 'Summary', size: 'lg', content: text('Modal content') } }],
+    ['toast', { type: 'Toast', props: { title: 'Saved', message: 'Changes stored.', variant: 'success', duration: 0 } }],
     ['menu', { type: 'Menu', props: { items: [{ label: 'Edit' }, { label: 'Delete' }] } }],
-    ['table', { type: 'DataTable', props: { columns: [{ key: 'name', label: 'Name' }], rows: [{ name: 'Bee' }] } }],
+    ['table', { type: 'DataTable', props: { columns: [{ key: 'name', label: 'Name' }], rows: [{ id: '1', name: 'Bee' }], selectable: true, searchable: true } }],
   ])('%s has no detectable violations', async (_name, node) => {
     vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
     const { container } = render(<DeclarativeRenderer node={node} />);

@@ -23,7 +23,7 @@
 Apps built with [`imperal-sdk`](https://github.com/imperalcloud/imperal-sdk) and AI agents answer with data and declarative UI, not HTML. `@imperal/ui-kit` turns that UI into React components. The [Imperal web workspace](https://github.com/imperalcloud/imperal-panel), the [imperal.io](https://imperal.io) site and other hosts all render through it, styled by [`@imperal/design-tokens`](https://github.com/imperalcloud/imperal-design-tokens), so an answer looks and behaves the same wherever people meet it.
 
 - **Host-portable.** SDK payloads render without panel-only imports. The UI root owns the `.imperal-ui` CSS boundary, locale, direction, theme, action and confirmation adapters, error reporting and an optional app-icon adapter.
-- **Covers the SDK.** `contracts/imperal-sdk-ui.json` lists the SDK visual types (62 today: cards, tables, forms, charts, graphs, timelines, dialogs, a canvas, message feeds and more), and `npm run check` fails if one is missing.
+- **Covers the SDK.** `contracts/imperal-sdk-ui.json` lists the SDK visual types (64 today: cards, tables, forms, charts, graphs, timelines, modals, toasts, a canvas, message feeds and more), and `npm run check` fails if one is missing.
 - **Accessible and safe by default.** Keyboard and focus handling, accessible names, data fallbacks for charts, sanitized rich HTML.
 
 ---
@@ -33,7 +33,7 @@ Apps built with [`imperal-sdk`](https://github.com/imperalcloud/imperal-sdk) and
 Install a tagged release straight from this repository:
 
 ```bash
-npm install "git+https://github.com/imperalcloud/imperal-ui-kit.git#v0.3.2"
+npm install "git+https://github.com/imperalcloud/imperal-ui-kit.git#v0.4.0"
 ```
 
 Peer dependencies: `react >= 19` and `react-dom >= 19`.

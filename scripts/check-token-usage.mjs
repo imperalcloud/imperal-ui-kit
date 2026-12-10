@@ -21,11 +21,23 @@ const SRC = resolve(root, 'src');
 const RULES = {
   primitive: /--imp-(?:gray|zinc|slate|neutral|stone|blue|sky|indigo|cyan|teal|green|emerald|lime|yellow|amber|orange|red|rose|pink|fuchsia|purple|violet)-\d+\b/g,
   hex: /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g,
+  tailwindPalette: /\b(?:bg|text|border(?:-[trblxyse])?|ring|fill|stroke|from|to|via|divide(?:-[xy])?|decoration|outline|shadow|accent|caret|placeholder)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}(?:\/\d{1,3})?\b/g,
+  rawColorFn: /\b(?:rgba?|hsla?)\([^)]*\)/g,
+  rawWhiteBlackText: /\btext-(?:white|black)\b/g,
+  textRoleAsFill: /\bbackground(?:-color|Color)?\s*:\s*[^;,\n]*var\(--imp-color-(?:danger|success|warning|info|accent)\)/g,
 };
+
+const SEMANTIC_SOLID_BG = /\bbg-(danger|success|warning|info|accent)\b(?![-/])/g;
+const SEMANTIC_FILL_BG = /\bbg-(danger|success|warning|info|accent)-fill\b/g;
+const PRIMARY_SOLID_BG = /\bbg-primary\b(?![-/])/;
+const TEXT_OR_BUTTON_MARKER = /\b(?:text-(?:xs|sm|base|lg|body|muted|subtle|white|black|on-)|button-base|btn-shape|font-(?:medium|semibold|bold))\b/;
+const BAD_ON_SEMANTIC_INK = /\btext-(?:body|muted|subtle|white|black|on-primary)\b/;
+const BAD_ON_PRIMARY_INK = /\btext-(?:body|muted|subtle|white|black)\b/;
 
 const ALLOWED = {
   'src/components/DGraphView.tsx': {
     hex: 23,
+    rawColorFn: 1,
     why: 'cytoscape paints on a <canvas> from a JS stylesheet; CSS custom properties never reach it',
   },
   'src/components/DHtml.tsx': {
@@ -34,7 +46,8 @@ const ALLOWED = {
   },
   'src/components/surface-system.test.tsx': {
     primitive: 2,
-    why: 'asserts that the vendored token file builds its dark ramp on --imp-gray-800',
+    tailwindPalette: 4,
+    why: 'regression tests asserting vendored dark ramp (--imp-gray-800) and legacy gray-* utility bridges map to semantic ink tokens',
   },
 };
 
@@ -67,11 +80,41 @@ for (const file of walk(SRC)) {
       problems.push(`${rel}: allowance for ${rule} is ${allowed} but only ${hits.length} remain — lower it in scripts/check-token-usage.mjs`);
     }
   }
+  if (!rel.endsWith('.test.ts') && !rel.endsWith('.test.tsx')) {
+    lines.forEach((line, i) => {
+      for (const m of line.matchAll(SEMANTIC_SOLID_BG)) {
+        if (TEXT_OR_BUTTON_MARKER.test(line)) {
+          problems.push(`${rel}:${i + 1}: text/button uses bare "${m[0]}" — use "bg-${m[1]}-fill text-on-${m[1]}-fill" so ink stays WCAG AA in both themes`);
+        }
+      }
+      for (const m of line.matchAll(SEMANTIC_FILL_BG)) {
+        const badInk = line.match(BAD_ON_SEMANTIC_INK);
+        if (badInk) {
+          problems.push(`${rel}:${i + 1}: "${m[0]}" paired with incompatible ink "${badInk[0]}" — use "text-on-${m[1]}-fill"`);
+        }
+        for (const ink of line.matchAll(/\btext-on-(danger|success|warning|info|accent)-fill\b/g)) {
+          if (ink[1] !== m[1]) {
+            problems.push(`${rel}:${i + 1}: "${m[0]}" paired with mismatched "${ink[0]}" — use "text-on-${m[1]}-fill"`);
+          }
+        }
+      }
+      if (PRIMARY_SOLID_BG.test(line)) {
+        const badInk = line.match(BAD_ON_PRIMARY_INK);
+        if (badInk) {
+          problems.push(`${rel}:${i + 1}: "bg-primary" paired with incompatible ink "${badInk[0]}" — use "text-on-primary"`);
+        }
+      }
+    });
+  }
 }
 
 if (problems.length) {
-  console.error(`token usage FAILED (${problems.length}): use semantic tokens (--imp-color-*, --imp-chart-series-*, ...) instead of primitive scales or hex`);
+  console.error(
+    `token usage FAILED (${problems.length}): use semantic tokens (--imp-color-*, bg-*-fill + text-on-*-fill) instead of primitive scales, raw hex, Tailwind palette utilities, rgb()/hsl(), raw text-white/black, or mismatched fill/ink pairs`,
+  );
   for (const p of problems) console.error(`  - ${p}`);
   process.exit(1);
 }
-console.log(`token usage OK: ${scanned} files in src/, 0 primitive tokens and 0 hex outside ${Object.keys(ALLOWED).length} listed exception(s)`);
+console.log(
+  `token usage OK: ${scanned} files in src/, 0 primitive tokens, 0 hex, 0 Tailwind palette classes, 0 raw rgb/hsl(), 0 raw text-white/black, and 0 text-on-text-role fill mismatches outside ${Object.keys(ALLOWED).length} listed exception(s)`,
+);

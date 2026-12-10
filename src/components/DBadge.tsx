@@ -9,7 +9,7 @@ const COLOR_CLASSES: Record<BadgeColor, string> = {
   blue: 'bg-primary/15 text-primary border-primary/20',
   green: 'bg-success/15 text-success border-success/20',
   red: 'bg-danger/15 text-danger border-danger/20',
-  yellow: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/20',
+  yellow: 'bg-warning/15 text-warning border-warning/20',
   gray: 'bg-raised/40 text-muted border-default/50',
   purple: 'bg-accent/15 text-primary border-primary/20',
   orange: 'bg-warning/15 text-warning border-warning/20',

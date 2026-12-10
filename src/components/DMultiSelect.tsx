@@ -69,7 +69,7 @@ export const DMultiSelect: UIComponent = ({ node }) => {
             return (
               <span
                 key={v}
-                className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary/50 text-primary text-xs rounded-full"
+                className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary/15 border border-primary/25 text-primary text-xs rounded-full"
               >
                 {opt?.label || v}
                 <button type="button" onClick={() => toggle(v)} aria-label={`Remove ${opt?.label || v}`}>

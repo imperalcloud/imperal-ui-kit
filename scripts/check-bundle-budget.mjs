@@ -3,10 +3,9 @@ import path from 'node:path';
 
 const dist = new URL('../dist/', import.meta.url);
 const exact = {
-  // 120_000 -> 126_000 with @imperal/design-tokens v0.5.0: its tokens.css grew by 8 KB (the
-  // dark-theme chart/role colours, generated role blocks, 0-hex oklch() notation); the
-  // kit's own CSS did not grow.
-  'styles.css': 126_000,
+  // Canonical 120 KB budget kept intact even after @imperal/design-tokens v0.5.0
+  // (+8 KB dark chart/role blocks in oklch()) by passing --minify to @tailwindcss/cli.
+  'styles.css': 120_000,
   'lazy.js': 8_000,
   'provider.js': 8_000,
 };

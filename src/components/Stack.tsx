@@ -10,6 +10,7 @@ const GAP_MAP: Record<string, string> = {
   '2': 'gap-2',
   '3': 'gap-3',
   '4': 'gap-4',
+  '5': 'gap-5',
   '6': 'gap-6',
   '8': 'gap-8',
 };
@@ -31,7 +32,7 @@ const JUSTIFY_MAP: Record<string, string> = {
 
 export const Stack: UIComponent = ({ node, onAction }) => {
   const {
-    direction = 'v',
+    direction,
     gap = '3',
     align,
     justify,
@@ -41,7 +42,7 @@ export const Stack: UIComponent = ({ node, onAction }) => {
     children,
   } = node.props as {
     direction?: string;
-    gap?: string;
+    gap?: string | number;
     align?: string;
     justify?: string;
     wrap?: boolean;
@@ -50,7 +51,12 @@ export const Stack: UIComponent = ({ node, onAction }) => {
     children?: import('../types').UINode[];
   };
 
-  const isHorizontal = direction === 'h' || direction === 'horizontal';
+  const nodeType = (node.type || '').toLowerCase();
+  const resolvedDirection = (direction ?? (nodeType === 'row' ? 'row' : 'column')).toLowerCase();
+  const isHorizontal =
+    resolvedDirection === 'h' ||
+    resolvedDirection === 'horizontal' ||
+    resolvedDirection === 'row';
 
   const defaultPadding = isHorizontal
     ? (sticky ? 'py-2.5' : 'py-1.5')

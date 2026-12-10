@@ -3,8 +3,8 @@
   "contractVersion": 2,
   "sdkVersionTested": "6.17.0",
   "summary": {
-    "totalVisualTypes": 62,
-    "stableCount": 61,
+    "totalVisualTypes": 64,
+    "stableCount": 63,
     "deprecatedCount": 1,
     "aliasCount": 14,
     "clientEventsCount": 13
@@ -405,11 +405,16 @@
       ],
       "kernelOwnedFields": [],
       "forbiddenAncestors": [],
-      "when_to_use": "Tabular view for >= 3 homogeneous records with structured columns.",
+      "when_to_use": "Tabular view for >= 3 homogeneous records with structured columns, sorting, search, pagination, and optional row selection.",
       "when_not_to_use": "For 2-8 key/value attributes of one object use KeyValue instead.",
       "props": {
         "columns": "Column[]",
-        "rows": "Record<string, unknown>[]"
+        "rows": "Record<string, unknown>[]",
+        "selectable": "boolean",
+        "selection_key": "string (row property for stable identity; defaults to \"id\")",
+        "bulk_actions": "Array<{ label: string; variant?: \"primary\"|\"secondary\"|\"danger\"|\"ghost\"; action?: UIAction }>",
+        "searchable": "boolean",
+        "page_size": "number"
       },
       "example": {
         "type": "DataTable",
@@ -1123,6 +1128,45 @@
       }
     },
     {
+      "type": "modal",
+      "sdkName": "Modal",
+      "category": "overlay",
+      "status": "stable",
+      "since": "0.4.0",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Responsive modal window with named sizing (xs..full or max_width), optional subtitle, dismissible/destructive confirmation modes, and scrollable body.",
+      "when_not_to_use": "For kernel approval gates use GateCard; for side inspection use SlideOver. Prefer Modal over legacy Dialog in new trees.",
+      "props": {
+        "title": "string",
+        "subtitle": "string",
+        "content": "UINode | UINode[] | string",
+        "size": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full' | string",
+        "max_width": "string",
+        "confirm_label": "string",
+        "cancel_label": "string",
+        "dismissible": "boolean (overridden to false when destructive=true)",
+        "destructive": "boolean (forces alertdialog + non-dismissible + danger confirm)",
+        "open": "boolean",
+        "on_confirm": "UIAction",
+        "on_close": "UIAction"
+      },
+      "example": {
+        "type": "Modal",
+        "props": {
+          "title": "Confirm change",
+          "size": "md",
+          "content": {
+            "type": "Text",
+            "props": {
+              "content": "Proceed?"
+            }
+          }
+        }
+      }
+    },
+    {
       "type": "morphingstate",
       "sdkName": "MorphingState",
       "category": "feedback",
@@ -1691,6 +1735,35 @@
       }
     },
     {
+      "type": "toast",
+      "sdkName": "Toast",
+      "category": "feedback",
+      "status": "stable",
+      "since": "0.4.0",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Transient notification banner for action outcomes (info, success, warn, error) with auto-dismiss duration and optional follow-up action button.",
+      "when_not_to_use": "Do not use for persistent state that must survive refresh; use Alert or inline content instead.",
+      "props": {
+        "message": "string",
+        "variant": "'info' | 'success' | 'warn' | 'error'",
+        "duration": "number (ms; 0 stays until dismissed)",
+        "title": "string",
+        "action": "UIAction",
+        "action_label": "string",
+        "on_dismiss": "UIAction"
+      },
+      "example": {
+        "type": "Toast",
+        "props": {
+          "message": "Draft saved",
+          "variant": "success",
+          "duration": 0
+        }
+      }
+    },
+    {
       "type": "toggle",
       "sdkName": "Toggle",
       "category": "form",
@@ -1815,6 +1888,7 @@
         "form",
         "gatecard",
         "messagefeed",
+        "modal",
         "slideover"
       ],
       "when_to_use": "Top-level unified workspace frame with left_rail, header + 4-view switcher (talk|canvas|timeline|files), center slot, and collapsible right_dock.",
@@ -1946,7 +2020,7 @@
       "type": "datatable",
       "sdkName": "DataTable",
       "category": "data",
-      "when_to_use": "Tabular view for >= 3 homogeneous records with structured columns."
+      "when_to_use": "Tabular view for >= 3 homogeneous records with structured columns, sorting, search, pagination, and optional row selection."
     },
     {
       "type": "datepicker",
@@ -2093,6 +2167,12 @@
       "when_to_use": "Conversation timeline displaying messages (role: user|assistant; kind: request|steer|agent|final|tool|note), nested cards, and pagination via message.load_more."
     },
     {
+      "type": "modal",
+      "sdkName": "Modal",
+      "category": "overlay",
+      "when_to_use": "Responsive modal window with named sizing (xs..full or max_width), optional subtitle, dismissible/destructive confirmation modes, and scrollable body."
+    },
+    {
       "type": "morphingstate",
       "sdkName": "MorphingState",
       "category": "feedback",
@@ -2205,6 +2285,12 @@
       "sdkName": "Timeline",
       "category": "data",
       "when_to_use": "Chronological list of events or Ops turns, active tasks (with task.cancel), and processes."
+    },
+    {
+      "type": "toast",
+      "sdkName": "Toast",
+      "category": "feedback",
+      "when_to_use": "Transient notification banner for action outcomes (info, success, warn, error) with auto-dismiss duration and optional follow-up action button."
     },
     {
       "type": "toggle",

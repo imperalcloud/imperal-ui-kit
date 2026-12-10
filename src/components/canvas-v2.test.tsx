@@ -230,7 +230,7 @@ describe('DCanvas v2 (Part 1 contract)', () => {
     expect(screen.queryByTestId('canvas-building')).toBeNull();
   });
 
-  it('renders human Russian status labels (not raw work/wait/fail/idle), arrow markers, folded +N link badges, pair frames, and board_names', () => {
+  it('renders human Russian status labels (not raw work/wait/fail/idle), arrow markers, folded +N link badges, pair frames, and board_names', async () => {
     const nodes: CanvasNodeData[] = [
       {
         id: 'node-a',
@@ -341,7 +341,7 @@ describe('DCanvas v2 (Part 1 contract)', () => {
     });
 
     // Human status labels present, raw kernel tokens absent as visible status text
-    expect(screen.getByText('В работе')).toBeTruthy();
+    expect(await screen.findByText('В работе')).toBeTruthy();
     expect(screen.getByText('Ждёт тебя')).toBeTruthy();
     expect(screen.getByText('Ошибка')).toBeTruthy();
     expect(screen.getByText('Спокоен')).toBeTruthy();
@@ -361,7 +361,7 @@ describe('DCanvas v2 (Part 1 contract)', () => {
     expect(screen.getByTestId('canvas-node-node-b').getAttribute('data-first')).toBe('true');
   });
 
-  it('dispatches on_node_click on click, on_node_move on drag without firing click, and on_auto_layout from toolbar', () => {
+  it('dispatches on_node_click on click, on_node_move on drag without firing click, and on_auto_layout from toolbar', async () => {
     const dispatch = vi.fn();
     renderWithProvider(
       {
@@ -403,7 +403,7 @@ describe('DCanvas v2 (Part 1 contract)', () => {
       dispatch,
     );
 
-    const card = screen.getByTestId('canvas-node-node-1');
+    const card = await screen.findByTestId('canvas-node-node-1');
 
     // 1. Plain click dispatches canvas.node.select
     fireEvent.click(card);
@@ -449,7 +449,7 @@ describe('DCanvas v2 (Part 1 contract)', () => {
     );
   });
 
-  it('handles 34 synthetic nodes and 34 links with zero card overlap and clean label placement outside cards & pair frame borders', () => {
+  it('handles 34 synthetic nodes and 34 links with zero card overlap and clean label placement outside cards & pair frame borders', async () => {
     const { nodes, links, board, first } = buildSyntheticStressCanvas();
     expect(nodes.length).toBe(34);
     expect(links.length).toBe(34);
@@ -529,11 +529,11 @@ describe('DCanvas v2 (Part 1 contract)', () => {
         selected_node_id: 'sess-synth-01',
       },
     });
-    expect(screen.getByTestId('canvas-node-sess-synth-01')).toBeTruthy();
+    expect(await screen.findByTestId('canvas-node-sess-synth-01')).toBeTruthy();
     expect(screen.getByTestId('canvas-node-automation:synth-rule-4')).toBeTruthy();
   });
 
-  it('renders link lines beneath opaque cards, draws arrowheads above pair frames, routes around pair headers/cards, and dims unrelated links on node hover', () => {
+  it('renders link lines beneath opaque cards, draws arrowheads above pair frames, routes around pair headers/cards, and dims unrelated links on node hover', async () => {
     const nodes: CanvasNodeData[] = [
       { id: 'top-left', kind: 'session', surface: 'terminal', name: 'Webbee', state: 'work', task: 'A', done: 1, all: 2 },
       { id: 'top-mid', kind: 'session', surface: 'mcp', name: 'Claude', state: 'wait', task: 'B', done: 1, all: 2 },
@@ -584,7 +584,7 @@ describe('DCanvas v2 (Part 1 contract)', () => {
     });
 
     // Layer stacking order: links SVG (zIndex=2) < opaque nodes layer (zIndex=3) < overlay arrowheads/labels (zIndex=4)
-    const linksSvg = screen.getByTestId('canvas-links-svg');
+    const linksSvg = await screen.findByTestId('canvas-links-svg');
     const nodesLayer = screen.getByTestId('canvas-nodes-layer');
     const overlaySvg = screen.getByTestId('canvas-overlay-svg');
     expect(Number(linksSvg.style.zIndex)).toBeLessThan(Number(nodesLayer.style.zIndex));
@@ -605,7 +605,7 @@ describe('DCanvas v2 (Part 1 contract)', () => {
     expect(screen.getByTestId('canvas-link-top-right-top-left').getAttribute('data-dimmed')).toBe('false');
   });
 
-  it('keeps backward compatibility with legacy edges & status props', () => {
+  it('keeps backward compatibility with legacy edges & status props', async () => {
     renderWithProvider({
       type: 'canvas',
       props: {
@@ -617,8 +617,8 @@ describe('DCanvas v2 (Part 1 contract)', () => {
       },
     });
 
+    expect(await screen.findByText('Legacy Worker')).toBeTruthy();
     expect(screen.getByTestId('spatial-canvas').getAttribute('data-canvas-mode')).toBe('legacy');
-    expect(screen.getByText('Legacy Worker')).toBeTruthy();
     expect(screen.getByText('Legacy Target')).toBeTruthy();
   });
 });

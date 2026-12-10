@@ -171,14 +171,14 @@ export const DTagInput: UIComponent = ({ node, onAction }) => {
         {selected.map(tag => (
           <span
             key={tag}
-            className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary/50 text-primary text-xs rounded-full"
+            className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary/15 border border-primary/25 text-primary text-xs rounded-full"
           >
             {tag}
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); removeTag(tag); }}
               aria-label={`Remove ${tag}`}
-              className="hover:text-on-primary focus:outline-none"
+              className="hover:text-body focus:outline-none"
             >
               <X className="w-3 h-3" />
             </button>

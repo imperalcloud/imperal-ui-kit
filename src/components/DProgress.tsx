@@ -10,7 +10,7 @@ const BAR_COLOR_CLASSES: Record<ProgressColor, string> = {
   blue: 'bg-primary',
   green: 'bg-success',
   red: 'bg-danger',
-  yellow: 'bg-yellow-500',
+  yellow: 'bg-warning',
   purple: 'bg-accent',
 };
 
@@ -101,7 +101,7 @@ function CircularProgress({ value, color, label, show_value, size = 'md' }: Circ
             cx={diameter / 2}
             cy={diameter / 2}
             r={r}
-            stroke="rgb(31 41 55 / 0.6)"
+            stroke="var(--imp-color-border-default)"
             strokeWidth={stroke}
             fill="none"
           />

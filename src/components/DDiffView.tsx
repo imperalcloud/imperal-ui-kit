@@ -60,7 +60,7 @@ export const DDiffView: UIComponent = ({ node }) => {
       data-testid="diffview"
       data-truncated={String(Boolean(truncated))}
       aria-label={isRu ? `Изменения в файле ${path}` : `Diff for ${path}`}
-      className="overflow-hidden rounded-2xl border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] text-[var(--imp-color-text)]"
+      className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] text-[var(--imp-color-text)]"
     >
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-2)] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
@@ -103,8 +103,8 @@ export const DDiffView: UIComponent = ({ node }) => {
           {isRu ? 'Изменений строк нет.' : 'No line changes.'}
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse font-mono text-xs leading-5">
+        <div className="max-w-full overflow-x-auto">
+          <table className="w-full border-separate border-spacing-0 font-mono text-xs leading-5">
             <tbody>
               {hunks.map((hunk, hunkIdx) => (
                 <React.Fragment key={`hunk-${hunkIdx}`}>

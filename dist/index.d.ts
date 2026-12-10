@@ -1,5 +1,5 @@
-export { a as DeclarativeRenderer, D as DeclarativeRendererProps, O as OnConfirmContext, b as OnConfirmFn, r as renderChildren, u as useOnConfirm } from './DeclarativeRenderer-R0x8INRg.js';
-export { A as AppIconRenderProps, a as AppIconRenderer, D as DAppIcon, b as ImperalDirection, c as ImperalMessages, d as ImperalTheme, e as ImperalUIConfig, f as ImperalUIProvider, I as ImperalUIProviderProps, g as ImperalUIRoot, h as configureAppIconRenderer, u as useImperalUI, i as useUIAction } from './ImperalUIProvider-disCt_2t.js';
+export { a as DeclarativeRenderer, D as DeclarativeRendererProps, O as OnConfirmContext, b as OnConfirmFn, r as renderChildren, u as useOnConfirm } from './DeclarativeRenderer-DZD7hvw8.js';
+export { A as AppIconRenderProps, a as AppIconRenderer, D as DAppIcon, b as ImperalDirection, c as ImperalMessages, d as ImperalTheme, e as ImperalUIConfig, f as ImperalUIProvider, I as ImperalUIProviderProps, g as ImperalUIRoot, h as configureAppIconRenderer, u as useImperalUI, i as useUIAction } from './ImperalUIProvider-BL0qxvgw.js';
 import { UIComponent, UINode, UIAction } from './types-public.js';
 export { ChartDataPoint, Column, ListItemData } from './types-public.js';
 import React from 'react';
@@ -101,7 +101,38 @@ declare const DCode: UIComponent;
 
 declare const DDatePicker: UIComponent;
 
+/**
+ * Legacy alias for DModal (SDK `ui.Dialog` -> `ui.Modal`).
+ * Keeps full backward compatibility with all Dialog props while inheriting
+ * Modal sizing, subtitle, dismissible, and blank-button footer behaviour.
+ */
 declare const DDialog: UIComponent;
+
+type ModalSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
+interface ModalProps {
+    title?: string;
+    subtitle?: string;
+    content?: UINode | UINode[] | string;
+    children?: UINode[];
+    confirm_label?: string;
+    cancel_label?: string;
+    on_confirm?: UIAction;
+    on_close?: UIAction;
+    size?: ModalSize | string;
+    max_width?: string;
+    /**
+     * When false, Escape / backdrop click / close button are disabled.
+     * Note: `destructive: true` always overrides this to non-dismissible per SDK `ui.Modal` contract.
+     */
+    dismissible?: boolean;
+    /**
+     * Strict one-way confirmation (delete/purge/revoke): switches role to `alertdialog`,
+     * forces non-dismissible behavior (overrides `dismissible`), and tints confirm with danger fill.
+     */
+    destructive?: boolean;
+    open?: boolean;
+}
+declare const DModal: UIComponent;
 
 declare const DDivider: UIComponent;
 
@@ -272,6 +303,19 @@ declare const DRadioGroup: UIComponent;
 
 declare const DTooltip: UIComponent;
 
+type ToastVariant = 'info' | 'success' | 'warn' | 'error';
+interface ToastProps {
+    message?: string;
+    variant?: ToastVariant | string;
+    type?: ToastVariant | string;
+    duration?: number;
+    title?: string;
+    action?: UIAction;
+    action_label?: string;
+    on_dismiss?: UIAction;
+}
+declare const DToast: UIComponent;
+
 declare const DTree: UIComponent;
 
 declare const DVideo: UIComponent;
@@ -373,6 +417,7 @@ interface CanvasProps {
     on_pair_delete?: UIAction;
     on_auto_layout?: UIAction;
 }
+
 declare const DCanvas: UIComponent;
 
 type WorkspaceViewId = 'talk' | 'canvas' | 'timeline' | 'files';
@@ -531,4 +576,4 @@ declare function stripKernelOwnedFields(tree: UINode): {
     strippedFields: string[];
 };
 
-export { type AffordanceItem, type AgentPresenceProps, type BoardColor, type CanonicalAgentState, type CanvasBoardData, type CanvasEdgeData, type CanvasLinkData, type CanvasNodeData, type CanvasPairData, type CanvasProps, type CanvasState, type CognitiveContextData, type ComposerAttachment, DAccordion, DAgentPresence, DAlert, DAudio, DAvatar, DBadge, DBulkUpload, DButton, DCanvas, DCard, DChart, DCheckbox, DCode, DDataTable, DDatePicker, DDialog, DDiffView, DDivider, DEmpty, DError, DFileUpload, DForm, DGateCard, DGraph, DHeader, DHtml, DIcon, DImage, DInput, DKeyValue, DLink, DList, DLoading, DMarkdown, DMenu, DMessageComposer, DMessageFeed, DMultiSelect, DPage, DProgress, DRadioGroup, DRichEditor, DSection, DSelect, DSlideOver, DSlider, DStage, DStat, DStats, DTabs, DTagInput, DText, DTextArea, DTimeline, DToggle, DTooltip, DTree, DVideo, DWorkspaceShell, type DiffHunk, type DiffLine, type DiffViewProps, type FeedMessage, type FeedMessageKind, type GateCardProps, type GateDecision, Grid, type HeaderBadge, type HeaderStatusSummary, type MessageComposerProps, type MessageFeedProps, MorphingCard, type MorphingStateProps, type ProcessData, Stack, type TabDef, type TaskData, type TimelineItem, type TimelineProps, type TimelineStep, type TimelineTurn, UIAction, UIComponent, UINode, type ValidateUITreeOptions, type ValidateUITreeResult, type ValidationIssue, type ValidationIssueCode, type ValidationSource, type WorkspaceCommandBar, type WorkspaceCommandItem, type WorkspaceShellProps, type WorkspaceViewDef, type WorkspaceViewId, getComponent, hasComponent, listRegistered, registerAllComponents, registerComponent, stripKernelOwnedFields, validateUITree };
+export { type AffordanceItem, type AgentPresenceProps, type BoardColor, type CanonicalAgentState, type CanvasBoardData, type CanvasEdgeData, type CanvasLinkData, type CanvasNodeData, type CanvasPairData, type CanvasProps, type CanvasState, type CognitiveContextData, type ComposerAttachment, DAccordion, DAgentPresence, DAlert, DAudio, DAvatar, DBadge, DBulkUpload, DButton, DCanvas, DCard, DChart, DCheckbox, DCode, DDataTable, DDatePicker, DDialog, DDiffView, DDivider, DEmpty, DError, DFileUpload, DForm, DGateCard, DGraph, DHeader, DHtml, DIcon, DImage, DInput, DKeyValue, DLink, DList, DLoading, DMarkdown, DMenu, DMessageComposer, DMessageFeed, DModal, DMultiSelect, DPage, DProgress, DRadioGroup, DRichEditor, DSection, DSelect, DSlideOver, DSlider, DStage, DStat, DStats, DTabs, DTagInput, DText, DTextArea, DTimeline, DToast, DToggle, DTooltip, DTree, DVideo, DWorkspaceShell, type DiffHunk, type DiffLine, type DiffViewProps, type FeedMessage, type FeedMessageKind, type GateCardProps, type GateDecision, Grid, type HeaderBadge, type HeaderStatusSummary, type MessageComposerProps, type MessageFeedProps, type ModalProps, type ModalSize, MorphingCard, type MorphingStateProps, type ProcessData, Stack, type TabDef, type TaskData, type TimelineItem, type TimelineProps, type TimelineStep, type TimelineTurn, type ToastProps, type ToastVariant, UIAction, UIComponent, UINode, type ValidateUITreeOptions, type ValidateUITreeResult, type ValidationIssue, type ValidationIssueCode, type ValidationSource, type WorkspaceCommandBar, type WorkspaceCommandItem, type WorkspaceShellProps, type WorkspaceViewDef, type WorkspaceViewId, getComponent, hasComponent, listRegistered, registerAllComponents, registerComponent, stripKernelOwnedFields, validateUITree };

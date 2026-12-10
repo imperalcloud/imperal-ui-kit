@@ -6,10 +6,10 @@ import type { UINode } from './types';
 
 describe('catalog/components.json contract alignment', () => {
   it('matches contracts/imperal-sdk-ui.json 1-to-1 and hides deprecated html from aiPromptIndex', () => {
-    expect(contract.visualNodeTypes.length).toBe(62);
-    expect(catalog.components.length).toBe(62);
-    expect(catalog.summary.totalVisualTypes).toBe(62);
-    expect(catalog.summary.stableCount).toBe(61);
+    expect(contract.visualNodeTypes.length).toBe(64);
+    expect(catalog.components.length).toBe(64);
+    expect(catalog.summary.totalVisualTypes).toBe(64);
+    expect(catalog.summary.stableCount).toBe(63);
     expect(catalog.summary.deprecatedCount).toBe(1);
 
     const catalogTypes = catalog.components.map((c) => c.type).sort();
@@ -25,6 +25,8 @@ describe('catalog/components.json contract alignment', () => {
     expect(promptTypes.has('messagecomposer')).toBe(true);
     expect(promptTypes.has('stage')).toBe(true);
     expect(promptTypes.has('morphingstate')).toBe(true);
+    expect(promptTypes.has('modal')).toBe(true);
+    expect(promptTypes.has('toast')).toBe(true);
 
     expect(catalog.clientEvents).toEqual(contract.clientEvents);
     for (const entry of catalog.components) {
@@ -279,6 +281,25 @@ describe('validateUITree — structural, security & AI self-correction checks', 
     const res2 = validateUITree(nestedButton, { source: 'author' });
     expect(res2.valid).toBe(false);
     expect(res2.errors.some((e) => e.code === 'FORBIDDEN_CHILD')).toBe(true);
+
+    const shellInsideModal: UINode = {
+      type: 'Modal',
+      props: {
+        title: 'Bad',
+        content: {
+          type: 'WorkspaceShell',
+          props: {
+            active_view: 'talk',
+            views: [{ id: 'talk', label: 'Talk' }],
+            header: { type: 'Header', props: { text: 'H' } },
+            center: { type: 'Text', props: { content: 'C' } },
+          },
+        },
+      },
+    };
+    const res3 = validateUITree(shellInsideModal, { source: 'author' });
+    expect(res3.valid).toBe(false);
+    expect(res3.errors.some((e) => e.code === 'FORBIDDEN_CHILD')).toBe(true);
   });
 
   it('catches invalid enum values with expected list and suggestion', () => {

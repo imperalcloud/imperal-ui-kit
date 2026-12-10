@@ -20,16 +20,21 @@ function getInitials(name: string): string {
   return name.slice(0, 2).toUpperCase();
 }
 
-function colorFromName(name: string): string {
-  const colors = [
-    'bg-primary', 'bg-accent', 'bg-success', 'bg-warning',
-    'bg-accent', 'bg-teal-600', 'bg-indigo-600', 'bg-rose-600',
-  ];
+const AVATAR_TONES = [
+  { bg: 'var(--imp-board-blue-bg)', fg: 'var(--imp-board-blue-ink)', border: 'var(--imp-board-blue-border)' },
+  { bg: 'var(--imp-board-violet-bg)', fg: 'var(--imp-board-violet-ink)', border: 'var(--imp-board-violet-border)' },
+  { bg: 'var(--imp-board-green-bg)', fg: 'var(--imp-board-green-ink)', border: 'var(--imp-board-green-border)' },
+  { bg: 'var(--imp-board-amber-bg)', fg: 'var(--imp-board-amber-ink)', border: 'var(--imp-board-amber-border)' },
+  { bg: 'var(--imp-board-red-bg)', fg: 'var(--imp-board-red-ink)', border: 'var(--imp-board-red-border)' },
+  { bg: 'var(--imp-board-gray-bg)', fg: 'var(--imp-board-gray-ink)', border: 'var(--imp-board-gray-border)' },
+] as const;
+
+function toneFromName(name: string) {
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
     hash = (hash * 31 + name.charCodeAt(i)) & 0xfffffff;
   }
-  return colors[hash % colors.length];
+  return AVATAR_TONES[hash % AVATAR_TONES.length];
 }
 
 export const DAvatar: UIComponent = ({ node }) => {
@@ -51,7 +56,7 @@ export const DAvatar: UIComponent = ({ node }) => {
   const displayName = name || fallback || '?';
   const sizeClass = SIZE_CLASSES[size] ?? SIZE_CLASSES.md;
   const shapeClass = shape === 'square' ? 'rounded-md' : 'rounded-full';
-  const fallbackColor = colorFromName(displayName);
+  const tone = toneFromName(displayName);
   const showImage = src && !imgError;
 
   return (
@@ -59,7 +64,10 @@ export const DAvatar: UIComponent = ({ node }) => {
       {showImage ? (
         <img src={src} alt={displayName} className="w-full h-full object-cover" onError={() => setImgError(true)} />
       ) : (
-        <div className={`w-full h-full ${fallbackColor} flex items-center justify-center font-semibold text-body`}>
+        <div
+          className={`w-full h-full ${shapeClass} border flex items-center justify-center font-semibold`}
+          style={{ backgroundColor: tone.bg, color: tone.fg, borderColor: tone.border }}
+        >
           {getInitials(displayName)}
         </div>
       )}

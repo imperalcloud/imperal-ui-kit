@@ -261,10 +261,10 @@ export const MorphingCard: React.FC<{
             let btnStyle = 'button-secondary';
             if (isDestructive) {
               btnStyle = isConfirming
-                ? 'border-danger bg-danger font-bold animate-pulse'
+                ? 'border-danger-fill bg-danger-fill text-on-danger-fill font-bold animate-pulse'
                 : 'button-danger';
             } else if (aff.primary) {
-              btnStyle = 'border-primary bg-primary font-semibold hover:bg-primary-hover';
+              btnStyle = 'border-primary bg-primary text-on-primary font-semibold hover:bg-primary-hover';
             }
 
             return (

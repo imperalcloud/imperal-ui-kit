@@ -58,6 +58,7 @@ import { DHtml } from './components/DHtml';
 // Interactive
 import { DMenu } from './components/DMenu';
 import { DDialog } from './components/DDialog';
+import { DModal } from './components/DModal';
 import { DTooltip } from './components/DTooltip';
 import { DLink } from './components/DLink';
 import { DSlideOver } from './components/DSlideOver';
@@ -66,6 +67,7 @@ import { DSlideOver } from './components/DSlideOver';
 import { DLoading } from './components/DLoading';
 import { DError } from './components/DError';
 import { DGhost } from './components/DGhost';
+import { DToast } from './components/DToast';
 import { DAgentPresence } from './components/DAgentPresence';
 import { DCanvas } from './components/DCanvas';
 import { DWorkspaceShell } from './components/DWorkspaceShell';
@@ -149,6 +151,7 @@ export function registerAllComponents(): void {
   // Interactive
   registerComponent('menu', DMenu);
   registerComponent('dialog', DDialog);
+  registerComponent('modal', DModal);
   registerComponent('tooltip', DTooltip);
   registerComponent('link', DLink);
   registerComponent('slideover', DSlideOver);
@@ -158,6 +161,7 @@ export function registerAllComponents(): void {
   registerComponent('error', DError);
   registerComponent('ghost', DGhost);
   registerComponent('agentpresence', DAgentPresence);
+  registerComponent('toast', DToast);
 
   // Spatial & Interactive Canvas
   registerComponent('canvas', DCanvas);
