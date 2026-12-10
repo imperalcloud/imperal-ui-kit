@@ -3,7 +3,10 @@ import path from 'node:path';
 
 const dist = new URL('../dist/', import.meta.url);
 const exact = {
-  'styles.css': 120_000,
+  // 120_000 -> 126_000 with @imperal/design-tokens v0.5.0: its tokens.css grew by 8 KB (the
+  // dark-theme chart/role colours, generated role blocks, 0-hex oklch() notation); the
+  // kit's own CSS did not grow.
+  'styles.css': 126_000,
   'lazy.js': 8_000,
   'provider.js': 8_000,
 };
