@@ -14,6 +14,8 @@ export { registerAllComponents } from './register-all';
 export type { UINode, UIAction, UIComponent, ListItemData, Column, ChartDataPoint } from './types';
 
 export { MorphingCard } from './components/MorphingCard';
+export { HiveAtmosphere } from './components/HiveAtmosphere';
+export type { HiveAtmosphereProps } from './components/HiveAtmosphere';
 export type { MorphingStateProps, AffordanceItem, CognitiveContextData } from './components/MorphingCard';
 
 export { Stack } from './components/Stack';

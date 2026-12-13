@@ -35,6 +35,10 @@ const BAD_ON_SEMANTIC_INK = /\btext-(?:body|muted|subtle|white|black|on-primary)
 const BAD_ON_PRIMARY_INK = /\btext-(?:body|muted|subtle|white|black)\b/;
 
 const ALLOWED = {
+  'src/hive-atmosphere.css': {
+    rawColorFn: 35,
+    why: 'the Imperal hive backdrop is a fixed brand scene identical on imperal.io, the panel and Webbee Desktop (obsidian, hive blue, honey, ultra, mint); it must not follow a theme',
+  },
   'src/components/DGraphView.tsx': {
     hex: 23,
     rawColorFn: 1,
