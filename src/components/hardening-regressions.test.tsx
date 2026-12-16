@@ -25,6 +25,17 @@ describe('production hardening regressions', () => {
     expect(onAction.mock.calls.map(call => call[0].function)).toEqual(['delete']);
   });
 
+  it('a click on plain content inside a clickable card opens the card', () => {
+    const onAction = vi.fn();
+    render(<DCard onAction={onAction} node={node('Card', {
+      title: 'Account',
+      on_click: { action: 'call', function: 'open' },
+      children: [node('Text', { content: 'Body text' })],
+    })} />);
+    fireEvent.click(screen.getByText('Account'));
+    expect(onAction.mock.calls.map(call => call[0].function)).toEqual(['open']);
+  });
+
   it('does not nest an interactive trigger inside another menu button', () => {
     const { container } = render(<DMenu node={node('Menu', {
       trigger: node('Button', { label: 'Actions' }),

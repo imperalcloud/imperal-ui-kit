@@ -30,7 +30,11 @@ export const DCard: UIComponent = ({ node, onAction }) => {
     const element = target instanceof Element ? target : null;
     const root = currentTarget instanceof Element ? currentTarget : null;
     if (!element || !root || element === root) return false;
-    return Boolean(element.closest('a,button,input,select,textarea,summary,[role="button"],[role="link"],[role="menuitem"],[tabindex]:not([tabindex="-1"])'));
+    // The card itself is role="button" with a tabindex, so `closest` from any
+    // child would stop at the card and swallow every click inside it. Only an
+    // interactive element strictly INSIDE the card keeps its own click.
+    const hit = element.closest('a,button,input,select,textarea,summary,[role="button"],[role="link"],[role="menuitem"],[tabindex]:not([tabindex="-1"])');
+    return Boolean(hit && hit !== root && root.contains(hit));
   };
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (isNestedInteractive(event.target, event.currentTarget)) return;
