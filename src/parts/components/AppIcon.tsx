@@ -23,7 +23,7 @@ export function AppIcon({
       <span
         role="img"
         aria-label={name || appId}
-        // the theme's text colour flows into the icon's currentColor; the markup is cleaned (lib/appIconSvg)
+        // the theme's text colour flows into the icon's currentColor; the markup is cleaned by the kit itself (lib/appIconSvg sanitizeAppIconSvg)
         className={`${className} inline-flex items-center justify-center text-body [&_svg]:w-full [&_svg]:h-full`}
         dangerouslySetInnerHTML={{ __html: icon.svg }}
       />

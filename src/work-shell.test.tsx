@@ -29,6 +29,17 @@ describe('shell pieces', () => {
     rerender(<AppIcon appId="notes" name="Notes App" />);
     expect(screen.getByText('NA')).toBeTruthy();
   });
+  it('AppIcon cleans a hostile svg from any host before it reaches the page', () => {
+    const hostile = '<svg onload="alert(1)"><script>alert(2)</script><foreignObject><img src=x onerror="alert(3)"></foreignObject><a href="javascript:alert(4)"><path d="M0 0"/></a></svg>';
+    const { container } = render(
+      <AppIconSourceContext.Provider value={() => ({ status: 'svg', svg: hostile })}>
+        <AppIcon appId="evil" name="Evil" />
+      </AppIconSourceContext.Provider>
+    );
+    const html = container.innerHTML;
+    expect(html).toContain('<svg');
+    for (const bad of ['onload', '<script', 'foreignObject', 'onerror', 'javascript:', '<a ']) expect(html).not.toContain(bad);
+  });
   it('ProjectRow selects on click', () => {
     const onSelect = vi.fn();
     render(<ProjectRow id="p1" name="Kernel" onSelect={onSelect} />);
