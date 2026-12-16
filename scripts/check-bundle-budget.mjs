@@ -5,7 +5,10 @@ const dist = new URL('../dist/', import.meta.url);
 const exact = {
   // Canonical 120 KB budget kept intact even after @imperal/design-tokens v0.5.0
   // (+8 KB dark chart/role blocks in oklch()) by passing --minify to @tailwindcss/cli.
-  'styles.css': 120_000,
+  // v0.7.0 (12-16): measured 118_033 at v0.6.0 -> 123_579 with the list/choice/menu
+  // roles in design-tokens v0.7.0 and the React SegmentedControl, Tabs, Chip, ListRow,
+  // Popover, Menu, Tooltip, Toolbar, EmptyState and CountBadge; budget = that + ~3.5%.
+  'styles.css': 128_000,
   'lazy.js': 8_000,
   'provider.js': 8_000,
 };

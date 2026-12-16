@@ -1,5 +1,5 @@
 import React from 'react';
-export { F as Field, a as FieldProps, I as InlineError } from './primitives-Cl9O8_Iq.js';
+export { F as Field, a as FieldProps, I as InlineError, S as Skeleton } from './primitives-Cl9O8_Iq.js';
 
 /**
  * @imperal/ui-kit/controls - plain React controls for apps written in React.
@@ -115,5 +115,145 @@ interface SliderProps extends Omit<React.ComponentPropsWithRef<'input'>, 'type' 
     showValue?: boolean | ((value: number) => React.ReactNode);
 }
 declare function Slider({ value, defaultValue, min, max, step, onChange, onValueChange, showValue, className, ...rest }: SliderProps): React.JSX.Element;
+type Tone = 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
+interface CountBadgeProps extends React.ComponentPropsWithRef<'span'> {
+    count: number;
+    /** Above it the badge shows "max+". */
+    max?: number;
+    tone?: Tone;
+    /** A grey badge (an inactive tab). */
+    quiet?: boolean;
+    /** Render 0 too (hidden by default). */
+    showZero?: boolean;
+}
+declare function CountBadge({ count, max, tone, quiet, showZero, className, ...rest }: CountBadgeProps): React.JSX.Element | null;
+interface SegmentOption<T extends string = string> {
+    value: T;
+    label: React.ReactNode;
+    icon?: React.ReactNode;
+    /** Fill of this option when chosen (agent modes keep their own colour). */
+    tone?: Tone;
+    title?: string;
+    disabled?: boolean;
+}
+interface SegmentedControlProps<T extends string = string> extends Omit<React.ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue'> {
+    options: SegmentOption<T>[];
+    value?: T;
+    defaultValue?: T;
+    onValueChange?: (value: T) => void;
+    size?: 'xs' | 'sm' | 'md';
+    fullWidth?: boolean;
+}
+declare function SegmentedControl<T extends string = string>({ options, value, defaultValue, onValueChange, size, fullWidth, className, onKeyDown, ...rest }: SegmentedControlProps<T>): React.JSX.Element;
+interface TabItem {
+    value: string;
+    label: React.ReactNode;
+    icon?: React.ReactNode;
+    count?: number;
+    disabled?: boolean;
+}
+interface TabsProps extends Omit<React.ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue' | 'children'> {
+    items: TabItem[];
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    /** The panel of the chosen tab; leave out to draw only the tab row. */
+    children?: (value: string) => React.ReactNode;
+    size?: 'sm' | 'md';
+}
+declare function Tabs({ items, value, defaultValue, onValueChange, children, size, className, ...rest }: TabsProps): React.JSX.Element;
+interface ChipProps extends React.ComponentPropsWithRef<'button'> {
+    /** A filter that is on (aria-pressed). */
+    selected?: boolean;
+    leading?: React.ReactNode;
+    /** Shows a small remove button (a tag in an input). */
+    onRemove?: () => void;
+    removeLabel?: string;
+}
+declare function Chip({ selected, leading, onRemove, removeLabel, type, className, children, ...rest }: ChipProps): React.JSX.Element;
+interface ListRowProps extends Omit<React.ComponentPropsWithRef<'div'>, 'title' | 'onClick'> {
+    title: React.ReactNode;
+    description?: React.ReactNode;
+    /** Icon or avatar at the start. */
+    leading?: React.ReactNode;
+    /** Quiet text before the actions (a time, a size). */
+    meta?: React.ReactNode;
+    /** Buttons at the end; they never wrap the row and keep their own clicks. */
+    actions?: React.ReactNode;
+    selected?: boolean;
+    /** Makes the row (except its actions) one button. */
+    onClick?: () => void;
+    disabled?: boolean;
+    size?: 'sm' | 'md';
+}
+declare function ListRow({ title, description, leading, meta, actions, selected, onClick, disabled, size, className, ...rest }: ListRowProps): React.JSX.Element;
+interface PopoverTriggerProps {
+    ref: React.Ref<HTMLButtonElement>;
+    onClick: () => void;
+    'aria-expanded': boolean;
+    'aria-haspopup': 'menu' | 'dialog';
+    'aria-controls'?: string;
+}
+interface PopoverProps {
+    /** Renders the opener; spread the given props on a Button or IconButton. */
+    trigger: (props: PopoverTriggerProps) => React.ReactNode;
+    /** Content; a function gets `close`. */
+    children: React.ReactNode | ((close: () => void) => React.ReactNode);
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    align?: 'start' | 'end';
+    side?: 'bottom' | 'top';
+    /** Name of the panel for screen readers. */
+    label?: string;
+    haspopup?: 'menu' | 'dialog';
+    className?: string;
+}
+declare function Popover({ trigger, children, open, defaultOpen, onOpenChange, align, side, label, haspopup, className, }: PopoverProps): React.JSX.Element;
+interface MenuAction {
+    label: React.ReactNode;
+    onSelect?: () => void;
+    icon?: React.ReactNode;
+    /** Key hint shown at the end, e.g. "⌘K". */
+    shortcut?: string;
+    danger?: boolean;
+    disabled?: boolean;
+}
+type MenuEntry = MenuAction | 'separator';
+interface MenuProps extends Omit<PopoverProps, 'children' | 'haspopup'> {
+    items: MenuEntry[];
+}
+declare function Menu({ items, label, ...popover }: MenuProps): React.JSX.Element;
+interface TooltipProps {
+    content: React.ReactNode;
+    /** One focusable element (a button); it gets aria-describedby while shown. */
+    children: React.ReactElement<{
+        'aria-describedby'?: string;
+    }>;
+    side?: 'top' | 'bottom';
+    /** Milliseconds before it shows on hover. Focus shows it at once. */
+    delay?: number;
+}
+declare function Tooltip({ content, children, side, delay }: TooltipProps): React.JSX.Element;
+interface ToolbarProps extends React.ComponentPropsWithRef<'div'> {
+    orientation?: 'horizontal' | 'vertical';
+}
+/** A row of tool buttons; arrows move between them. Give it an aria-label. */
+declare function Toolbar({ orientation, className, onKeyDown, ...rest }: ToolbarProps): React.JSX.Element;
+interface EmptyStateProps extends Omit<React.ComponentPropsWithRef<'div'>, 'title'> {
+    icon?: React.ReactNode;
+    title: React.ReactNode;
+    description?: React.ReactNode;
+    /** The one next step (a Button). */
+    action?: React.ReactNode;
+    compact?: boolean;
+}
+declare function EmptyState({ icon, title, description, action, compact, className, ...rest }: EmptyStateProps): React.JSX.Element;
+interface EmptySlotProps extends React.ComponentPropsWithRef<'button'> {
+    leading?: React.ReactNode;
+    size?: ControlSize;
+}
+/** A dashed "add one here" button in the place where the thing will be. */
+declare function EmptySlot({ leading, size, type, className, children, ...rest }: EmptySlotProps): React.JSX.Element;
 
-export { Button, type ButtonProps, type ButtonVariant, Checkbox, type CheckboxProps, type ControlSize, type FieldSize, IconButton, type IconButtonProps, Input, type InputProps, RadioGroup, type RadioGroupProps, type RadioOption, Select, type SelectOption, type SelectProps, Slider, type SliderProps, Switch, type SwitchProps, Textarea, type TextareaProps };
+export { Button, type ButtonProps, type ButtonVariant, Checkbox, type CheckboxProps, Chip, type ChipProps, type ControlSize, CountBadge, type CountBadgeProps, EmptySlot, type EmptySlotProps, EmptyState, type EmptyStateProps, type FieldSize, IconButton, type IconButtonProps, Input, type InputProps, ListRow, type ListRowProps, Menu, type MenuAction, type MenuEntry, type MenuProps, Popover, type PopoverProps, type PopoverTriggerProps, RadioGroup, type RadioGroupProps, type RadioOption, type SegmentOption, SegmentedControl, type SegmentedControlProps, Select, type SelectOption, type SelectProps, Slider, type SliderProps, Switch, type SwitchProps, type TabItem, Tabs, type TabsProps, Textarea, type TextareaProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps };

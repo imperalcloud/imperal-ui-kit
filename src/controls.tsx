@@ -11,9 +11,9 @@
  * look everywhere, and an app utility class always wins over the kit base.
  */
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 
-export { Field, InlineError } from './components/primitives';
+export { Field, InlineError, Skeleton } from './components/primitives';
 export type { FieldProps } from './components/primitives';
 
 export type ControlSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -383,4 +383,473 @@ export function Slider({
       {showValue !== false && <output aria-hidden="true" className="min-w-8 text-end text-sm tabular-nums text-muted">{shown}</output>}
     </div>
   );
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ * Lists, choices, menus and empty places.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+export type Tone = 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
+
+/** Fill class for a tone; each fill carries its own readable ink. */
+function toneFill(tone: Tone = 'primary'): string {
+  return tone === 'primary' ? 'fill-primary' : `bg-${tone}-fill`;
+}
+
+/** Arrow / Home / End move focus between the matching children; returns the newly focused one. */
+function moveFocus(event: React.KeyboardEvent<HTMLElement>, selector: string, orientation: 'horizontal' | 'vertical' = 'horizontal'): HTMLElement | null {
+  const keys = orientation === 'horizontal' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
+  if (![...keys, 'Home', 'End'].includes(event.key)) return null;
+  const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(selector)).filter(item => !item.hasAttribute('disabled'));
+  if (!items.length) return null;
+  const index = items.indexOf(document.activeElement as HTMLElement);
+  const rtl = orientation === 'horizontal' && getComputedStyle(event.currentTarget).direction === 'rtl';
+  let next: number;
+  if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = items.length - 1;
+  else {
+    const forward = (event.key === keys[1]) !== rtl;
+    next = (index + (forward ? 1 : -1) + items.length) % items.length;
+  }
+  event.preventDefault();
+  items[next].focus();
+  return items[next];
+}
+
+/* ── CountBadge ──────────────────────────────────────────────────────────── */
+
+export interface CountBadgeProps extends React.ComponentPropsWithRef<'span'> {
+  count: number;
+  /** Above it the badge shows "max+". */
+  max?: number;
+  tone?: Tone;
+  /** A grey badge (an inactive tab). */
+  quiet?: boolean;
+  /** Render 0 too (hidden by default). */
+  showZero?: boolean;
+}
+
+export function CountBadge({ count, max = 99, tone = 'primary', quiet = false, showZero = false, className, ...rest }: CountBadgeProps) {
+  if (count <= 0 && !showZero) return null;
+  return <span {...rest} className={cx('count-badge', quiet ? 'count-badge-quiet' : toneFill(tone), className)}>{count > max ? `${max}+` : count}</span>;
+}
+
+/* ── SegmentedControl ────────────────────────────────────────────────────── */
+
+export interface SegmentOption<T extends string = string> {
+  value: T;
+  label: React.ReactNode;
+  icon?: React.ReactNode;
+  /** Fill of this option when chosen (agent modes keep their own colour). */
+  tone?: Tone;
+  title?: string;
+  disabled?: boolean;
+}
+
+export interface SegmentedControlProps<T extends string = string> extends Omit<React.ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue'> {
+  options: SegmentOption<T>[];
+  value?: T;
+  defaultValue?: T;
+  onValueChange?: (value: T) => void;
+  size?: 'xs' | 'sm' | 'md';
+  fullWidth?: boolean;
+}
+
+export function SegmentedControl<T extends string = string>({
+  options, value, defaultValue, onValueChange, size = 'sm', fullWidth = false, className, onKeyDown, ...rest
+}: SegmentedControlProps<T>) {
+  const [current, setCurrent] = useControllable<T>(value, (defaultValue ?? options[0]?.value) as T, onValueChange);
+  const anyChosen = options.some(option => option.value === current);
+  return (
+    <div
+      {...rest}
+      role="radiogroup"
+      tabIndex={-1}
+      className={cx('segmented', fullWidth && 'flex w-full', className)}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        const next = moveFocus(event, '[role="radio"]');
+        if (next?.dataset.value !== undefined) setCurrent(next.dataset.value as T);
+      }}
+    >
+      {options.map((option, index) => {
+        const on = option.value === current;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            tabIndex={on || (!anyChosen && index === 0) ? 0 : -1}
+            data-value={option.value}
+            data-size={size}
+            title={option.title}
+            disabled={option.disabled}
+            onClick={() => setCurrent(option.value)}
+            className={cx('button-base', fullWidth && 'flex-1', on ? toneFill(option.tone) : 'button-ghost')}
+          >
+            {option.icon}{option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── Tabs ────────────────────────────────────────────────────────────────── */
+
+export interface TabItem { value: string; label: React.ReactNode; icon?: React.ReactNode; count?: number; disabled?: boolean }
+
+export interface TabsProps extends Omit<React.ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue' | 'children'> {
+  items: TabItem[];
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** The panel of the chosen tab; leave out to draw only the tab row. */
+  children?: (value: string) => React.ReactNode;
+  size?: 'sm' | 'md';
+}
+
+export function Tabs({ items, value, defaultValue, onValueChange, children, size = 'md', className, ...rest }: TabsProps) {
+  const [current, setCurrent] = useControllable(value, defaultValue ?? items[0]?.value ?? '', onValueChange);
+  const base = useId();
+  const tabId = (tab: string) => `${base}-tab-${tab}`;
+  return (
+    <div {...rest} className={cx('flex min-w-0 flex-col', className)}>
+      <div
+        role="tablist"
+        tabIndex={-1}
+        className="flex min-w-0 items-end gap-1 overflow-x-auto border-b border-hair"
+        onKeyDown={(event) => {
+          const next = moveFocus(event, '[role="tab"]');
+          if (next?.dataset.value !== undefined) setCurrent(next.dataset.value);
+        }}
+      >
+        {items.map(item => {
+          const on = item.value === current;
+          return (
+            <button
+              key={item.value}
+              id={tabId(item.value)}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              aria-controls={children ? `${base}-panel` : undefined}
+              tabIndex={on ? 0 : -1}
+              data-value={item.value}
+              disabled={item.disabled}
+              onClick={() => setCurrent(item.value)}
+              className={cx(
+                '-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--imp-color-focus-ring)] disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transition-none',
+                size === 'sm' ? 'h-8 text-xs' : 'h-10 text-sm',
+                on ? 'border-[var(--imp-color-primary)] text-body' : 'border-transparent text-muted hover:text-body',
+              )}
+            >
+              {item.icon}{item.label}
+              {item.count !== undefined && <CountBadge count={item.count} quiet={!on} />}
+            </button>
+          );
+        })}
+      </div>
+      {children && (
+        <div id={`${base}-panel`} role="tabpanel" aria-labelledby={tabId(current)} tabIndex={0} className="min-w-0 pt-3 focus-visible:outline-none">
+          {children(current)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Chip ────────────────────────────────────────────────────────────────── */
+
+export interface ChipProps extends React.ComponentPropsWithRef<'button'> {
+  /** A filter that is on (aria-pressed). */
+  selected?: boolean;
+  leading?: React.ReactNode;
+  /** Shows a small remove button (a tag in an input). */
+  onRemove?: () => void;
+  removeLabel?: string;
+}
+
+export function Chip({ selected, leading, onRemove, removeLabel = 'Remove', type = 'button', className, children, ...rest }: ChipProps) {
+  if (!onRemove) {
+    return <button {...rest} type={type} aria-pressed={selected} className={cx('chip', className)}>{leading}{children}</button>;
+  }
+  const named = typeof children === 'string' ? `${removeLabel} ${children}` : removeLabel;
+  return (
+    <span className={cx('chip pe-0.5', className)} data-selected={selected || undefined}>
+      <button {...rest} type={type} aria-pressed={selected} className="inline-flex items-center gap-1 rounded-sm focus-visible:outline-2 focus-visible:outline-[var(--imp-color-focus-ring)]">
+        {leading}{children}
+      </button>
+      <button type="button" aria-label={named} title={named} onClick={onRemove} data-size="xs" className="icon-btn button-ghost size-5">
+        <X size={12} aria-hidden="true" />
+      </button>
+    </span>
+  );
+}
+
+/* ── ListRow ─────────────────────────────────────────────────────────────── */
+
+export interface ListRowProps extends Omit<React.ComponentPropsWithRef<'div'>, 'title' | 'onClick'> {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  /** Icon or avatar at the start. */
+  leading?: React.ReactNode;
+  /** Quiet text before the actions (a time, a size). */
+  meta?: React.ReactNode;
+  /** Buttons at the end; they never wrap the row and keep their own clicks. */
+  actions?: React.ReactNode;
+  selected?: boolean;
+  /** Makes the row (except its actions) one button. */
+  onClick?: () => void;
+  disabled?: boolean;
+  size?: 'sm' | 'md';
+}
+
+export function ListRow({
+  title, description, leading, meta, actions, selected = false, onClick, disabled = false, size = 'md', className, ...rest
+}: ListRowProps) {
+  const pad = size === 'sm' ? 'min-h-8 px-2 py-1' : 'min-h-10 px-2.5 py-1.5';
+  const body = (
+    <>
+      {leading && <span className="flex shrink-0 items-center text-muted">{leading}</span>}
+      <span className="flex min-w-0 flex-1 flex-col text-start">
+        <span className="truncate text-sm text-body">{title}</span>
+        {description && <span className="truncate text-xs text-muted">{description}</span>}
+      </span>
+      {meta && <span className="shrink-0 text-xs tabular-nums text-muted">{meta}</span>}
+    </>
+  );
+  return (
+    <div
+      {...rest}
+      data-selected={selected || undefined}
+      className={cx('item-interactive flex min-w-0 items-center border border-transparent', selected && 'state-selected', disabled && 'opacity-55', className)}
+    >
+      {onClick ? (
+        <button
+          type="button"
+          disabled={disabled}
+          aria-current={selected || undefined}
+          onClick={onClick}
+          className={cx('flex min-w-0 flex-1 items-center gap-2 rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--imp-color-focus-ring)] disabled:cursor-not-allowed', pad)}
+        >
+          {body}
+        </button>
+      ) : (
+        <div className={cx('flex min-w-0 flex-1 items-center gap-2', pad)}>{body}</div>
+      )}
+      {actions && <span className="flex shrink-0 items-center gap-0.5 pe-1">{actions}</span>}
+    </div>
+  );
+}
+
+/* ── Popover and Menu ────────────────────────────────────────────────────── */
+
+export interface PopoverTriggerProps {
+  ref: React.Ref<HTMLButtonElement>;
+  onClick: () => void;
+  'aria-expanded': boolean;
+  'aria-haspopup': 'menu' | 'dialog';
+  'aria-controls'?: string;
+}
+
+export interface PopoverProps {
+  /** Renders the opener; spread the given props on a Button or IconButton. */
+  trigger: (props: PopoverTriggerProps) => React.ReactNode;
+  /** Content; a function gets `close`. */
+  children: React.ReactNode | ((close: () => void) => React.ReactNode);
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  align?: 'start' | 'end';
+  side?: 'bottom' | 'top';
+  /** Name of the panel for screen readers. */
+  label?: string;
+  haspopup?: 'menu' | 'dialog';
+  className?: string;
+}
+
+export function Popover({
+  trigger, children, open, defaultOpen = false, onOpenChange, align = 'start', side = 'bottom', label, haspopup = 'dialog', className,
+}: PopoverProps) {
+  const [isOpen, setOpen] = useControllable(open, defaultOpen, onOpenChange);
+  const rootRef = useRef<HTMLSpanElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const setOpenRef = useRef(setOpen);
+  setOpenRef.current = setOpen;
+  const panelId = useId();
+  useEffect(() => {
+    if (!isOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpenRef.current(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setOpenRef.current(false); triggerRef.current?.focus(); }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen]);
+  const close = () => setOpen(false);
+  return (
+    <span ref={rootRef} className="relative inline-flex">
+      {trigger({ ref: triggerRef, onClick: () => setOpen(!isOpen), 'aria-expanded': isOpen, 'aria-haspopup': haspopup, 'aria-controls': isOpen ? panelId : undefined })}
+      {isOpen && (
+        <div
+          id={panelId}
+          role={haspopup === 'menu' ? undefined : 'dialog'}
+          aria-label={haspopup === 'menu' ? undefined : label}
+          className={cx('surface-overlay menu-pad absolute z-50 min-w-44', side === 'bottom' ? 'top-full mt-1' : 'bottom-full mb-1', align === 'start' ? 'start-0' : 'end-0', className)}
+        >
+          {typeof children === 'function' ? children(close) : children}
+        </div>
+      )}
+    </span>
+  );
+}
+
+export interface MenuAction {
+  label: React.ReactNode;
+  onSelect?: () => void;
+  icon?: React.ReactNode;
+  /** Key hint shown at the end, e.g. "⌘K". */
+  shortcut?: string;
+  danger?: boolean;
+  disabled?: boolean;
+}
+export type MenuEntry = MenuAction | 'separator';
+
+export interface MenuProps extends Omit<PopoverProps, 'children' | 'haspopup'> {
+  items: MenuEntry[];
+}
+
+function MenuList({ items, close, label }: { items: MenuEntry[]; close: () => void; label?: string }) {
+  const listRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => { listRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not([disabled])')?.focus(); }, []);
+  return (
+    <div ref={listRef} role="menu" tabIndex={-1} aria-label={label} aria-orientation="vertical" className="flex flex-col" onKeyDown={(event) => { moveFocus(event, '[role="menuitem"]', 'vertical'); }}>
+      {items.map((item, index) => item === 'separator'
+        ? <div key={`separator-${index}`} role="separator" className="my-1 border-t border-hair" />
+        : (
+          <button
+            key={`item-${index}`}
+            type="button"
+            role="menuitem"
+            disabled={item.disabled}
+            onClick={() => { close(); item.onSelect?.(); }}
+            className={cx(
+              'item-interactive flex min-h-8 w-full items-center gap-2 px-2 text-start text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--imp-color-focus-ring)] disabled:cursor-not-allowed disabled:opacity-55',
+              item.danger ? 'text-danger' : 'text-body',
+            )}
+          >
+            {item.icon && <span aria-hidden="true" className="flex shrink-0 text-muted">{item.icon}</span>}
+            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            {item.shortcut && <kbd className="text-[length:var(--imp-text-2xs)] text-muted">{item.shortcut}</kbd>}
+          </button>
+        ))}
+    </div>
+  );
+}
+
+export function Menu({ items, label, ...popover }: MenuProps) {
+  return (
+    <Popover {...popover} label={label} haspopup="menu">
+      {(close) => <MenuList items={items} close={close} label={label} />}
+    </Popover>
+  );
+}
+
+/* ── Tooltip ─────────────────────────────────────────────────────────────── */
+
+export interface TooltipProps {
+  content: React.ReactNode;
+  /** One focusable element (a button); it gets aria-describedby while shown. */
+  children: React.ReactElement<{ 'aria-describedby'?: string }>;
+  side?: 'top' | 'bottom';
+  /** Milliseconds before it shows on hover. Focus shows it at once. */
+  delay?: number;
+}
+
+export function Tooltip({ content, children, side = 'top', delay = 400 }: TooltipProps) {
+  const [open, setOpen] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const id = useId();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+  const show = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(true), delay); };
+  const hide = () => { clearTimeout(timer.current); setOpen(false); };
+  return (
+    <span className="relative inline-flex" onMouseEnter={show} onMouseLeave={hide} onFocus={() => setOpen(true)} onBlur={hide}>
+      {React.cloneElement(children, { 'aria-describedby': open ? id : children.props['aria-describedby'] })}
+      {open && (
+        <span
+          id={id}
+          role="tooltip"
+          className={cx('surface-overlay pointer-events-none absolute left-1/2 z-50 w-max max-w-64 -translate-x-1/2 rounded-md px-2 py-1 text-xs text-body', side === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5')}
+        >
+          {content}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/* ── Toolbar ─────────────────────────────────────────────────────────────── */
+
+export interface ToolbarProps extends React.ComponentPropsWithRef<'div'> {
+  orientation?: 'horizontal' | 'vertical';
+}
+
+/** A row of tool buttons; arrows move between them. Give it an aria-label. */
+export function Toolbar({ orientation = 'horizontal', className, onKeyDown, ...rest }: ToolbarProps) {
+  return (
+    <div
+      {...rest}
+      role="toolbar"
+      aria-orientation={orientation}
+      onKeyDown={(event) => { onKeyDown?.(event); moveFocus(event, 'button:not([disabled])', orientation); }}
+      className={cx('flex items-center gap-0.5', orientation === 'vertical' && 'flex-col', className)}
+    />
+  );
+}
+
+/* ── EmptyState and EmptySlot ────────────────────────────────────────────── */
+
+export interface EmptyStateProps extends Omit<React.ComponentPropsWithRef<'div'>, 'title'> {
+  icon?: React.ReactNode;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  /** The one next step (a Button). */
+  action?: React.ReactNode;
+  compact?: boolean;
+}
+
+export function EmptyState({ icon, title, description, action, compact = false, className, ...rest }: EmptyStateProps) {
+  return (
+    <div {...rest} className={cx('flex flex-col items-center justify-center gap-2 text-center', compact ? 'py-6' : 'py-12', className)}>
+      {icon && <span aria-hidden="true" className="flex text-muted">{icon}</span>}
+      <p className="text-sm font-medium text-body">{title}</p>
+      {description && <p className="max-w-sm text-xs text-muted">{description}</p>}
+      {action && <div className="mt-2 flex items-center gap-2">{action}</div>}
+    </div>
+  );
+}
+
+export interface EmptySlotProps extends React.ComponentPropsWithRef<'button'> {
+  leading?: React.ReactNode;
+  size?: ControlSize;
+}
+
+/** A dashed "add one here" button in the place where the thing will be. */
+export function EmptySlot({ leading, size = 'md', type = 'button', className, children, ...rest }: EmptySlotProps) {
+  return <button {...rest} type={type} data-size={size} className={cx('button-base empty-slot', className)}>{leading}{children}</button>;
 }

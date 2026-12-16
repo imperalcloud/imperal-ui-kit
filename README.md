@@ -169,3 +169,5 @@ import { Button, IconButton, Input, Textarea, Select, Checkbox, Switch, RadioGro
 
 Sizes `xs | sm | md | lg` (28 / 32 / 36 / 44 px) come from the design-token control scale; a touch pointer keeps 44 px. Variants: `primary`, `secondary` (outline), `ghost`, `ghost-danger`, `danger`, `danger-solid`, `link`. Your own utility classes always override the kit base.
 
+The same entry has lists, choices and menus: `SegmentedControl` (a `tone` per option), `Tabs` (with counts), `Chip` (filter or removable tag), `ListRow` (actions at the end never wrap the row), `Popover`, `Menu`, `Tooltip`, `Toolbar`, `EmptyState`, `EmptySlot` (dashed "add one here"), `CountBadge` and `Skeleton`. Their looks are design-token roles you can use on your own markup too: `fill-primary`, `item-interactive`, `state-selected`, `empty-slot`, `segmented`, `chip`, `count-badge`.
+
