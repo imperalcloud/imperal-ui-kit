@@ -187,12 +187,15 @@ describe('the lifted surfaces draw from host data and survive every press', () =
     } as unknown as StartLauncherHost;
     const { container } = render(
       <StartLauncherHostProvider value={host}>
-        <StartLauncher source={source} shortcuts={false} actions={['nav-conversations', 'nav-settings', 'open-panel']} descriptions={{ 'nav-conversations': 'Chats with Webbee' }} />
+        <StartLauncher source={source} shortcuts={false} actions={['nav-conversations', 'nav-settings', 'open-panel']} descriptions={{ 'nav-conversations': 'Chats with Webbee' }} titles={{ 'nav-conversations': 'Conversations' }} systemLabel="Panel space" />
       </StartLauncherHostProvider>
     );
     await act(async () => {});
     const text = container.textContent ?? '';
     expect(text).toContain('Chats with Webbee');
+    expect(text).toContain('Panel space');
+    expect(text).not.toContain('Webbee Code');
+    expect(text).not.toContain('System & Desktop');
     expect(text).not.toContain('panel.imperal.io');
     expect(text).not.toContain('Cloud SSH');
     expect(text).not.toMatch(/⌘1|Ctrl\+1|⌘,|Ctrl\+,/);

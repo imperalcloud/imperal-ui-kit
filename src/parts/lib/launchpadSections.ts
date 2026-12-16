@@ -115,8 +115,11 @@ export function buildLaunchpadSections(
   opts: {
     query?: string;
     categoryFilter?: string;
+    /** the host's own name for the system group (the Panel says "Panel"); the kit's text when left out */
+    systemLabel?: string;
   }
 ): LaunchpadSection[] {
+  const systemTitle = opts.systemLabel || formatLaunchpadCategoryLabel('system');
   const q = (opts.query || '').trim().toLowerCase();
   const catFilter = opts.categoryFilter && opts.categoryFilter !== 'all' ? opts.categoryFilter : null;
 
@@ -128,7 +131,7 @@ export function buildLaunchpadSections(
     const rawCat = normalizeLaunchpadCategory(app.category);
     const isSystemApp = app.is_system === true || rawCat === 'system';
     const catKey = isSystemApp ? 'system' : rawCat;
-    const catLabel = formatLaunchpadCategoryLabel(catKey);
+    const catLabel = isSystemApp ? systemTitle : formatLaunchpadCategoryLabel(catKey);
 
     if (catFilter && catKey !== catFilter) continue;
     if (q) {
@@ -157,7 +160,7 @@ export function buildLaunchpadSections(
 
   // Add Desktop workspace quick actions into the System section
   if (!catFilter || catFilter === 'system') {
-    const systemLabel = formatLaunchpadCategoryLabel('system');
+    const systemLabel = systemTitle;
     for (const action of desktopActions) {
       if (q) {
         const hay = `${action.label} ${action.description} ${action.shortcut || ''} ${(action.keywords || []).join(' ')} ${systemLabel}`.toLowerCase();
@@ -209,7 +212,7 @@ export function buildLaunchpadSections(
   if (systemItems.length > 0) {
     sections.push({
       id: 'cat:system',
-      title: formatLaunchpadCategoryLabel('system'),
+      title: systemTitle,
       kind: 'system',
       items: systemItems,
     });
@@ -234,7 +237,8 @@ export function flattenLaunchpadSections(sections: LaunchpadSection[]): Launchpa
 
 export function buildMyAppsCategoryPills(
   installedApps: InstalledExtensionItem[],
-  desktopActionsCount: number
+  desktopActionsCount: number,
+  systemLabel?: string
 ): LaunchpadCategoryPill[] {
   const counts = new Map<string, number>();
   for (const app of installedApps) {
@@ -277,7 +281,7 @@ export function buildMyAppsCategoryPills(
   if (counts.has('system')) {
     pills.push({
       id: 'system',
-      label: formatLaunchpadCategoryLabel('system'),
+      label: systemLabel || formatLaunchpadCategoryLabel('system'),
       count: counts.get('system') || 0,
     });
   }

@@ -145,6 +145,10 @@ export interface StartLauncherProps {
   shortcuts?: boolean;
   /** this surface's own words for an action's description (the Panel has no local agents, for one) */
   descriptions?: Partial<Record<StartLauncherActionId, string>>;
+  /** this surface's own words for an action's title (the Panel's chats are just "Conversations") */
+  titles?: Partial<Record<StartLauncherActionId, string>>;
+  /** this surface's name for the group of its own actions and system apps; "System & Desktop" when left out */
+  systemLabel?: string;
 }
 
 const StartLauncherHostContext = createContext<StartLauncherHost | null>(null);
@@ -164,7 +168,7 @@ function useStartLauncherHost(): StartLauncherHost {
   return host;
 }
 
-export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, shortcuts = true, descriptions }) => {
+export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, shortcuts = true, descriptions, titles, systemLabel }) => {
   const { locale } = useI18n();
   const {
     apps,
@@ -555,6 +559,7 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
       .filter((a) => !actions || actions.includes(a.id as StartLauncherActionId))
       .map((a) => ({
         ...a,
+        label: titles?.[a.id as StartLauncherActionId] ?? a.label,
         description: descriptions?.[a.id as StartLauncherActionId] ?? a.description,
         shortcut: shortcuts ? a.shortcut : undefined,
       })),
@@ -572,6 +577,7 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
       actions,
       shortcuts,
       descriptions,
+      titles,
     ]
   );
 
@@ -585,8 +591,9 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
       buildLaunchpadSections(installed, desktopActions, {
         query,
         categoryFilter,
+        systemLabel,
       }),
-    [installed, desktopActions, query, categoryFilter]
+    [installed, desktopActions, query, categoryFilter, systemLabel]
   );
 
   const flatMyAppsItems = useMemo(
@@ -595,8 +602,8 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
   );
 
   const myAppsCategoryPills = useMemo(
-    () => buildMyAppsCategoryPills(installed, desktopActions.length),
-    [installed, desktopActions.length, locale]
+    () => buildMyAppsCategoryPills(installed, desktopActions.length, systemLabel),
+    [installed, desktopActions.length, locale, systemLabel]
   );
 
   const cleanCatalog = useMemo(() => filterMarketplaceCatalogApps(catalog), [catalog]);

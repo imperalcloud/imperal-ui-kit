@@ -154,6 +154,10 @@ interface StartLauncherProps {
     shortcuts?: boolean;
     /** this surface's own words for an action's description (the Panel has no local agents, for one) */
     descriptions?: Partial<Record<StartLauncherActionId, string>>;
+    /** this surface's own words for an action's title (the Panel's chats are just "Conversations") */
+    titles?: Partial<Record<StartLauncherActionId, string>>;
+    /** this surface's name for the group of its own actions and system apps; "System & Desktop" when left out */
+    systemLabel?: string;
 }
 /** Gives the launcher a narrow host without a whole DesktopShellProvider. */
 declare const StartLauncherHostProvider: React__default.FC<{
@@ -458,13 +462,15 @@ declare function formatLaunchpadCategoryLabel(categoryKey: string): string;
 declare function buildLaunchpadSections(installedApps: InstalledExtensionItem[], desktopActions: LaunchpadDesktopAction[], opts: {
     query?: string;
     categoryFilter?: string;
+    /** the host's own name for the system group (the Panel says "Panel"); the kit's text when left out */
+    systemLabel?: string;
 }): LaunchpadSection[];
 /**
  * Flattens all sections into a single ordered item list for continuous
  * ArrowUp / ArrowDown / Enter keyboard cursor navigation.
  */
 declare function flattenLaunchpadSections(sections: LaunchpadSection[]): LaunchpadItem[];
-declare function buildMyAppsCategoryPills(installedApps: InstalledExtensionItem[], desktopActionsCount: number): LaunchpadCategoryPill[];
+declare function buildMyAppsCategoryPills(installedApps: InstalledExtensionItem[], desktopActionsCount: number, systemLabel?: string): LaunchpadCategoryPill[];
 declare function buildStoreCategoryPills(catalog: ExtensionApp[]): LaunchpadCategoryPill[];
 
 type AppLike = {
