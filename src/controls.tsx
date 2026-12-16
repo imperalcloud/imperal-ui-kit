@@ -483,12 +483,12 @@ export function SegmentedControl<T extends string = string>({
             tabIndex={on || (!anyChosen && index === 0) ? 0 : -1}
             data-value={option.value}
             data-size={size}
-            title={option.title}
+            title={option.title ?? (typeof option.label === 'string' ? option.label : undefined)}
             disabled={option.disabled}
             onClick={() => setCurrent(option.value)}
             className={cx('button-base', fullWidth && 'flex-1', on ? toneFill(option.tone) : 'button-ghost')}
           >
-            {option.icon}{option.label}
+            {option.icon}{option.label != null && <span className="segmented-label">{option.label}</span>}
           </button>
         );
       })}
