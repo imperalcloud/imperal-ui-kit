@@ -1,6 +1,6 @@
 import { KeyCaps } from './KeyCaps';
 import { useExclusivePopover } from '../lib/popover';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Pin,
@@ -43,7 +43,7 @@ import { isPreviewRuntime, useI18n } from '../lib/ui-helpers';
 import type { ExtensionApp, InstalledExtensionItem } from '../types';
 import { ImperalLogo } from './BrandIcons';
 import { AppIcon } from './AppIcon';
-import { useDesktopShell } from './DesktopShellContext';
+import { useOptionalDesktopShell, type DesktopShellContextValue } from './DesktopShellContext';
 import { translate, tx } from '../lib/i18n';
 
 /** an action's search words: English always, plus the words of the language on screen (from its language file) */
@@ -104,6 +104,43 @@ export interface StartLauncherSource {
   install: (appId: string) => Promise<unknown>;
 }
 
+/** Exactly what the launcher reads from its host. The desktop's shell context satisfies it as it is; another host
+ *  (the Panel) passes its own, with no desktop settings, projects or servers to fake. */
+export type StartLauncherHost = Pick<
+  DesktopShellContextValue,
+  | 'apps'
+  | 'setApps'
+  | 'resolvedTheme'
+  | 'startLauncherOpen'
+  | 'setStartLauncherOpen'
+  | 'openExtApp'
+  | 'togglePinnedApp'
+  | 'user'
+  | 'setActiveNav'
+  | 'openBilling'
+  | 'triggerNewChat'
+  | 'onToggleTheme'
+  | 'onOpenCloudPanel'
+  | 'openSettingsSection'
+>;
+
+const StartLauncherHostContext = createContext<StartLauncherHost | null>(null);
+
+/** Gives the launcher a narrow host without a whole DesktopShellProvider. */
+export const StartLauncherHostProvider: React.FC<{ value: StartLauncherHost; children: React.ReactNode }> = ({
+  value,
+  children,
+}) => <StartLauncherHostContext.Provider value={value}>{children}</StartLauncherHostContext.Provider>;
+
+/** The launcher's host: the narrow one when given, else the desktop shell. */
+function useStartLauncherHost(): StartLauncherHost {
+  const narrow = useContext(StartLauncherHostContext);
+  const shell = useOptionalDesktopShell();
+  const host = narrow ?? shell;
+  if (!host) throw new Error('StartLauncher needs a StartLauncherHostProvider or a DesktopShellProvider');
+  return host;
+}
+
 export const StartLauncher: React.FC<{ source: StartLauncherSource }> = ({ source }) => {
   const { locale } = useI18n();
   const {
@@ -121,7 +158,7 @@ export const StartLauncher: React.FC<{ source: StartLauncherSource }> = ({ sourc
     onToggleTheme,
     onOpenCloudPanel,
     openSettingsSection,
-  } = useDesktopShell();
+  } = useStartLauncherHost();
 
   const [tab, setTab] = useState<LaunchpadTab>('my_apps');
   const [query, setQuery] = useState('');

@@ -6,7 +6,7 @@ import { ByollmQuickControl } from './components/ByollmQuickControl';
 import { UnifiedSecurityCenter } from './components/UnifiedSecurityCenter';
 import { NotificationBell } from './components/NotificationBell';
 import { DecisionCard } from './components/DecisionCard';
-import { StartLauncher } from './components/StartLauncher';
+import { StartLauncher, StartLauncherHostProvider, type StartLauncherHost } from './components/StartLauncher';
 import { DesktopShellProvider, type DesktopShellContextValue } from './components/DesktopShellContext';
 import { ChatBubble } from './components/ChatBubble';
 import { AgentMessageCard } from './components/AgentMessageCard';
@@ -140,6 +140,34 @@ describe('the lifted surfaces draw from host data and survive every press', () =
     fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: 'notes' } });
     await pressAll(container, 1);
     expect(source.loadInstalled).toHaveBeenCalled();
+  });
+
+  it('StartLauncher runs on a narrow host with no desktop shell', async () => {
+    const source = {
+      loadInstalled: vi.fn(async () => []),
+      loadStorePage: vi.fn(async () => ({ apps: [], total: 0 })),
+      install: vi.fn(async () => ({})),
+    };
+    const host = {
+      apps: [],
+      setApps: () => {},
+      resolvedTheme: 'light',
+      startLauncherOpen: true,
+      setStartLauncherOpen: () => {},
+      user: { id: 'u1', email: 'a@b.c' },
+      setActiveNav: () => {},
+      triggerNewChat: () => {},
+      onToggleTheme: () => {},
+      onOpenCloudPanel: () => {},
+    } as unknown as StartLauncherHost;
+    render(
+      <StartLauncherHostProvider value={host}>
+        <StartLauncher source={source} />
+      </StartLauncherHostProvider>
+    );
+    await act(async () => {});
+    expect(source.loadInstalled).toHaveBeenCalled();
+    expect(() => render(<StartLauncher source={source} />)).toThrow(/StartLauncherHostProvider/);
   });
 
   it('messages, activity and the composer', async () => {

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import React__default from 'react';
-import { I as InstalledExtensionItem, E as ExtensionApp, N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, b as MarketplaceCategoryCount } from './text-BqZu7Iy_.js';
+import { N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, E as ExtensionApp, I as InstalledExtensionItem, b as MarketplaceCategoryCount } from './text-BqZu7Iy_.js';
 export { T as TextProvider, c as TextSource, d as TxParams, s as setTextSource } from './text-BqZu7Iy_.js';
 import { UINode } from './types-public.js';
 
@@ -44,6 +44,81 @@ interface NavRailProps {
  */
 declare const NavRail: React__default.FC<NavRailProps>;
 
+interface DesktopNavItem {
+    id: NavSection;
+    labelKey: string;
+    shortcut: string;
+    group: 'space' | 'ecosystem';
+    moduleKey?: keyof DesktopEnabledModules;
+}
+declare const DESKTOP_NAV_ITEMS: DesktopNavItem[];
+interface DesktopWalletSummary {
+    balance: number;
+    plan: string;
+    status: string;
+    cap: number;
+    included_tokens: number;
+}
+interface DesktopShellContextValue {
+    user: UserAccount;
+    wallet?: DesktopWalletSummary | null;
+    refreshWallet?: () => Promise<void>;
+    settings: DesktopSettings;
+    resolvedTheme: 'dark' | 'light';
+    activeNav: NavSection;
+    setActiveNav: (nav: NavSection) => void;
+    activeExtAppId?: string | null;
+    openExtApp?: (appId: string) => void;
+    /** pin an app to the rail or unpin it - the account's pinned_apps, as in the Panel (lib/pinnedApps) */
+    togglePinnedApp?: (appId: string) => Promise<void>;
+    startLauncherOpen?: boolean;
+    setStartLauncherOpen?: React__default.Dispatch<React__default.SetStateAction<boolean>>;
+    toggleStartLauncher?: () => void;
+    openBilling?: () => void;
+    openWizard?: () => void;
+    openSettingsSection?: (section: 'account' | 'ai' | 'devices' | 'appearance' | 'voice' | 'machine' | 'connection' | 'servers') => void;
+    settingsSection?: 'account' | 'ai' | 'devices' | 'appearance' | 'voice' | 'machine' | 'connection' | 'servers';
+    hintVisible?: boolean;
+    onToggleHint?: () => void;
+    onDismissHint?: () => void;
+    mobileNavOpen: boolean;
+    setMobileNavOpen: React__default.Dispatch<React__default.SetStateAction<boolean>>;
+    activeProject: WorkspaceProject | null;
+    setActiveProject: (project: WorkspaceProject | null) => void;
+    agentStatus: {
+        running: boolean;
+        waiting: boolean;
+    };
+    setAgentStatus: (status: {
+        running: boolean;
+        waiting: boolean;
+    }) => void;
+    newChatSignal: number;
+    triggerNewChat: () => void;
+    onToggleTheme: () => void;
+    onToggleSidebar: () => void;
+    onOpenCloudPanel: () => void;
+    onSaveSettings: (next: DesktopSettings) => Promise<void>;
+    onPatchSettings: (patch: Partial<DesktopSettings>) => void;
+    onResetSettings: () => Promise<void>;
+    onLogout: () => void;
+    cloudByollm?: CloudByollmConfig | null;
+    setCloudByollm?: React__default.Dispatch<React__default.SetStateAction<CloudByollmConfig | null>>;
+    mcpServers: McpServerConfig[];
+    setMcpServers: React__default.Dispatch<React__default.SetStateAction<McpServerConfig[]>>;
+    apps: ExtensionApp[];
+    setApps: React__default.Dispatch<React__default.SetStateAction<ExtensionApp[]>>;
+    activeSessionId?: string | null;
+    setActiveSessionId?: (sessionId: string | null) => void;
+    orchestraFooter?: React__default.ReactNode;
+}
+declare const DesktopShellProvider: React__default.FC<{
+    value: DesktopShellContextValue;
+    children: React__default.ReactNode;
+}>;
+declare function useDesktopShell(): DesktopShellContextValue;
+declare function useOptionalDesktopShell(): DesktopShellContextValue | null;
+
 /** Where the launcher's data comes from: the host's (the desktop through its own commands, the panel through the
  *  gateway) - the launcher itself calls nothing (kit-ready, owner 12-16 "one ecosystem"). */
 interface StartLauncherSource {
@@ -57,6 +132,14 @@ interface StartLauncherSource {
     /** install an app for the person */
     install: (appId: string) => Promise<unknown>;
 }
+/** Exactly what the launcher reads from its host. The desktop's shell context satisfies it as it is; another host
+ *  (the Panel) passes its own, with no desktop settings, projects or servers to fake. */
+type StartLauncherHost = Pick<DesktopShellContextValue, 'apps' | 'setApps' | 'resolvedTheme' | 'startLauncherOpen' | 'setStartLauncherOpen' | 'openExtApp' | 'togglePinnedApp' | 'user' | 'setActiveNav' | 'openBilling' | 'triggerNewChat' | 'onToggleTheme' | 'onOpenCloudPanel' | 'openSettingsSection'>;
+/** Gives the launcher a narrow host without a whole DesktopShellProvider. */
+declare const StartLauncherHostProvider: React__default.FC<{
+    value: StartLauncherHost;
+    children: React__default.ReactNode;
+}>;
 declare const StartLauncher: React__default.FC<{
     source: StartLauncherSource;
 }>;
@@ -286,81 +369,6 @@ declare const CloudSyncBadge: React__default.FC<{
     testId?: string;
 }>;
 
-interface DesktopNavItem {
-    id: NavSection;
-    labelKey: string;
-    shortcut: string;
-    group: 'space' | 'ecosystem';
-    moduleKey?: keyof DesktopEnabledModules;
-}
-declare const DESKTOP_NAV_ITEMS: DesktopNavItem[];
-interface DesktopWalletSummary {
-    balance: number;
-    plan: string;
-    status: string;
-    cap: number;
-    included_tokens: number;
-}
-interface DesktopShellContextValue {
-    user: UserAccount;
-    wallet?: DesktopWalletSummary | null;
-    refreshWallet?: () => Promise<void>;
-    settings: DesktopSettings;
-    resolvedTheme: 'dark' | 'light';
-    activeNav: NavSection;
-    setActiveNav: (nav: NavSection) => void;
-    activeExtAppId?: string | null;
-    openExtApp?: (appId: string) => void;
-    /** pin an app to the rail or unpin it - the account's pinned_apps, as in the Panel (lib/pinnedApps) */
-    togglePinnedApp?: (appId: string) => Promise<void>;
-    startLauncherOpen?: boolean;
-    setStartLauncherOpen?: React__default.Dispatch<React__default.SetStateAction<boolean>>;
-    toggleStartLauncher?: () => void;
-    openBilling?: () => void;
-    openWizard?: () => void;
-    openSettingsSection?: (section: 'account' | 'ai' | 'devices' | 'appearance' | 'voice' | 'machine' | 'connection' | 'servers') => void;
-    settingsSection?: 'account' | 'ai' | 'devices' | 'appearance' | 'voice' | 'machine' | 'connection' | 'servers';
-    hintVisible?: boolean;
-    onToggleHint?: () => void;
-    onDismissHint?: () => void;
-    mobileNavOpen: boolean;
-    setMobileNavOpen: React__default.Dispatch<React__default.SetStateAction<boolean>>;
-    activeProject: WorkspaceProject | null;
-    setActiveProject: (project: WorkspaceProject | null) => void;
-    agentStatus: {
-        running: boolean;
-        waiting: boolean;
-    };
-    setAgentStatus: (status: {
-        running: boolean;
-        waiting: boolean;
-    }) => void;
-    newChatSignal: number;
-    triggerNewChat: () => void;
-    onToggleTheme: () => void;
-    onToggleSidebar: () => void;
-    onOpenCloudPanel: () => void;
-    onSaveSettings: (next: DesktopSettings) => Promise<void>;
-    onPatchSettings: (patch: Partial<DesktopSettings>) => void;
-    onResetSettings: () => Promise<void>;
-    onLogout: () => void;
-    cloudByollm?: CloudByollmConfig | null;
-    setCloudByollm?: React__default.Dispatch<React__default.SetStateAction<CloudByollmConfig | null>>;
-    mcpServers: McpServerConfig[];
-    setMcpServers: React__default.Dispatch<React__default.SetStateAction<McpServerConfig[]>>;
-    apps: ExtensionApp[];
-    setApps: React__default.Dispatch<React__default.SetStateAction<ExtensionApp[]>>;
-    activeSessionId?: string | null;
-    setActiveSessionId?: (sessionId: string | null) => void;
-    orchestraFooter?: React__default.ReactNode;
-}
-declare const DesktopShellProvider: React__default.FC<{
-    value: DesktopShellContextValue;
-    children: React__default.ReactNode;
-}>;
-declare function useDesktopShell(): DesktopShellContextValue;
-declare function useOptionalDesktopShell(): DesktopShellContextValue | null;
-
 /** An app's icon as the host loads it: the SVG markup (drawn in currentColor), loading, or none. */
 type IconState = {
     status: 'loading';
@@ -476,4 +484,4 @@ declare function mergeMarketplaceCatalogApps(existing: ExtensionApp[], incoming:
  */
 declare function extractDeclarativeUiNode(res: Record<string, unknown> | null | undefined): UINode | null;
 
-export { AppIcon, AppIconSourceContext, type BellNotification, type BellSource, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, NotificationBell, PAGE_BAR_H, PageBar, ProjectRow, RailTooltip, type RailTooltipProps, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, relativeTime, sanitizeAppIconSvg, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };
+export { AppIcon, AppIconSourceContext, type BellNotification, type BellSource, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, NotificationBell, PAGE_BAR_H, PageBar, ProjectRow, RailTooltip, type RailTooltipProps, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherHost, StartLauncherHostProvider, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, relativeTime, sanitizeAppIconSvg, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };
