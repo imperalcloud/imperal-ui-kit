@@ -33,10 +33,21 @@ Apps built with [`imperal-sdk`](https://github.com/imperalcloud/imperal-sdk) and
 Install a tagged release straight from this repository:
 
 ```bash
-npm install "git+https://github.com/imperalcloud/imperal-ui-kit.git#v0.4.0"
+npm install "git+https://github.com/imperalcloud/imperal-ui-kit.git#v0.8.0"
 ```
 
 Peer dependencies: `react >= 19` and `react-dom >= 19`.
+
+### Shell and work pieces (v0.8.0)
+
+The pieces every Imperal surface shares - desktop, panel and mobile - with their data and actions from the host:
+
+- `@imperal/ui-kit/shell`: `HeaderBar`, `NavRail`, `StartLauncher`, `AppIcon`, `SidebarSection`, `ProjectRow`,
+  `NotificationBell`, `ConnectionBadgeView`, `CloudSyncBadge` and the shell context.
+- `@imperal/ui-kit/work`: `UnifiedPromptComposer`, `FunctionCallRow`, `AgentActivityGroup`, `UnifiedSessionsHub`,
+  `DecisionCard`, `ByollmQuickControl`, `UnifiedSecurityCenter`, `ChatBubble`, `AgentMessageCard`, `HiveHome`.
+
+Their words come through `<TextProvider locale t tCount>` (the host's translator); without it they show English.
 
 ---
 

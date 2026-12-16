@@ -14,6 +14,8 @@
 @import "../vendor/design-tokens/semantic-utilities.css";
 /* the Imperal hive backdrop (components/HiveAtmosphere) */
 @import "./hive-atmosphere.css";
+/* the shell/work pieces lifted from the desktop (src/work, src/shell) */
+@import "./work.css";
 
 /* Scoped UA reset (prefixed under .imperal-ui by scripts/scope-css.mjs).
  * Keeps buttons, form controls, and headings crisp even in host apps without

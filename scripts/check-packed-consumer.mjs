@@ -60,7 +60,7 @@ writeFileSync(join(work, 'tsconfig.json'), JSON.stringify({
 
 execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: work, stdio: 'inherit' });
 execFileSync('npm', ['run', 'check'], { cwd: work, stdio: 'inherit' });
-execFileSync('node', ['--input-type=module', '--eval', "await import('@imperal/ui-kit'); await import('@imperal/ui-kit/provider'); await import('@imperal/ui-kit/lazy'); await import('@imperal/ui-kit/controls'); console.log('runtime exports resolve')"], { cwd: work, stdio: 'inherit' });
+execFileSync('node', ['--input-type=module', '--eval', "await import('@imperal/ui-kit'); await import('@imperal/ui-kit/provider'); await import('@imperal/ui-kit/lazy'); await import('@imperal/ui-kit/controls'); await import('@imperal/ui-kit/shell'); await import('@imperal/ui-kit/work'); console.log('runtime exports resolve')"], { cwd: work, stdio: 'inherit' });
 const guardDir = join(work, 'guard-smoke');
 mkdirSync(join(guardDir, 'src'), { recursive: true });
 writeFileSync(join(guardDir, 'package.json'), JSON.stringify({ name: 'guard-smoke', private: true }, null, 2));

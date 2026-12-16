@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/index.ts', 'src/provider.ts', 'src/types-public.ts', 'src/lazy.tsx', 'src/controls.tsx'],
+  entry: ['src/index.ts', 'src/provider.ts', 'src/types-public.ts', 'src/lazy.tsx', 'src/controls.tsx', 'src/shell.tsx', 'src/work.tsx'],
   format: ['esm'],
   dts: true,
   external: [

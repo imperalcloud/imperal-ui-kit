@@ -35,6 +35,19 @@ const BAD_ON_SEMANTIC_INK = /\btext-(?:body|muted|subtle|white|black|on-primary)
 const BAD_ON_PRIMARY_INK = /\btext-(?:body|muted|subtle|white|black)\b/;
 
 const ALLOWED = {
+  'src/parts/lib/__tests__/messageMetaRender.test.tsx': {
+    hex: 1,
+    why: 'a message id shown as "#1ad1f3" (its short form), not a colour',
+  },
+  'src/parts/features/byollm/byollmMeta.ts': {
+    hex: 14,
+    why: 'the AI providers\' own brand colours (Anthropic, OpenAI, Google...) on their logos: a brand mark keeps its colour in every theme',
+  },
+  'src/parts/components/HiveResidents.tsx': {
+    rawColorFn: 1,
+    rawWhiteBlackText: 1,
+    why: 'a person\'s identity colour: a hue from the name at fixed 38% lightness, so white initials read on it in both themes',
+  },
   'src/hive-atmosphere.css': {
     rawColorFn: 35,
     why: 'the Imperal hive backdrop is a fixed brand scene identical on imperal.io, the panel and Webbee Desktop (obsidian, hive blue, honey, ultra, mint); it must not follow a theme',

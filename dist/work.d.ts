@@ -1,0 +1,1251 @@
+import React__default, { RefObject } from 'react';
+import { F as FilePlace, e as CloudByollmProviderId, C as CloudByollmConfig, R as ReasoningEffort, f as CloudByollmModelsConfig, g as CloudByollmUpdatePayload, h as CloudByollmModel, i as FallbackMode, B as ByollmSlotKey, j as CloudByollmModelItem, A as AgentUsage, k as UsageSplit } from './text-fwX2eRrB.js';
+export { l as FALLBACK_LOCALE, T as TextProvider, c as TextSource, d as TxParams, m as currentLocale, n as hasText, s as setTextSource, t as textGroup, o as translate, p as tx, q as txCount, r as txOr } from './text-fwX2eRrB.js';
+
+interface UnifiedFunctionCall {
+    id: string;
+    tool: string;
+    args?: Record<string, unknown>;
+    ok?: boolean;
+    summary?: string;
+    output?: string;
+    diff?: string;
+    reasoning?: string;
+    durationMs?: number;
+}
+interface ActivityGroupEntry {
+    /** the gateway's two ids of one call (v1 call_id, v2 step_id): events of one call meet by them, never by tool name */
+    callId?: string;
+    stepId?: string;
+    id: string;
+    kind: 'thinking' | 'tool' | 'guide' | 'status' | 'plan';
+    text?: string;
+    phase?: string;
+    tool?: string;
+    args?: Record<string, unknown>;
+    ok?: boolean;
+    summary?: string;
+    output?: string;
+    diff?: string;
+    place?: FilePlace;
+    places?: FilePlace[];
+    reasoning?: string;
+    durationMs?: number;
+    timestamp?: number;
+}
+declare function extractToolPreview(tool: string, args?: Record<string, unknown>, summary?: string): string;
+/**
+ * Panel-identical Function Call expandable card shared across Chats & Agents (Webbee Code).
+ */
+declare const FunctionCallRow: React__default.FC<{
+    call: UnifiedFunctionCall;
+    defaultOpen?: boolean;
+    terminal?: boolean;
+    stepIndex?: number;
+}>;
+/**
+ * Conversational Guide dialogue bubble rendered directly in the main chat/agent flow
+ * (outside the collapsible actions/thoughts trace) so the user feels a live interactive
+ * conversation while tools and reasoning run alongside it.
+ */
+declare const GuideDialogueMessage: React__default.FC<{
+    text: string;
+    phase?: string;
+    live?: boolean;
+    compact?: boolean;
+}>;
+/**
+ * Codex-style / compact terminal-style collapsible activity group for all live steps:
+ * status phases, thoughts, plan updates, and Function Calls.
+ * Guide dialogue beats are rendered separately in the main conversation flow via GuideDialogueMessage.
+ * Automatically stays open while running so the user sees every step live in real time,
+ * while honoring explicit manual collapse/expand.
+ */
+declare const AgentActivityGroup: React__default.FC<{
+    entries: ActivityGroupEntry[];
+    running?: boolean;
+    defaultOpen?: boolean;
+    compact?: boolean;
+    variant?: 'cards' | 'terminal';
+}>;
+
+/** One file the agent changed in a turn, with every change it made to it (owner 12-13: "it is not seen when she
+ *  creates or edits files" - and "where exactly, in which branch; without git - which file and where"). */
+interface FileChange {
+    key: string;
+    place: FilePlace;
+    added: number;
+    removed: number;
+    created: boolean;
+    diffs: string[];
+    failed: boolean;
+}
+interface StepLike {
+    kind: string;
+    tool?: string;
+    ok?: boolean;
+    diff?: string;
+    place?: FilePlace;
+    places?: FilePlace[];
+    args?: Record<string, unknown>;
+}
+/** What a step does, by its tool: the step headline counts these, not "37 actions" */
+declare function stepKind(tool?: string): 'change' | 'read' | 'command' | 'other';
+/** The files a turn's steps changed, in the order first touched; one row per file, its changes summed */
+declare function fileChangesOf(steps: StepLike[]): FileChange[];
+
+/** The files the agent changed in this turn, always in sight (not folded into the steps): where each file is -
+ *  repository, branch and path, or the full path outside git - and +added -removed; a click shows the diff. */
+declare const ChangedFiles: React__default.FC<{
+    changes: FileChange[];
+}>;
+
+type FileAttachmentStatus = 'queued' | 'uploading' | 'ready' | 'error';
+type FileCategory = 'image' | 'code' | 'document' | 'spreadsheet' | 'archive' | 'audio' | 'video' | 'text' | 'other';
+interface FileAttachmentItem {
+    id: string;
+    name: string;
+    size?: number;
+    mimeType?: string;
+    status?: FileAttachmentStatus;
+    progress?: number;
+    previewUrl?: string;
+    error?: string;
+    fileId?: string;
+}
+interface FileAttachmentStripProps {
+    items: FileAttachmentItem[];
+    onRemove?: (id: string) => void;
+    onRetry?: (id: string) => void;
+    onAddMore?: () => void;
+    addMoreDisabled?: boolean;
+    removeTitle?: string;
+    retryTitle?: string;
+    testIdPrefix?: string;
+    compact?: boolean;
+}
+declare function formatAttachmentSize(bytes?: number): string;
+declare function getFileExtensionLabel(name: string, mimeType?: string): string;
+declare function classifyFileCategory(name: string, mimeType?: string): FileCategory;
+declare function getCategoryVisualMeta(category: FileCategory): {
+    accentVar: string;
+    Icon: React__default.FC<{
+        className?: string;
+    }>;
+};
+/**
+ * Pure browser-safe image thumbnail builder (data URL or object URL fallback).
+ * Works across Desktop, Web Panel, and Mobile WebView without platform-specific APIs.
+ */
+declare function createAttachmentPreviewUrl(file: Blob & {
+    name?: string;
+}): Promise<string | undefined>;
+/**
+ * Cross-surface canonical attachment cards strip for UnifiedPromptComposer
+ * (Desktop, Web Panel, Coworking, Webbee Code Agents, and Mobile).
+ *
+ * Purely presentational, 100% `--imp-*` semantic tokens, responsive mobile/desktop layout,
+ * typed file badges, image thumbnails, per-file upload progress bars, and retry/remove controls.
+ */
+declare const FileAttachmentStrip: React__default.FC<FileAttachmentStripProps>;
+
+/** The voice playback speeds every surface offers. */
+declare const VOICE_SPEED_OPTIONS: readonly [1, 1.2, 1.5, 2, 2.5];
+type VoicePlaybackSpeed = (typeof VOICE_SPEED_OPTIONS)[number];
+declare const DEFAULT_VOICE_SPEED: VoicePlaybackSpeed;
+declare function normalizeVoiceSpeed(raw: unknown): VoicePlaybackSpeed;
+declare function formatVoiceSpeed(speed: number): string;
+
+type UnifiedComposerMode = 'chat' | 'agent';
+type UnifiedSendShortcut = 'enter' | 'mod_enter';
+type UnifiedTtsReplyMode = 'off' | 'when_spoken' | 'always';
+interface UnifiedComposerAttachment {
+    id: string;
+    name: string;
+    size?: number;
+    mimeType?: string;
+    status?: FileAttachmentStatus;
+    progress?: number;
+    previewUrl?: string;
+    error?: string;
+    fileId?: string;
+}
+interface UnifiedComposerQueueItem {
+    id: string;
+    text: string;
+}
+interface UnifiedComposerFeatures {
+    voice?: boolean;
+    liveVoice?: boolean;
+    attachments?: boolean;
+    queueWhileRunning?: boolean;
+    settingsPopover?: boolean;
+}
+interface UnifiedComposerVoiceState {
+    recording: boolean;
+    transcribing?: boolean;
+    elapsedSec?: number;
+    bands?: number[];
+    autoSend?: boolean;
+    onToggleRecord: () => void;
+    /** Telegram-style send directly while recording (stops & sends recognized speech). */
+    onFinishAndSend?: () => void;
+    onCancelRecord?: () => void;
+    onToggleAutoSend?: () => void;
+    recordTitle?: string;
+    stopTitle?: string;
+    transcribingTitle?: string;
+}
+interface UnifiedComposerPreferences {
+    sendShortcut: UnifiedSendShortcut;
+    onChangeSendShortcut: (mode: UnifiedSendShortcut) => void;
+    ttsMode?: UnifiedTtsReplyMode;
+    onChangeTtsMode?: (mode: UnifiedTtsReplyMode) => void;
+    ttsSpeed?: VoicePlaybackSpeed;
+    onChangeTtsSpeed?: (speed: VoicePlaybackSpeed) => void;
+}
+interface UnifiedPromptComposerProps {
+    /** Scenario mode: 'chat' for general conversations, 'agent' for Webbee Code / autonomous agents */
+    mode?: UnifiedComposerMode;
+    /** Feature flags for cross-surface reuse (Desktop, Panel, Mobile) */
+    features?: UnifiedComposerFeatures;
+    /** Controlled prompt text */
+    value: string;
+    onChange: (next: string) => void;
+    onSubmit: () => void;
+    placeholder: string;
+    disabled?: boolean;
+    /** Whether an assistant/agent turn is currently running (shows Stop button + turns Send into Queue) */
+    running?: boolean;
+    onStop?: () => void;
+    /** Optional external ref to the textarea */
+    textareaRef?: React__default.RefObject<HTMLTextAreaElement | null>;
+    /** Custom keydown handler; call e.preventDefault() to override default submit */
+    onKeyDown?: (e: React__default.KeyboardEvent<HTMLTextAreaElement>) => void;
+    /** Attachments strip & file pick/drop/paste support */
+    attachments?: UnifiedComposerAttachment[];
+    onRemoveAttachment?: (id: string) => void;
+    onRetryAttachment?: (id: string) => void;
+    onAttachFiles?: (files: FileList) => void;
+    onAttachClick?: () => void;
+    attachActive?: boolean;
+    attachDisabled?: boolean;
+    attachTitle?: string;
+    removeAttachmentTitle?: string;
+    retryAttachmentTitle?: string;
+    /** Queued follow-up messages shown above the pill */
+    queue?: UnifiedComposerQueueItem[];
+    onRemoveQueued?: (id: string) => void;
+    onClearQueue?: () => void;
+    /** Voice recording & inline equalizer controls */
+    voice?: UnifiedComposerVoiceState;
+    /** Telegram-grade composer settings (Enter vs Cmd+Enter, TTS reply mode, TTS speed, voice mode) */
+    preferences?: UnifiedComposerPreferences;
+    /** Optional extra scenario items rendered at the bottom of the Composer Settings popover */
+    settingsExtraSlot?: React__default.ReactNode;
+    /** Optional slot rendered floating above the pill (e.g. slash suggestions or file dropzone) */
+    aboveSlot?: React__default.ReactNode;
+    /** Optional inline actions before Mic/Send */
+    inlineActionsSlot?: React__default.ReactNode;
+    /** Optional live voice action (rendered as canonical Live Voice button when empty on mobile or inline) */
+    onOpenLiveVoice?: () => void;
+    /** Optional slot rendered to the right outside the pill (overrides default liveVoice button) */
+    rightOutsideSlot?: React__default.ReactNode;
+    /** Scenario-specific bottom control strip (alias: bottomBarStart/bottomBarEnd or bottomBarLeft/bottomBarRight) */
+    bottomBarStart?: React__default.ReactNode;
+    bottomBarEnd?: React__default.ReactNode;
+    bottomBarLeft?: React__default.ReactNode;
+    bottomBarRight?: React__default.ReactNode;
+    /** Hide send button when rightOutsideSlot / liveVoice replaces it while empty */
+    hideSendWhenEmpty?: boolean;
+    /** Localization & labels */
+    sendLabel?: string;
+    queueLabel?: string;
+    stopLabel?: string;
+    /** Test ID prefix ('composer' for Chats, 'agent-composer' for Agents) */
+    testIdPrefix?: string;
+    fieldTestId?: string;
+    queueTestId?: string;
+}
+/**
+ * UnifiedPromptComposer — Purely presentational, Telegram-grade canonical prompt field
+ * shared across Chats, Webbee Code Agents, Imperal Panel, and Mobile (`@imperal/ui-kit`-ready).
+ *
+ * Zero direct platform/Tauri calls, zero native `<select>`, 100% semantic `--imp-*` tokens,
+ * mobile >= 44px touch targets, IME-safe keyboard handling, and seamless voice takeover mode.
+ */
+declare const UnifiedPromptComposer: React__default.FC<UnifiedPromptComposerProps>;
+
+interface VoiceEqualizerProps {
+    /** Normalized 0..1 amplitude values per frequency band. */
+    bands: number[];
+    /** Visual variant: compact inline bar for prompt composer, or larger wave for Live Voice overlay. */
+    variant?: 'inline' | 'overlay';
+    /** Mode color/animation hint. */
+    mode?: 'recording' | 'speaking' | 'idle';
+    /** Optional className for outer wrapper. */
+    className?: string;
+    /** Optional test id. */
+    testId?: string;
+}
+/**
+ * Live audio equalizer visualizer driven by real WebAudio AnalyserNode spectrum bands.
+ * Respects reduced-motion and stays strictly bounded inside its container contour.
+ */
+declare const VoiceEqualizer: React__default.FC<VoiceEqualizerProps>;
+
+/**
+ * Verification Center domain types.
+ *
+ * Strictly aligned with live Imperal Auth Gateway (`https://auth.imperal.io`) contracts:
+ * - Confirmations: GET /v1/confirmations/active, POST /v1/confirmations/{id}/confirm|reject|accept|cancel
+ * - Device Flow Approve / Deny: POST /v1/auth/cli/device/approve, POST /v1/auth/cli/device/deny
+ * - Sessions: GET /v1/auth/sessions, POST /v1/auth/sessions/{id}/revoke, POST /v1/auth/sessions/revoke-others
+ * - Agents & Rooms: GET /v1/agents (fallback /v1/agents/rooms) + GET /v1/agents/live-sessions
+ */
+type GateDecision = 'approve' | 'reject' | 'answer' | 'confirm' | 'cancel' | 'accept';
+interface DecisionRequestOptions {
+    actionId?: string;
+    answer?: string;
+    deviceAssertion?: string;
+    /** the one-time number and time the device signed with (spec 5.2) */
+    deviceNonce?: string;
+    deviceTs?: number;
+    deviceKeyKind?: string;
+}
+type VerificationSection = 'all' | 'approvals' | 'device' | 'sessions' | 'agents';
+type CanonicalAgentState = 'work' | 'wait' | 'fail' | 'idle';
+interface ConfirmationGate {
+    confirmation_id: string;
+    action_id?: string;
+    action: string;
+    kind?: string;
+    level?: number;
+    code_gate?: boolean;
+    app_id?: string;
+    params?: Record<string, unknown>;
+    user_id: string;
+    status: string;
+    created_at?: number | string;
+    ttl?: number;
+    requires_panel_release: boolean;
+    requires_device_assertion?: boolean;
+    /** Host-derived from requires_panel_release === true per room-nodes-contract-v2 Part 1. */
+    human_only: boolean;
+    released_via?: string;
+    released_at?: number | string;
+    summary?: string;
+}
+interface DeviceApproveResponse {
+    ok: boolean;
+    status?: string;
+    user_code?: string;
+    client_name?: string;
+    message?: string;
+}
+interface DeviceDenyResponse {
+    ok: boolean;
+    status?: string;
+    user_code?: string;
+    message?: string;
+    /** True when the gateway returned 404/405 because /v1/auth/cli/device/deny is not deployed yet. */
+    unsupported?: boolean;
+}
+interface ActiveSession {
+    session_id: string;
+    device_name?: string;
+    surface?: string;
+    platform?: string;
+    user_agent?: string;
+    ip_address?: string;
+    created_at?: number | string;
+    last_seen_at?: number | string;
+    expires_at?: number | string;
+    is_current?: boolean;
+    scopes?: string[];
+}
+interface RevokeOthersResponse {
+    ok: boolean;
+    revoked_count?: number;
+}
+interface OrchestraAgentSession {
+    id: string;
+    name?: string;
+    title?: string;
+    surface?: string;
+    state: CanonicalAgentState;
+    task?: string;
+    project?: string;
+    roomName?: string;
+    done?: number;
+    all?: number;
+    progress?: number;
+    need?: string;
+    needs?: number;
+    error?: string;
+    moved_at?: number;
+    updatedAt?: number;
+    online?: boolean;
+    mode?: string;
+    source?: string;
+}
+interface OrchestraRoomSummary {
+    id: string;
+    name: string;
+    goal?: string;
+    master_session?: string;
+    master_session_id?: string;
+    member_count?: number;
+    /** who is in the room and what each one is doing now (rooms joined with the live agent graph) */
+    members?: Array<{
+        session: string;
+        name: string;
+        role: string;
+        state: string;
+        task?: string;
+        moved_at?: number;
+    }>;
+    working?: number;
+    attention?: number;
+    last_activity?: number;
+}
+interface VerificationSectionErrors {
+    confirmations?: string;
+    sessions?: string;
+    agents?: string;
+    rooms?: string;
+}
+interface VerificationSnapshot {
+    confirmations: ConfirmationGate[];
+    sessions: ActiveSession[];
+    agents: OrchestraAgentSession[];
+    rooms: OrchestraRoomSummary[];
+    /** Unix timestamp in milliseconds when snapshot was fetched. */
+    fetchedAt: number;
+    errors: VerificationSectionErrors;
+}
+interface ConfirmationDecideResponse {
+    ok: boolean;
+    confirmation_id: string;
+    status: string;
+    decision?: GateDecision;
+    released_via?: string;
+    released_at?: number | string;
+}
+interface SessionRevokeResponse {
+    ok: boolean;
+    session_id?: string;
+    revoked_count?: number;
+}
+
+declare function gateOptions(gate: ConfirmationGate): string[];
+type Decide = (confirmationId: string, decision: GateDecision, options?: DecisionRequestOptions) => Promise<{
+    ok: boolean;
+    panelOnly?: boolean;
+    alreadyResolved?: boolean;
+    error?: string;
+}>;
+/**
+ * One "needs your yes" card (owner 12-14: one logic everywhere): the top bar's hub and the home both draw a pending
+ * decision with this, and both send it through the same decideConfirmation (/v1/confirmations/{id}/decide).
+ */
+declare const DecisionCard: React__default.FC<{
+    gate: ConfirmationGate;
+    busy?: boolean;
+    onDecide?: Decide;
+    onOpenPendingControl?: () => void;
+    size?: 'compact' | 'large';
+    /** this device can release a person-only decision itself (the host knows: Touch ID on the Mac app) */
+    canReleaseHere?: boolean;
+}>;
+
+type SessionsHubTab = 'agents' | 'rooms' | 'tasks' | 'servers';
+interface SessionsHubConnectionStatus {
+    state: 'connecting' | 'connected' | 'degraded' | 'offline';
+    gatewayUrl: string;
+    latencyMs: number | null;
+    detail?: string | null;
+}
+interface SessionsHubBackgroundTask {
+    id: string;
+    title: string;
+    status: string;
+    kind?: string;
+    progress?: number | null;
+    started_at?: string | number;
+    detail?: string;
+    session_id?: string;
+    session_title?: string;
+    project?: string;
+}
+interface SessionsHubConnectedSession {
+    id: string;
+    slot_id?: string;
+    repo_key?: string;
+    title: string;
+    kind?: string;
+    status?: string;
+    surface?: string;
+    terminal_online?: boolean;
+}
+interface UnifiedSessionsHubProps {
+    agents: OrchestraAgentSession[];
+    rooms: OrchestraRoomSummary[];
+    connectedSessions?: SessionsHubConnectedSession[];
+    backgroundTasks?: SessionsHubBackgroundTask[];
+    connection?: SessionsHubConnectionStatus;
+    /** 'popover' for Desktop/Panel tray, 'sheet' for Mobile bottom sheet, 'page' for full view. */
+    variant?: 'popover' | 'sheet' | 'page';
+    refreshing?: boolean;
+    initialTab?: SessionsHubTab;
+    onRefresh?: () => Promise<void> | void;
+    onSelectAgent?: (agent: OrchestraAgentSession) => void;
+    onAttachConnectedSession?: (session: SessionsHubConnectedSession) => void;
+    onOpenAgentsRoom?: (roomId?: string) => void;
+    onOpenPendingControl?: () => void;
+    /** the Servers tab's "Manage servers" (Settings -> Cloud SSH); without it the tab is not shown */
+    onManageServers?: () => void;
+    /** changes when the computer's tray asks to open "control from afar" */
+    openRemoteSignal?: number;
+    pendingAttentionCount?: number;
+    pendingConfirmations?: ConfirmationGate[];
+    pendingGateId?: string | null;
+    onDecideConfirmation?: (confirmationId: string, decision: GateDecision, options?: DecisionRequestOptions) => Promise<{
+        ok: boolean;
+        panelOnly?: boolean;
+        alreadyResolved?: boolean;
+        error?: string;
+    }>;
+    className?: string;
+    /** work on this computer: how much runs, how much waits for the person (the Tasks tab's badge and alert) */
+    localWork?: {
+        running: number;
+        held: number;
+    };
+    /** control from afar: is it on for the account, its one-line summary (null: not set up), a session's own route */
+    remote?: {
+        accountOn: boolean;
+        accountSummary: string | null;
+        routeFor: (sessionId: string) => string | null;
+    };
+    /** the control-from-afar panel, opened from the Agents tab */
+    renderRemotePanel?: (onDone: () => void) => React__default.ReactNode;
+    /** the Servers tab's content */
+    serversPanel?: React__default.ReactNode;
+    /** the Tasks tab's content */
+    tasksPanel?: React__default.ReactNode;
+    /** the answer box in an open agent card */
+    renderReplyBox?: (sessionId: string) => React__default.ReactNode;
+    /** this device can release a person-only decision itself */
+    canReleaseHere?: boolean;
+}
+interface SurfaceBadgeInfo {
+    id: string;
+    /** the source's name on screen */
+    label: string;
+    icon: React__default.ReactNode;
+}
+
+declare function resolveEcosystemSurface(raw?: string | null): SurfaceBadgeInfo;
+/**
+ * UnifiedSessionsHub — Canonical, purely presentational Live Agents, Sessions,
+ * Tandem Rooms, Background Tasks, and Cloud OS Connection Hub (`@imperal/ui-kit`-ready).
+ *
+ * Shared across Desktop System Tray Popover, Imperal Panel, and Mobile Bottom Sheet.
+ * Strictly uses semantic `--imp-*` tokens, zero native `<select>`, zero direct Tauri calls,
+ * and shows ecosystem surface badges on every active session.
+ */
+declare const UnifiedSessionsHub: React__default.FC<UnifiedSessionsHubProps>;
+
+type ProviderAvatarId = CloudByollmProviderId;
+interface ProviderMeta {
+    id: ProviderAvatarId;
+    label: string;
+    shortLabel: string;
+    monogram: string;
+    accentBg: string;
+    accentText: string;
+    primary: boolean;
+    recommended?: boolean;
+    supportsOAuth?: boolean;
+    requiresBaseUrl?: boolean;
+    keyPlaceholder?: string;
+    consoleUrl?: string;
+}
+/** a provider's one-line description, in the language on screen */
+declare function providerDescription(id: ProviderAvatarId): string;
+/** the label of the link to a provider's key console, in the language on screen */
+declare function providerConsoleLabel(id: ProviderAvatarId): string;
+declare const PRIMARY_PROVIDERS: ProviderMeta[];
+declare const SECONDARY_PROVIDERS: ProviderMeta[];
+declare const ALL_PROVIDERS: ProviderMeta[];
+declare function getProviderMeta(id: string): ProviderMeta | undefined;
+declare const EMPTY_CLOUD_CONFIG: CloudByollmConfig;
+declare function defaultCloudByollmConfig(): CloudByollmConfig;
+/**
+ * Safely normalize a raw `/v1/me/llm` payload from the gateway.
+ * The server returns `null` for unset optional slots (`fast_model`, `reasoning_model`)
+ * and may omit nested keys on fresh accounts; normalizing once prevents UI crashes.
+ */
+declare function normalizeCloudByollmConfig(raw?: Partial<CloudByollmConfig> | Record<string, unknown> | null): CloudByollmConfig;
+/**
+ * Build a clean `models` payload for `PUT /v1/me/llm`:
+ * unset optional slots send `{ provider: '', model: '', reasoning_effort: 'auto' }`
+ * (the gateway skips `null` as "keep existing", so explicit empty strings are required to clear a slot),
+ * and platform answer_checker sends only `{ mode: 'platform' }`.
+ */
+declare function buildCloudByollmModelsPayload(models: CloudByollmModelsConfig): NonNullable<CloudByollmUpdatePayload['models']>;
+interface ClientKeyValidation {
+    valid: boolean;
+    warning?: string;
+    error?: string;
+}
+interface KeyFormatValidationResult {
+    ok: boolean;
+    cleaned: string;
+    message?: string;
+    hint?: string;
+}
+declare function sanitizeCandidateKey(raw: string): string;
+declare function validateKeyFormat(provider: CloudByollmProviderId, rawKey: string): KeyFormatValidationResult;
+declare function validateClientKeyFormat(provider: CloudByollmProviderId, rawKey: string): ClientKeyValidation;
+declare function validateCustomEndpointUrl(url: string): string | null;
+declare function validateCustomHttpsUrl(url: string): string | null;
+declare function formatContextTokens(tokens?: number): string;
+declare function formatModelPrice(model: CloudByollmModel): string;
+declare const REASONING_EFFORT_OPTIONS: Array<{
+    value: ReasoningEffort;
+}>;
+/** a reasoning effort's name, in the language on screen */
+declare function reasoningEffortLabel(value: ReasoningEffort): string;
+/** The platform's one name on every surface (spec step 4: it had seven - "Imperal Cloud", "Platform AI", ...). */
+declare const IMPERAL_AI_LABEL = "Imperal AI";
+/**
+ * Is the person's own key really in use? One rule for every view (header, quick control, settings, tray, phone):
+ * switched on, a main model chosen, and that model's provider holds a key. Before, three views each had their own.
+ */
+declare function isOwnKeyActive(config: CloudByollmConfig | null | undefined): boolean;
+
+interface ByollmQuickTestResult {
+    ok: boolean;
+    latencyMs?: number | null;
+    detail?: string | null;
+    hint?: string | null;
+    model?: string;
+    provider?: string;
+}
+interface ByollmQuickSlotUpdate {
+    provider: string;
+    model: string;
+    /** Only supplied when the model explicitly supports reasoning; omitted otherwise. */
+    reasoningEffort?: ReasoningEffort;
+    /** For answer_checker slot: switch between platform and custom mode. */
+    checkerMode?: 'platform' | 'custom';
+}
+/** What the person chose in the quick control and has not saved yet. */
+interface ByollmQuickChanges {
+    enabled?: boolean;
+    fallback?: FallbackMode;
+    slots: Partial<Record<ByollmSlotKey, ByollmQuickSlotUpdate>>;
+}
+interface ByollmQuickControlProps {
+    config: CloudByollmConfig | null | undefined;
+    /** 'popover' for Desktop/Panel header tray, 'sheet' for Mobile bottom sheet. */
+    variant?: 'popover' | 'sheet';
+    busy?: boolean;
+    error?: string | null;
+    errorHint?: string | null;
+    /** ONE explicit save of everything chosen (owner 12-13: no option is saved by just clicking it); resolves true
+     *  when saved, false when refused (then the choices stay as a draft) */
+    onSaveChanges?: (changes: ByollmQuickChanges) => Promise<boolean>;
+    onLoadSlotModels?: (slot: ByollmSlotKey, opts?: {
+        refresh?: boolean;
+    }) => Promise<CloudByollmModelItem[]>;
+    onTestSlot?: (slot: ByollmSlotKey, provider: string, model: string) => Promise<ByollmQuickTestResult>;
+    onOpenFullSettings?: () => void;
+    /** a provider was connected, changed or removed right here (the same ProviderConnectPanel as in Settings) */
+    onProviderUpdated?: (next: CloudByollmConfig) => void;
+    className?: string;
+    /** the providers shown first, and the rest behind "More providers" */
+    primaryProviders?: ProviderMeta[];
+    secondaryProviders?: ProviderMeta[];
+    /** the connect form for a picked provider (the host's, with its own key and sign-in flow) */
+    renderConnect?: (meta: ProviderMeta, onClose: () => void) => React__default.ReactNode;
+}
+/**
+ * Purely presentational, `@imperal/ui-kit`-ready BYOLLM Quick Control.
+ * Zero direct platform/Tauri/API calls, 100% semantic `--imp-*` tokens,
+ * zero native `<select>`, strict gateway `b866bf6` 4-slot + `capabilities.reasoning` compliance.
+ */
+declare const ByollmQuickControl: React__default.FC<ByollmQuickControlProps>;
+
+/**
+ * Who answers: Imperal AI or the person's own key - the ONE switch of the desktop (spec step 4: there were six).
+ * Full view in Settings and in the header's quick panel; the same two choices, words and rule everywhere.
+ * `active` is byollmMeta.isOwnKeyActive (on + main model + its provider has a key).
+ * A click only CHOOSES; nothing changes until Save (owner 12-12: a look at the settings must never switch the
+ * engine under a running marathon).
+ */
+declare const AiEngineSwitch: React__default.FC<{
+    active: boolean;
+    connectedCount: number;
+    busy?: boolean;
+    compact?: boolean;
+    onChooseImperal: () => void;
+    onChooseOwnKey: () => void;
+    /** the variant being looked at (true = own key), so the screen can show its settings before Save */
+    onPreviewChange?: (ownKey: boolean) => void;
+    /** part of a bigger form (owner 12-13: every option is saved by ONE explicit Save): no own Save bar - the form
+     *  reads the choice through onPreviewChange and saves it with everything else */
+    embedded?: boolean;
+    /** changes when the form drops its unsaved changes: the choice goes back to what is saved */
+    resetKey?: number;
+}>;
+
+type ResolvedLocale = string;
+/** the language on screen (the host's, given through TextProvider) */
+declare function useI18n(): {
+    locale: ResolvedLocale;
+};
+declare const UiMarkdown: React__default.FC<{
+    content: string;
+    className?: string;
+}>;
+declare const UiAlert: React__default.FC<{
+    title?: string;
+    message: string;
+    variant?: 'info' | 'success' | 'warning' | 'error';
+    dismissible?: boolean;
+}>;
+declare const UiEmpty: React__default.FC<{
+    title: string;
+    description?: string;
+    icon?: string;
+}>;
+declare const UiBadge: React__default.FC<{
+    label: string;
+    variant?: 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
+    size?: 'sm' | 'md';
+    dot?: boolean;
+}>;
+declare function isPreviewRuntime(): boolean;
+declare function formatUnixRelative(ts?: number | null): string;
+declare function formatIsoShort(iso?: string | null): string;
+/** The exact moment, date and time, in the person's locale and time zone: "13 Dec 2026, 00:41". */
+/** The time under a message (owner 12-14: "Dec 14, 2026 at 02:01 AM" under every line was noise): today - the time;
+ *  this year - day, month and time; older - with the year. The exact moment stays in the hover title. */
+declare function formatMessageTime(iso?: string | null, now?: Date): string;
+declare function formatIsoExact(iso?: string | null): string;
+
+interface VerificationCopy {
+    title: string;
+    subtitle: string;
+    previewBadge: string;
+    allClear: string;
+    lastUpdated: string;
+    refresh: string;
+    refreshing: string;
+    authRequiredTitle: string;
+    authRequiredMessage: string;
+    kpi: {
+        pendingApprovals: string;
+        activeDevices: string;
+        liveAgents: string;
+    };
+    tabs: {
+        all: string;
+        approvals: string;
+        device: string;
+        sessions: string;
+        agents: string;
+    };
+    approvals: {
+        title: string;
+        subtitle: string;
+        emptyTitle: string;
+        emptyDesc: string;
+        moneyBannerTitle: string;
+        moneyBannerDesc: string;
+        openPanelBtn: string;
+        approvedOk: string;
+        rejectedOk: string;
+        panelOnlyError: string;
+        alreadyResolved: string;
+    };
+    device: {
+        title: string;
+        subtitle: string;
+        inputLabel: string;
+        inputPlaceholder: string;
+        approveBtn: string;
+        approvingBtn: string;
+        denyBtn: string;
+        denyingBtn: string;
+        helperText: string;
+        invalidCode: string;
+        successTitle: string;
+        successDesc: string;
+        deniedTitle: string;
+        deniedDesc: string;
+        denyUnavailable: string;
+    };
+    sessions: {
+        title: string;
+        subtitle: string;
+        emptyTitle: string;
+        emptyDesc: string;
+        unknownDevice: string;
+        currentBadge: string;
+        lastActive: string;
+        revokeBtn: string;
+        confirmRevokeBtn: string;
+        revokeOthersBtn: string;
+        confirmRevokeOthersBtn: string;
+        cancelBtn: string;
+        revokedOk: string;
+        revokedOthersOk: string;
+    };
+    agents: {
+        title: string;
+        subtitle: string;
+        roomsLabel: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        stateWork: string;
+        stateWait: string;
+        stateFail: string;
+        stateIdle: string;
+        needsLabel: string;
+    };
+}
+declare function getVerificationCopy(locale: ResolvedLocale): VerificationCopy;
+
+interface DeviceVerifyCardProps {
+    copy: VerificationCopy['device'];
+    busy?: boolean;
+    denying?: boolean;
+    compact?: boolean;
+    onApprove: (normalizedCode: string) => Promise<DeviceApproveResponse>;
+    onDeny?: (normalizedCode: string) => Promise<DeviceDenyResponse>;
+    /** who asks to sign in with this code (the host asks the gateway); without it the card shows no asker */
+    onLookup?: (normalizedCode: string) => Promise<DeviceAsker>;
+}
+/** who asks to sign in - shown before "Approve" */
+type DeviceAsker = {
+    client_kind?: string;
+    device_name?: string;
+    os_name?: string;
+    os_version?: string;
+    app_version?: string;
+    ip?: string;
+    created_at?: string | number;
+};
+declare const DeviceVerifyCard: React__default.FC<DeviceVerifyCardProps>;
+
+type SecurityCenterTab = 'approvals' | 'device' | 'devices';
+interface UnifiedSecurityCenterProps {
+    confirmations: ConfirmationGate[];
+    sessions: ActiveSession[];
+    locale?: ResolvedLocale;
+    /** 'popover' for Desktop/Panel tray, 'sheet' for Mobile bottom sheet, 'page' for full view. */
+    variant?: 'popover' | 'sheet' | 'page';
+    panelUrl?: string;
+    pendingGateId: string | null;
+    pendingSessionId: string | null;
+    revokingOthers: boolean;
+    approvingDevice: boolean;
+    denyingDevice: boolean;
+    refreshing?: boolean;
+    errors?: VerificationSectionErrors;
+    initialTab?: SecurityCenterTab;
+    onRefresh?: () => Promise<void> | void;
+    onDecideConfirmation: (confirmationId: string, decision: GateDecision) => Promise<{
+        ok: boolean;
+        panelOnly?: boolean;
+        alreadyResolved?: boolean;
+        error?: string;
+    }>;
+    onApproveDeviceCode: (rawCode: string) => Promise<{
+        ok: boolean;
+        message?: string;
+        error?: string;
+    }>;
+    onDenyDeviceCode: (rawCode: string) => Promise<{
+        ok: boolean;
+        message?: string;
+        unsupported?: boolean;
+        error?: string;
+    }>;
+    onRevokeSession: (sessionId: string) => Promise<{
+        ok: boolean;
+        error?: string;
+    }>;
+    onRevokeOtherSessions: () => Promise<{
+        ok: boolean;
+        error?: string;
+    }>;
+    onOpenExternalUrl?: (url: string) => void | Promise<void>;
+    onOpenDevicesSettings?: () => void;
+    className?: string;
+    /** this device can release a person-only decision itself (the host knows: Touch ID on the Mac app) */
+    canReleaseHere?: boolean;
+    /** who asks to sign in with a device code (the host asks the gateway) */
+    onLookupDeviceCode?: DeviceVerifyCardProps['onLookup'];
+}
+/**
+ * UnifiedSecurityCenter — Canonical, purely presentational Security & Trust entry point
+ * shared across Desktop Header Tray, Imperal Panel, and Mobile Bottom Sheet (`@imperal/ui-kit`-ready).
+ *
+ * Consolidates 2-Step Action Approvals, RFC 8628 Device Pairing Codes, and Trusted Devices
+ * into a single cohesive Shield entry point with zero duplicate triggers, zero raw hex,
+ * and mobile >= 44px touch targets.
+ */
+declare const UnifiedSecurityCenter: React__default.FC<UnifiedSecurityCenterProps>;
+
+interface ApprovalsPanelProps {
+    /** this device can release a person-only decision itself (the host knows) */
+    canReleaseHere?: boolean;
+    gates: ConfirmationGate[];
+    locale: ResolvedLocale;
+    copy: VerificationCopy['approvals'];
+    pendingGateId: string | null;
+    panelUrl?: string;
+    compact?: boolean;
+    onDecide: (confirmationId: string, decision: GateDecision) => Promise<{
+        ok: boolean;
+        panelOnly?: boolean;
+        alreadyResolved?: boolean;
+        error?: string;
+    }>;
+    onOpenExternalUrl?: (url: string) => void | Promise<void>;
+}
+declare const ApprovalsPanel: React__default.FC<ApprovalsPanelProps>;
+
+interface SessionsPanelProps {
+    sessions: ActiveSession[];
+    copy: VerificationCopy['sessions'];
+    pendingSessionId: string | null;
+    revokingOthers: boolean;
+    compact?: boolean;
+    onRevoke: (sessionId: string) => Promise<{
+        ok: boolean;
+        error?: string;
+    }>;
+    onRevokeOthers: () => Promise<{
+        ok: boolean;
+        error?: string;
+    }>;
+}
+declare const SessionsPanel: React__default.FC<SessionsPanelProps>;
+
+/**
+ * One rule for "a confirmation waiting for the person" (owner 12-12: the tray lock was yellow with nothing to see):
+ * an open status AND not past its time - a gate whose ttl ran out can no longer be decided and must not count, in
+ * the tray, the header badge or the Security Center list alike.
+ */
+declare function isLiveConfirmation(g: ConfirmationGate, nowMs?: number): boolean;
+
+/** The device-code formatters and the panel address the verification pieces show (the host keeps the calls). */
+declare const DEFAULT_PANEL_URL = "https://panel.imperal.io";
+declare function normalizeDeviceUserCode(raw: string): string;
+declare const normalizeDeviceCode: typeof normalizeDeviceUserCode;
+declare function formatDeviceCodeInput(raw: string): string;
+
+/**
+ * The one message bubble of every chat (owner 12-13: the agent chat looked like another product - other sizes,
+ * other cards). Chats, agents and coworking draw a person's line and Webbee's answer with this component only:
+ * the same width, type size, colours, corners, hover tools (copy, read aloud) and the line under it.
+ */
+interface ChatBubbleProps {
+    role: 'user' | 'assistant';
+    /** the message text: plain for the person, Markdown for Webbee */
+    content: string;
+    /** a bubble of a run of messages from one speaker: its corners (getBubbleRadius); a single bubble by default */
+    radiusClass?: string;
+    /** Webbee's avatar next to this bubble (the last of a run); the place is kept for the others */
+    showAvatar?: boolean;
+    /** space between this bubble and the one before (a new speaker starts further away) */
+    gapClass?: string;
+    /** read-aloud: on when this bubble is being spoken */
+    speaking?: boolean;
+    onSpeak?: () => void;
+    speakLabel?: string;
+    /** what sits above the bubble in the answer column (the kind of message, the steps of the work) */
+    above?: React__default.ReactNode;
+    /** what sits inside the bubble after the text (attachments) */
+    extra?: React__default.ReactNode;
+    /** a person's message: replaces the plain text (e.g. the folder note) */
+    userContent?: React__default.ReactNode;
+    /** the line under the bubble (where, when, details) and anything after it (suggested replies) */
+    footer?: React__default.ReactNode;
+    onHoverChange?: (hovered: boolean) => void;
+    testId?: string;
+}
+/** The kernel's claim marks ([L1 read], [L3 checked], [unchecked]) are for the kernel's own check, not for reading
+ *  (owner 12-06: no kernel debug on chat surfaces) - the check is the one word under the answer. */
+declare function withoutClaimMarks(text: string): string;
+declare const DEFAULT_USER_RADIUS = "rounded-2xl rounded-br-sm";
+declare const DEFAULT_ASSISTANT_RADIUS = "rounded-2xl rounded-bl-sm";
+declare const ChatBubble: React__default.FC<ChatBubbleProps>;
+
+/**
+ * A message between agents, in Webbee's column like her answers (owner 12-13: incoming ones were heavy blue cards,
+ * outgoing ones a grey line with the delivery receipt). Incoming: who, topic, the body. Outgoing (direction "out"):
+ * Webbee's own message to `to`. Never the person's bubble. The person sees every agent's message (owner 12-14) - in
+ * the answer column, a long one folded to its start; the session id only on hover, the models' own reminder that
+ * agent words approve nothing is not shown (it is for the models, not for people).
+ */
+declare const AgentMessageCard: React__default.FC<{
+    content: string;
+    time?: string;
+    direction?: 'in' | 'out';
+    to?: string;
+}>;
+
+/** What one answer cost and which one it is, read from the message as the gateway sent it (top level or metadata). */
+interface MessageMeta {
+    model?: string;
+    byollm?: boolean;
+    llmTokens?: number;
+    credits?: number;
+    approx?: boolean;
+    serviceCredits?: number;
+    split?: {
+        fresh_in: number;
+        cache_read: number;
+        cache_write: number;
+        out: number;
+    };
+    messageId?: string;
+}
+declare function readMessageMeta(raw: Record<string, unknown> | null | undefined, fallbackId?: string): MessageMeta;
+/**
+ * Under an answer, as in the panel (owner 12-12, "всё как в панели"): model (own key marked), tokens of the turn
+ * or its split, the credits it was charged (≈ when estimated), the service part, and the message id to copy.
+ * Every item says what it is on hover.
+ */
+declare const MessageMetaRow: React__default.FC<{
+    meta: MessageMeta;
+    inline?: boolean;
+}>;
+
+/**
+ * The one form of an error in a chat (owner 12-14: errors sized and styled canonically): a short line - what
+ * happened - in the answer column; the rest of the text on "Details"; at most one action and a close.
+ */
+declare const ChatErrorLine: React__default.FC<{
+    text: string;
+    /** the one thing to do about it (retry, top up, open settings) */
+    action?: {
+        label: string;
+        onClick: () => void;
+    };
+    onDismiss?: () => void;
+    /** in the feed (Webbee's column) or as a line above it */
+    inFeed?: boolean;
+}>;
+
+interface EmptyAction {
+    label: string;
+    icon?: React__default.ReactNode;
+    onClick: () => void;
+    primary?: boolean;
+    testId?: string;
+}
+/**
+ * An empty section is never a sentence alone (owner 12-14): it says what goes here in a few words and offers the
+ * action that fills it - new chat, create an agent, create a project, add a person, add an agent. Every button
+ * calls the one function of its action, the same as everywhere else.
+ */
+declare const EmptyActions: React__default.FC<{
+    hint?: string;
+    actions: EmptyAction[];
+    testId?: string;
+    compact?: boolean;
+}>;
+
+/**
+ * Who an agent is, said one way on every screen (owner 12-14: the sidebar, the hive and "Add an agent to the project"
+ * each guessed on their own - eight "Webbee" rows, bare numbers, cut names). One rule here:
+ *  - a person's own chat with Webbee (desktop, panel, Telegram, phone, an automation run) is NOT an agent;
+ *  - an agent is named by its own name, else by what it does - no session numbers;
+ *  - where it lives: this computer, the cloud, or outside through MCP;
+ *  - what it does and when it last moved, in one short line.
+ */
+interface CloudAgentLike {
+    id: string;
+    name?: string;
+    title?: string;
+    surface?: string;
+    source?: string;
+    task?: string;
+    project?: string;
+    state?: string;
+    need?: string;
+    moved_at?: number;
+    updatedAt?: number;
+}
+/** A person's own chat with Webbee or an automation run - not an agent one adds or opens as an agent */
+declare function isPersonChat(g: CloudAgentLike): boolean;
+declare function agentWhere(g: CloudAgentLike): 'cloud' | 'mcp';
+/** A name from words: session numbers and ids out, trailing punctuation off; the row cuts it to its width */
+declare function cleanAgentName(raw: string, fallback: string): string;
+declare function agentDisplayName(g: CloudAgentLike): string;
+/** "2 min", "3 h", "Dec 12" - how long ago it last moved */
+declare function sinceWords(sec: number | undefined, nowMs?: number): string;
+/** Its state in a word: works / waits for you / failed / free, with how long ago when free */
+declare function agentStateWord(state: string | undefined, movedAt: number | undefined): string;
+/** One short line under the name: what it does, and where */
+declare function agentWhatLine(g: CloudAgentLike): string;
+
+/** What a resident is doing - the kit's four canonical states (work / wait / fail / idle) */
+type ResidentState = 'work' | 'wait' | 'fail' | 'idle';
+interface Resident {
+    id: string;
+    name: string;
+    kind: 'webbee' | 'agent' | 'person';
+    state: ResidentState;
+    /** what it does now, or what it waits for - the hover line */
+    line?: string;
+    onOpen?: () => void;
+    /** a cloud agent's session: it can be answered right on its card (/v1/agent/sessions/{id}/inject) */
+    sessionId?: string;
+    /** the full name, when the shown one is shortened */
+    fullName?: string;
+    /** its conversation is the one open now */
+    active?: boolean;
+    /** where it lives: this computer, the cloud, or an outside agent through MCP */
+    where?: 'local' | 'cloud' | 'mcp';
+    /** when it last moved (seconds or ms) */
+    movedAt?: number;
+}
+declare function stateWord(state: ResidentState): string;
+/** A resident as a hive cell: the ring is its state, the face is who it is */
+declare const HiveCell: React__default.FC<{
+    resident: Resident;
+    size?: number;
+}>;
+/**
+ * "Who is with you now" (owner 12-14, the hive: people, Webbee and agents live together) - every resident as a
+ * cell, its colour says what it does; a click opens it. The first thing in the sidebar.
+ */
+declare const HiveResidents: React__default.FC<{
+    residents: Resident[];
+    onInvite?: () => void;
+    max?: number;
+}>;
+
+/** One line of what is going on now, said plainly (who waits first, then who works) */
+declare function hiveStatusLine(residents: Resident[], gates: number): string;
+/**
+ * The home of the hive (owner 12-14): Webbee in the centre - a greeting and what is going on now - and right under
+ * it what waits for the person's yes. The person's field to talk to her stays where it always is, at the bottom.
+ */
+declare const HiveHome: React__default.FC<{
+    userName: string;
+    /** this device can release a person-only decision itself */
+    canReleaseHere?: boolean;
+    /** the reply box under a resident that waits for an answer (the host's own, it talks to the agent) */
+    renderReplyBox?: (sessionId: string) => React__default.ReactNode;
+    residents: Resident[];
+    gates: ConfirmationGate[];
+    busyGateId?: string | null;
+    onDecide?: (confirmationId: string, decision: GateDecision, options?: DecisionRequestOptions) => Promise<{
+        ok: boolean;
+        panelOnly?: boolean;
+        alreadyResolved?: boolean;
+        error?: string;
+    }>;
+    /** inside a project: the project's own start - its name, who works in it, only its agents' questions */
+    project?: {
+        name: string;
+        agents: number;
+        people: number;
+    } | null;
+}>;
+
+/** Webbee's face next to her answers - the same in chats and in agent feeds (owner 12-12). */
+declare const WebbeeAvatar: React__default.FC<{
+    size?: 'sm' | 'lg';
+    pulsing?: boolean;
+}>;
+
+/**
+ * An id shown plainly and copied in one click (owner 12-12: "для агентов везде явно показывать ID, чтобы легко
+ * скопировать для шеринга"). Shows the tail when it is long; the whole id is in the tooltip and in the clipboard.
+ */
+declare const IdChip: React__default.FC<{
+    id: string;
+    label?: string;
+    className?: string;
+}>;
+
+declare function useStickToBottom(scrollRef: RefObject<HTMLElement | null>, resetKey: unknown, enabled?: boolean): void;
+
+declare function useExclusivePopover(name: string, open: boolean, close: () => void, rootRef: RefObject<HTMLElement | null> | Array<RefObject<HTMLElement | null>>, 
+/** false: the popover keeps its own outside-click/keys (e.g. the Start launcher) and only joins the one-at-a-time rule */
+opts?: {
+    outside?: boolean;
+}): void;
+
+/** A decision only a person may make: money, or marked person-only by the kernel (pure: kit-ready). */
+declare function needsDeviceRelease(gate: Pick<ConfirmationGate, 'requires_panel_release' | 'requires_device_assertion' | 'human_only'> | undefined): boolean;
+
+/**
+ * A message from another agent session, parsed the way the terminal does (webbee blocks.py parse_agent_message),
+ * so the feed shows it as an agent card (who, session, topic, body) and never as a bubble of the human
+ * (spec 2026-12-12 section 2). Never throws; a broken envelope keeps the raw text visible.
+ */
+interface ParsedAgentMessage {
+    kind: 'agent' | 'job';
+    who: string;
+    session: string;
+    about: string;
+    body: string;
+}
+/** True when the message is an agent's or a job's words and must not be drawn as the person's. */
+declare function isAgentMessage(content: string | null | undefined, surface?: string | null): boolean;
+declare function parseAgentMessage(content: string | null | undefined): ParsedAgentMessage;
+/** The tail of a session id, short enough for a card header ("mcp-…-dfeb3ba7a280" -> "dfeb3ba7a280"). */
+declare function shortSession(session: string, max?: number): string;
+/** The local-folder line the desktop puts before a message for the agent ("[Active local folder: name (path)]"):
+ * the agent needs it, the person does not read it as their words. Split off for display; the text sent is unchanged. */
+declare function splitLocalFolderNote(content: string | null | undefined): {
+    folder: string | null;
+    text: string;
+};
+
+/**
+ * What an agent session has spent, as the kernel says it (billing spec K.3, 2026-12-12).
+ *
+ * Every kernel `usage` frame carries the running turn's totals (`tokens`, `credits`) and the whole session's
+ * (`session_tokens`, `session_credits` -- the kernel keeps them across turns). A charged frame (`charged: true`,
+ * after the money door) adds the turn's split: fresh input, cache read, cache write, output, and the service part
+ * (judges, checks, memory) apart. An older kernel sends only `tokens` and `credits`; the views then show those.
+ *
+ * One reader and two formatters for every view (code tab, local agent pane, workspace chat), so they never differ.
+ * Words come from the app's messages (machine.usage_*); numbers are formatted here.
+ */
+
+type T = (key: string, fallback?: string) => string;
+/** The usage after one `usage` frame. The session totals are the kernel's own; a charged frame brings the turn's
+ * split, and a live step counter of the next turn drops the last one (never one turn's split under another). */
+declare function nextUsage(evt: Record<string, unknown>, prev: AgentUsage): AgentUsage;
+/** 3100 -> "3.1k", 12000 -> "12k", 2_400_000 -> "2.4M". */
+declare function compactCount(n: number): string;
+/** "in 3.1k · cache 12k · write 0 · out 100 · service 71 cr" */
+declare function splitText(s: UsageSplit, t: T): string;
+/** The chip: the session total ("session 48.2k tok · 612 cr"), then the last charged turn's split when there is
+ * one. An older kernel without session totals: the one token count as before. */
+declare function usageChip(u: AgentUsage, t: T): string;
+/** A spend-limit frame of the kernel (billing spec I.2) as one line for the timeline, or null for any other frame:
+ * `spend_warning` at 50 / 80% ("Spend limit (day): 80% - 4,000 of 5,000 cr"), `spend_limit` at 100%. */
+declare function spendNote(evt: Record<string, unknown>, t: T): string | null;
+/** The /cost and /status line: "This session: 48,210 tokens · 612 credits. Last turn: in 3.1k · ..." */
+declare function usageReport(u: AgentUsage, t: T): string;
+/** The turn's footer line once the money door has charged it (a `usage` frame with `charged: true`), like the
+ * terminal's (webbee render.py footer_breakdown): "in 3.1k · cache 12k · write 0 · out 100 · 42 cr · service 7 cr ·
+ * session 48.2k tok". Null for an uncharged frame, so live step counters never add a line. */
+declare function turnFooterLine(evt: Record<string, unknown>, u: AgentUsage, t: T): string | null;
+
+export { ALL_PROVIDERS, type ActiveSession, type ActivityGroupEntry, AgentActivityGroup, AgentMessageCard, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, type CanonicalAgentState, ChangedFiles, ChatBubble, type ChatBubbleProps, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, type ConfirmationDecideResponse, type ConfirmationGate, DEFAULT_ASSISTANT_RADIUS, DEFAULT_PANEL_URL, DEFAULT_USER_RADIUS, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FunctionCallRow, type GateDecision, GuideDialogueMessage, HiveCell, HiveHome, HiveResidents, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, type MessageMeta, MessageMetaRow, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type StepLike, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, type UnifiedFunctionCall, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, createAttachmentPreviewUrl, defaultCloudByollmConfig, extractToolPreview, fileChangesOf, formatAttachmentSize, formatContextTokens, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, isAgentMessage, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, shortSession, sinceWords, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageReport, useExclusivePopover, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };

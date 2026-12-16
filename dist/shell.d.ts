@@ -1,0 +1,474 @@
+import * as React from 'react';
+import React__default from 'react';
+import { I as InstalledExtensionItem, E as ExtensionApp, N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, b as MarketplaceCategoryCount } from './text-fwX2eRrB.js';
+export { T as TextProvider, c as TextSource, d as TxParams, s as setTextSource } from './text-fwX2eRrB.js';
+import { UINode } from './types-public.js';
+
+type Attrs = Record<string, string>;
+interface HeaderBarProps {
+    /** the left cluster: app menu, version, where you are */
+    left: React__default.ReactNode;
+    /** the right cluster: updates, who answers, the tray */
+    right: React__default.ReactNode;
+    rootRef?: React__default.Ref<HTMLDivElement>;
+    /** the host's own window markers: the frame, the places that drag the window, the places that must not */
+    frameAttrs?: Attrs;
+    dragAttrs?: Attrs;
+    noDragAttrs?: Attrs;
+}
+/**
+ * The top bar's frame (kit-ready, owner 12-16 "one ecosystem"): left cluster, a free middle to grab the window by,
+ * right cluster. What sits in the clusters, and how a window is dragged on this system, is the host's.
+ */
+declare const HeaderBar: React__default.FC<HeaderBarProps>;
+
+interface NavRailProps {
+    /** the apps pinned by hand, in their order (the host resolves the account's pins against what is installed) */
+    pinnedApps: Array<{
+        id: string;
+        name: string;
+    }>;
+    /** the pinned app open now, if any */
+    activeAppId?: string | null;
+    /** the Start launcher is open */
+    startOpen: boolean;
+    /** Start's key on this system (⌘K on a Mac, Ctrl+K elsewhere) */
+    startShortcut: string;
+    onHome: () => void;
+    onOpenApp: (appId: string) => void;
+    onToggleStart: () => void;
+}
+/**
+ * The rail as in the Panel (owner 12-16): Home on top, then only the apps pinned by hand, Start at the bottom.
+ * Presentational (kit-ready, owner 12-16 "one ecosystem"): the host says what is pinned and what each press does.
+ */
+declare const NavRail: React__default.FC<NavRailProps>;
+
+/** Where the launcher's data comes from: the host's (the desktop through its own commands, the panel through the
+ *  gateway) - the launcher itself calls nothing (kit-ready, owner 12-16 "one ecosystem"). */
+interface StartLauncherSource {
+    /** the person's installed apps */
+    loadInstalled: () => Promise<InstalledExtensionItem[]>;
+    /** one page of the store, most installed first */
+    loadStorePage: (page: number, perPage: number) => Promise<{
+        apps?: ExtensionApp[];
+        total?: number;
+    }>;
+    /** install an app for the person */
+    install: (appId: string) => Promise<unknown>;
+}
+declare const StartLauncher: React__default.FC<{
+    source: StartLauncherSource;
+}>;
+
+interface RailTooltipProps {
+    label: string;
+    shortcut?: string;
+    description?: string;
+    side?: 'right' | 'top' | 'bottom';
+    children: React__default.ReactElement;
+}
+/**
+ * Lightweight hover/focus hint styled with Imperal UI Kit tooltip tokens
+ * (`--imp-tooltip-*`, `.tooltip-pad`). Renders via a portal at fixed viewport
+ * coordinates so it is never clipped by a narrow scrollable sidebar rail.
+ */
+declare const RailTooltip: React__default.FC<RailTooltipProps>;
+
+/**
+ * The one icon of an installed app (extension), everywhere in the desktop: the rail's pins, the Start launcher and
+ * the kit's app icons (ImperalUIProvider appIconRenderer). Drawn as the Panel draws it (lib/appIconSvg): the store's
+ * SVG inline, coloured by the theme's text - light in the dark theme, dark in the light one (owner 12-16). The app's
+ * initials when it has no icon.
+ */
+declare function AppIcon({ appId, name, className, fallbackClassName, }: {
+    appId: string;
+    name?: string;
+    className?: string;
+    fallbackClassName?: string;
+}): React.JSX.Element;
+
+interface ImperalLogoProps {
+    className?: string;
+    size?: number;
+    title?: string;
+}
+/**
+ * Official Imperal geometric mark (exact paths from imperal.io/public/imperal-logo.svg).
+ * Uses currentColor so it adapts cleanly across dark/light themes and primary buttons.
+ */
+declare const ImperalLogo: React__default.FC<ImperalLogoProps>;
+interface WebbeeLogoProps {
+    className?: string;
+    alt?: string;
+}
+/**
+ * Official Webbee Desktop app icon (from public/icons/webbee.png).
+ */
+declare const WebbeeLogo: React__default.FC<WebbeeLogoProps>;
+
+/** "⌘K", "Ctrl+K", "⌘,", "Shift+Tab" -> the keys one by one. */
+declare function splitShortcut(shortcut: string): string[];
+/**
+ * A shortcut as separate keys (owner 12-12: "две разные таблеточки, как две кнопки, а не текст в одной"):
+ * ⌘ K, Ctrl K - each key its own small cap.
+ */
+declare const KeyCaps: React__default.FC<{
+    shortcut: string;
+    className?: string;
+}>;
+
+declare function useSectionOpen(id: string): [boolean, () => void];
+/** The one action of a section header: always the kit's ghost button with "+" (owner 12-16: one create action,
+ * not "📁 New" here, "+ New" there and "+ Add" elsewhere). The label says what, the title says it in full. */
+interface SidebarSectionAction {
+    label: string;
+    title: string;
+    onClick: () => void;
+    testId?: string;
+}
+declare const SidebarSectionHeader: React__default.FC<{
+    icon?: React__default.ReactNode;
+    title: string;
+    hint?: string;
+    count?: number;
+    open?: boolean;
+    onToggle?: () => void;
+    badge?: React__default.ReactNode;
+    extra?: React__default.ReactNode;
+    action?: SidebarSectionAction;
+}>;
+/** A divided block of a sidebar: hairline above every section but the first, even padding. */
+declare const sidebarSectionClass = "flex flex-col gap-0.5 py-2 border-t border-hair first:border-t-0 first:pt-1";
+/** One row of a sidebar list (chat, agent, room): no box, soft hover, primary tint when chosen. */
+declare const sidebarRowClass: (active: boolean) => string;
+/** What a sidebar section says when it is empty: quiet text, no frame. */
+declare const sidebarEmptyClass = "px-2.5 py-1.5 text-xs text-subtle leading-relaxed";
+/**
+ * The top of every sidebar (Chats, Coworking, Agents): one primary action of the screen + small icon buttons.
+ * Same height as the page bar on the right (PAGE_BAR_H), so both lines meet (owner 12-13: one layout, not a mix).
+ */
+declare const PAGE_BAR_H = "h-14";
+declare const sidebarIconButtonClass = "h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-lg border border-hair bg-app text-muted hover:text-body transition-colors disabled:opacity-50";
+declare const SidebarTop: React__default.FC<{
+    primary?: {
+        label: string;
+        icon?: React__default.ReactNode;
+        title: string;
+        onClick: () => void;
+        testId?: string;
+    };
+    children?: React__default.ReactNode;
+}>;
+/** The bar on top of the work area right of a sidebar: title + one-line hint on the left, actions on the right. */
+declare const PageBar: React__default.FC<{
+    title: React__default.ReactNode;
+    hint?: React__default.ReactNode;
+    leading?: React__default.ReactNode;
+    actions?: React__default.ReactNode;
+}>;
+
+/**
+ * One project row for every list of projects (owner 12-12: "единый стиль"; 12-16: calm): folder, name, a pencil to
+ * rename it, who it is shared with - and on the right only + (a new chat or agent in it) and the gear (invite, rename,
+ * delete, which asks first; the chats stay). Rename and the delete question live inside the row.
+ */
+declare const ProjectRow: React__default.FC<{
+    id: string;
+    name: string;
+    active?: boolean;
+    expanded?: boolean;
+    dropTarget?: boolean;
+    shared?: boolean;
+    sharedCount?: number;
+    sharedTitle?: string;
+    pendingCloud?: boolean;
+    onToggle?: () => void;
+    onSelect: () => void;
+    onNewChat?: () => void;
+    onNewAgent?: () => void;
+    onShare?: () => void;
+    onRename?: (name: string) => void;
+    onDelete?: () => void;
+}>;
+
+/**
+ * The kit's button for the app's own handlers. The kit's DButton runs only a node's `on_click` action: a node
+ * without one renders a button that does nothing (owner 12-16: none of the project space's buttons worked).
+ * This wrapper always gives it the action and routes it to `onPress`, so a kit button here can never be dead.
+ */
+declare const KitButton: React__default.FC<{
+    id: string;
+    label: string;
+    onPress: () => void;
+    icon?: string;
+    variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+    size?: 'sm' | 'md' | 'lg';
+    fullWidth?: boolean;
+    disabled?: boolean;
+}>;
+
+/** The types the pieces share with the host's gateway client. */
+interface BellNotification {
+    message: string;
+    timestamp: string;
+    extension_id: string;
+    channel: string;
+    chips: Array<{
+        label: string;
+        kind: string;
+        value?: number;
+    }>;
+    status?: string;
+}
+
+/** "just now", "5 min ago", "2 h ago", "3 d ago", else the date (the panel's bell wording). */
+declare function relativeTime(iso: string, now?: number): string;
+/**
+ * The bell, as in the panel (owner 12-12): the same records and the same "seen" mark as the panel, a badge with the
+ * unseen count, polled every 30 s and on open; a new record plays the Webbee sound when sound is on. The sound
+ * switch sits in the bell's own header, where notifications are (owner: "в удобном месте").
+ */
+/** where the bell's records come from (the host: the desktop's gateway client, the panel's) */
+interface BellSource {
+    list: (limit: number) => Promise<{
+        available: boolean;
+        items: BellNotification[];
+        unseen: number;
+    }>;
+    markSeen: () => Promise<unknown>;
+    /** a new record arrived while the sound is on */
+    onNewArrived?: () => void;
+    /** the unseen count changed (the desktop puts it on the app's icon) */
+    onUnseenChange?: (unseen: number) => void;
+    /** false: show nothing from a server (preview) */
+    enabled?: boolean;
+}
+declare const NotificationBell: React__default.FC<{
+    source: BellSource;
+    soundOn: boolean;
+    onToggleSound: (next: boolean) => void;
+    /** owned by the header: one card of the header is open at a time (owner 12-12) */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+}>;
+
+/** the badge itself (kit-ready): the host says the state, how many messages wait, and what "check now" does */
+declare const ConnectionBadgeView: React__default.FC<{
+    state: 'online' | 'offline' | string;
+    waiting: number;
+    onCheck: () => void;
+}>;
+
+type CloudSyncState = 'cloud' | 'fallback' | 'error' | null | undefined;
+/** One sync state for several stores (projects, access, files): the worst one wins, the first reason is shown. */
+declare function combineSync(parts: Array<{
+    mode: CloudSyncState;
+    error?: string | null;
+}>): {
+    mode: CloudSyncState;
+    error: string | null;
+};
+/**
+ * The one cloud-sync status of the desktop (owner 12-12: "облачная синхронизация везде правильно"): the same words,
+ * colours and meaning in Coworking, the access window and chat projects.
+ * - synced: everything is in Imperal Cloud and on all the person's devices;
+ * - not synced: kept on this device only, with the cloud's own reason, and it syncs by itself when the cloud answers;
+ * - checking: while the first answer is on its way.
+ */
+declare const CloudSyncBadge: React__default.FC<{
+    mode: CloudSyncState;
+    error?: string | null;
+    /** what is being synced, in words (a tx text) */
+    what?: string;
+    onRetry?: () => void;
+    compact?: boolean;
+    testId?: string;
+}>;
+
+interface DesktopNavItem {
+    id: NavSection;
+    labelKey: string;
+    shortcut: string;
+    group: 'space' | 'ecosystem';
+    moduleKey?: keyof DesktopEnabledModules;
+}
+declare const DESKTOP_NAV_ITEMS: DesktopNavItem[];
+interface DesktopWalletSummary {
+    balance: number;
+    plan: string;
+    status: string;
+    cap: number;
+    included_tokens: number;
+}
+interface DesktopShellContextValue {
+    user: UserAccount;
+    wallet?: DesktopWalletSummary | null;
+    refreshWallet?: () => Promise<void>;
+    settings: DesktopSettings;
+    resolvedTheme: 'dark' | 'light';
+    activeNav: NavSection;
+    setActiveNav: (nav: NavSection) => void;
+    activeExtAppId?: string | null;
+    openExtApp?: (appId: string) => void;
+    /** pin an app to the rail or unpin it - the account's pinned_apps, as in the Panel (lib/pinnedApps) */
+    togglePinnedApp?: (appId: string) => Promise<void>;
+    startLauncherOpen?: boolean;
+    setStartLauncherOpen?: React__default.Dispatch<React__default.SetStateAction<boolean>>;
+    toggleStartLauncher?: () => void;
+    openBilling?: () => void;
+    openWizard?: () => void;
+    openSettingsSection?: (section: 'account' | 'ai' | 'devices' | 'appearance' | 'voice' | 'machine' | 'connection' | 'servers') => void;
+    settingsSection?: 'account' | 'ai' | 'devices' | 'appearance' | 'voice' | 'machine' | 'connection' | 'servers';
+    hintVisible?: boolean;
+    onToggleHint?: () => void;
+    onDismissHint?: () => void;
+    mobileNavOpen: boolean;
+    setMobileNavOpen: React__default.Dispatch<React__default.SetStateAction<boolean>>;
+    activeProject: WorkspaceProject | null;
+    setActiveProject: (project: WorkspaceProject | null) => void;
+    agentStatus: {
+        running: boolean;
+        waiting: boolean;
+    };
+    setAgentStatus: (status: {
+        running: boolean;
+        waiting: boolean;
+    }) => void;
+    newChatSignal: number;
+    triggerNewChat: () => void;
+    onToggleTheme: () => void;
+    onToggleSidebar: () => void;
+    onOpenCloudPanel: () => void;
+    onSaveSettings: (next: DesktopSettings) => Promise<void>;
+    onPatchSettings: (patch: Partial<DesktopSettings>) => void;
+    onResetSettings: () => Promise<void>;
+    onLogout: () => void;
+    cloudByollm?: CloudByollmConfig | null;
+    setCloudByollm?: React__default.Dispatch<React__default.SetStateAction<CloudByollmConfig | null>>;
+    mcpServers: McpServerConfig[];
+    setMcpServers: React__default.Dispatch<React__default.SetStateAction<McpServerConfig[]>>;
+    apps: ExtensionApp[];
+    setApps: React__default.Dispatch<React__default.SetStateAction<ExtensionApp[]>>;
+    activeSessionId?: string | null;
+    setActiveSessionId?: (sessionId: string | null) => void;
+    orchestraFooter?: React__default.ReactNode;
+}
+declare const DesktopShellProvider: React__default.FC<{
+    value: DesktopShellContextValue;
+    children: React__default.ReactNode;
+}>;
+declare function useDesktopShell(): DesktopShellContextValue;
+declare function useOptionalDesktopShell(): DesktopShellContextValue | null;
+
+/** An app's icon as the host loads it: the cleaned SVG markup (drawn in currentColor), loading, or none. */
+type IconState = {
+    status: 'loading';
+} | {
+    status: 'svg';
+    svg: string;
+} | {
+    status: 'missing';
+};
+/** The host's icon loader (it fetches and cleans the store's SVG, once per app); without one every app shows its initials. */
+declare const AppIconSourceContext: React.Context<(appId: string) => IconState>;
+declare function useAppIconSvg(appId: string): IconState;
+
+type LaunchpadTab = 'my_apps' | 'store';
+interface LaunchpadDesktopAction {
+    id: string;
+    label: string;
+    description: string;
+    shortcut?: string;
+    icon: 'chat' | 'coworking' | 'agents' | 'apps' | 'automations' | 'billing' | 'settings' | 'new_chat' | 'theme' | 'panel';
+    keywords?: string[];
+    onRun: () => void;
+}
+type LaunchpadItem = {
+    kind: 'app';
+    key: string;
+    app: InstalledExtensionItem;
+    categoryKey: string;
+    categoryLabel: string;
+} | {
+    kind: 'system';
+    key: string;
+    action: LaunchpadDesktopAction;
+    categoryKey: 'system';
+    categoryLabel: string;
+};
+interface LaunchpadSection {
+    id: string;
+    title: string;
+    kind: 'category' | 'other' | 'system';
+    items: LaunchpadItem[];
+}
+interface LaunchpadCategoryPill {
+    id: string;
+    label: string;
+    count: number;
+}
+declare function normalizeLaunchpadCategory(raw?: string | null): string;
+declare function formatLaunchpadCategoryLabel(categoryKey: string): string;
+/**
+ * Mirrors Imperal Panel's `launchpad-sections.ts` (`buildSections`):
+ * 1. Categorised installed apps in stable category order
+ * 2. Uncategorised apps ("Other")
+ * 3. System apps & Desktop workspace commands ("System & Desktop")
+ */
+declare function buildLaunchpadSections(installedApps: InstalledExtensionItem[], desktopActions: LaunchpadDesktopAction[], opts: {
+    query?: string;
+    categoryFilter?: string;
+}): LaunchpadSection[];
+/**
+ * Flattens all sections into a single ordered item list for continuous
+ * ArrowUp / ArrowDown / Enter keyboard cursor navigation.
+ */
+declare function flattenLaunchpadSections(sections: LaunchpadSection[]): LaunchpadItem[];
+declare function buildMyAppsCategoryPills(installedApps: InstalledExtensionItem[], desktopActionsCount: number): LaunchpadCategoryPill[];
+declare function buildStoreCategoryPills(catalog: ExtensionApp[]): LaunchpadCategoryPill[];
+
+type AppLike = {
+    app_id?: string | null;
+    id?: string | null;
+};
+/**
+ * Returns true if an app record represents a system, internal, hidden, private,
+ * unlisted or non-published app that must NOT appear in the Marketplace catalog.
+ */
+declare function isSystemOrHiddenMarketplaceApp(app: AppLike | null | undefined): boolean;
+/**
+ * Filters a Marketplace catalog page/list to exclude system and hidden apps,
+ * preserving order and deduplicating by `app_id`.
+ */
+declare function filterMarketplaceCatalogApps<T extends AppLike>(apps: T[]): T[];
+declare function isHiddenMarketplaceCategory(cat: MarketplaceCategoryCount | null | undefined): boolean;
+declare function filterMarketplaceCategories(categories: MarketplaceCategoryCount[]): MarketplaceCategoryCount[];
+/**
+ * Reconciles raw `/v1/me/extensions` items with the Marketplace catalog so the
+ * Installed tab displays only actually installed / user-owned extensions
+ * (typically ~30+ apps) rather than the full 300+ platform registry.
+ *
+ * Works cleanly both BEFORE and AFTER gateway-side `/v1/me/extensions` filtering:
+ * - Drops platform meta-apps (`marketplace`, etc.) and explicitly hidden items.
+ * - Drops any item explicitly marked `is_installed: false` / `installed: false`.
+ * - When an item also exists in `marketplaceCatalog` with `is_installed === false`
+ *   and the user is not its owner (`is_owner !== true`) and `/v1/me/extensions`
+ *   did not explicitly mark it `installed: true`, it is excluded as an
+ *   uninstalled catalog entry.
+ * - Enriches matched installed items with richer catalog metadata (category,
+ *   icon, display_name, description) when missing from `/v1/me/extensions`.
+ */
+declare function reconcileInstalledExtensions(rawExtensions: InstalledExtensionItem[], marketplaceCatalog?: ExtensionApp[]): InstalledExtensionItem[];
+/**
+ * Merges a newly fetched page of Marketplace apps into an existing cached
+ * catalog array without shrinking the cache to a single page.
+ */
+declare function mergeMarketplaceCatalogApps(existing: ExtensionApp[], incoming: ExtensionApp[]): ExtensionApp[];
+/**
+ * Extracts a declarative UI root node from an extension call response
+ * supporting top-level `ui`, nested `data.ui`, and `result.ui`.
+ */
+declare function extractDeclarativeUiNode(res: Record<string, unknown> | null | undefined): UINode | null;
+
+export { AppIcon, AppIconSourceContext, type BellNotification, type BellSource, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, NotificationBell, PAGE_BAR_H, PageBar, ProjectRow, RailTooltip, type RailTooltipProps, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, relativeTime, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };

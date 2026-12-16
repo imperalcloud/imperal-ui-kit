@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React__default, { ReactNode } from 'react';
 import { UIComponent, ActionHandler, UIAction } from './types-public.js';
 
 interface AppIconRenderProps {
@@ -97,7 +97,7 @@ interface ActionState {
     clearError: () => void;
 }
 interface ImperalUIProviderProps {
-    children: React.ReactNode;
+    children: React__default.ReactNode;
     theme?: ImperalTheme;
     locale?: string;
     direction?: ImperalDirection;
@@ -110,8 +110,8 @@ interface ImperalUIProviderProps {
     className?: string;
     asChild?: boolean;
 }
-declare function ImperalUIProvider({ children, theme, locale, direction, messages, onAction, onConfirm, onError, appIconRenderer, contained, className, asChild, }: ImperalUIProviderProps): React.JSX.Element;
-declare function ImperalUIRoot(props: ImperalUIProviderProps): React.JSX.Element;
+declare function ImperalUIProvider({ children, theme, locale, direction, messages, onAction, onConfirm, onError, appIconRenderer, contained, className, asChild, }: ImperalUIProviderProps): React__default.JSX.Element;
+declare function ImperalUIRoot(props: ImperalUIProviderProps): React__default.JSX.Element;
 declare function useImperalUI(): ImperalUIConfig;
 declare function useUIAction(localHandler?: ActionHandler): ActionState;
 

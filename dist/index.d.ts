@@ -1,9 +1,9 @@
-export { a as DeclarativeRenderer, D as DeclarativeRendererProps, O as OnConfirmContext, b as OnConfirmFn, r as renderChildren, u as useOnConfirm } from './DeclarativeRenderer-BA_VGGW7.js';
-export { A as AppIconRenderProps, h as AppIconRenderer, D as DAppIcon, I as ImperalDirection, a as ImperalMessages, b as ImperalTheme, c as ImperalUIConfig, d as ImperalUIProvider, e as ImperalUIProviderProps, f as ImperalUIRoot, i as configureAppIconRenderer, u as useImperalUI, g as useUIAction } from './ImperalUIProvider-BbDVXQ_s.js';
+export { a as DeclarativeRenderer, D as DeclarativeRendererProps, O as OnConfirmContext, b as OnConfirmFn, r as renderChildren, u as useOnConfirm } from './DeclarativeRenderer-DibFXgiD.js';
+export { A as AppIconRenderProps, h as AppIconRenderer, D as DAppIcon, I as ImperalDirection, a as ImperalMessages, b as ImperalTheme, c as ImperalUIConfig, d as ImperalUIProvider, e as ImperalUIProviderProps, f as ImperalUIRoot, i as configureAppIconRenderer, u as useImperalUI, g as useUIAction } from './ImperalUIProvider-CbmOlFQm.js';
 import { UIComponent, UINode, UIAction } from './types-public.js';
 export { ChartDataPoint, Column, ListItemData } from './types-public.js';
-import React from 'react';
-export { A as ActionProgress, F as Field, a as FieldProps, I as InlineError, S as Skeleton, T as ToastProvider, u as useToast } from './primitives-Cl9O8_Iq.js';
+import React__default from 'react';
+export { A as ActionProgress, F as Field, a as FieldProps, I as InlineError, S as Skeleton, T as ToastProvider, u as useToast } from './primitives-rDLYAT5U.js';
 
 declare function registerComponent(type: string, component: UIComponent): void;
 declare function getComponent(type: string): UIComponent | undefined;
@@ -43,7 +43,7 @@ interface MorphingStateProps {
     onAction?: (actionId: string, payload?: Record<string, any>) => void;
     className?: string;
 }
-declare const MorphingCard: React.FC<{
+declare const MorphingCard: React__default.FC<{
     node?: UINode;
     props?: Partial<MorphingStateProps>;
     onAction?: (action: any, payload?: any) => void;
@@ -56,7 +56,7 @@ interface HiveAtmosphereProps {
     /** 'calm' = the imperal.io page budget (6 packets); 'rich' = all 12, for a hero or the sign-in portal. */
     density?: 'calm' | 'rich';
 }
-declare function HiveAtmosphere({ className, position, density }: HiveAtmosphereProps): React.JSX.Element;
+declare function HiveAtmosphere({ className, position, density }: HiveAtmosphereProps): React__default.JSX.Element;
 
 declare const Stack: UIComponent;
 

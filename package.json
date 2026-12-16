@@ -1,6 +1,6 @@
 {
   "name": "@imperal/ui-kit",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Imperal declarative UINode -> React renderer — the same UI components the Imperal Panel uses.",
   "type": "module",
   "bin": {
@@ -30,6 +30,14 @@
     "./controls": {
       "import": "./dist/controls.js",
       "types": "./dist/controls.d.ts"
+    },
+    "./shell": {
+      "import": "./dist/shell.js",
+      "types": "./dist/shell.d.ts"
+    },
+    "./work": {
+      "import": "./dist/work.js",
+      "types": "./dist/work.d.ts"
     }
   },
   "files": [
