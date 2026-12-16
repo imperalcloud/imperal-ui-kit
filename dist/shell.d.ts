@@ -138,15 +138,24 @@ interface StartLauncherSource {
 }
 /** Exactly what the launcher reads from its host. The desktop's shell context satisfies it as it is; another host
  *  (the Panel) passes its own, with no desktop settings, projects or servers to fake. */
-type StartLauncherHost = Pick<DesktopShellContextValue, 'apps' | 'setApps' | 'resolvedTheme' | 'startLauncherOpen' | 'setStartLauncherOpen' | 'openExtApp' | 'togglePinnedApp' | 'user' | 'setActiveNav' | 'openBilling' | 'triggerNewChat' | 'onToggleTheme' | 'onOpenCloudPanel' | 'openSettingsSection'>;
+type StartLauncherHost = Pick<DesktopShellContextValue, 'apps' | 'setApps' | 'resolvedTheme' | 'startLauncherOpen' | 'setStartLauncherOpen' | 'openExtApp' | 'togglePinnedApp' | 'user' | 'setActiveNav'> & Partial<Pick<DesktopShellContextValue, 'openBilling' | 'triggerNewChat' | 'onToggleTheme' | 'onOpenCloudPanel' | 'openSettingsSection'>>;
+/** The launcher's built-in actions, by id: a host may keep only some of them (StartLauncher `actions`). */
+type StartLauncherActionId = 'new-chat' | 'nav-conversations' | 'nav-agents' | 'nav-apps' | 'nav-automations' | 'nav-billing' | 'nav-settings' | 'nav-servers' | 'toggle-theme' | 'open-panel';
+interface StartLauncherProps {
+    source: StartLauncherSource;
+    /** the built-in actions this host has, in the launcher's order; all when left out */
+    actions?: StartLauncherActionId[];
+    /** show the actions' key hints: only a host that binds those keys (the desktop) shows them; true when left out */
+    shortcuts?: boolean;
+    /** this surface's own words for an action's description (the Panel has no local agents, for one) */
+    descriptions?: Partial<Record<StartLauncherActionId, string>>;
+}
 /** Gives the launcher a narrow host without a whole DesktopShellProvider. */
 declare const StartLauncherHostProvider: React__default.FC<{
     value: StartLauncherHost;
     children: React__default.ReactNode;
 }>;
-declare const StartLauncher: React__default.FC<{
-    source: StartLauncherSource;
-}>;
+declare const StartLauncher: React__default.FC<StartLauncherProps>;
 
 interface RailTooltipProps {
     label: string;
@@ -496,4 +505,4 @@ declare function mergeMarketplaceCatalogApps(existing: ExtensionApp[], incoming:
  */
 declare function extractDeclarativeUiNode(res: Record<string, unknown> | null | undefined): UINode | null;
 
-export { AppIcon, type AppIconSource, AppIconSourceContext, type BellNotification, type BellSource, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, NotificationBell, PAGE_BAR_H, PageBar, ProjectRow, RailTooltip, type RailTooltipProps, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherHost, StartLauncherHostProvider, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, relativeTime, sanitizeAppIconSvg, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };
+export { AppIcon, type AppIconSource, AppIconSourceContext, type BellNotification, type BellSource, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, NotificationBell, PAGE_BAR_H, PageBar, ProjectRow, RailTooltip, type RailTooltipProps, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherActionId, type StartLauncherHost, StartLauncherHostProvider, type StartLauncherProps, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, relativeTime, sanitizeAppIconSvg, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };

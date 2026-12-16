@@ -117,12 +117,33 @@ export type StartLauncherHost = Pick<
   | 'togglePinnedApp'
   | 'user'
   | 'setActiveNav'
-  | 'openBilling'
-  | 'triggerNewChat'
-  | 'onToggleTheme'
-  | 'onOpenCloudPanel'
-  | 'openSettingsSection'
->;
+> &
+  // a host gives only the actions it has: one whose handler is left out is not drawn (the Panel has no link to
+  // itself, no Cloud SSH settings section)
+  Partial<Pick<DesktopShellContextValue, 'openBilling' | 'triggerNewChat' | 'onToggleTheme' | 'onOpenCloudPanel' | 'openSettingsSection'>>;
+
+/** The launcher's built-in actions, by id: a host may keep only some of them (StartLauncher `actions`). */
+export type StartLauncherActionId =
+  | 'new-chat'
+  | 'nav-conversations'
+  | 'nav-agents'
+  | 'nav-apps'
+  | 'nav-automations'
+  | 'nav-billing'
+  | 'nav-settings'
+  | 'nav-servers'
+  | 'toggle-theme'
+  | 'open-panel';
+
+export interface StartLauncherProps {
+  source: StartLauncherSource;
+  /** the built-in actions this host has, in the launcher's order; all when left out */
+  actions?: StartLauncherActionId[];
+  /** show the actions' key hints: only a host that binds those keys (the desktop) shows them; true when left out */
+  shortcuts?: boolean;
+  /** this surface's own words for an action's description (the Panel has no local agents, for one) */
+  descriptions?: Partial<Record<StartLauncherActionId, string>>;
+}
 
 const StartLauncherHostContext = createContext<StartLauncherHost | null>(null);
 
@@ -141,7 +162,7 @@ function useStartLauncherHost(): StartLauncherHost {
   return host;
 }
 
-export const StartLauncher: React.FC<{ source: StartLauncherSource }> = ({ source }) => {
+export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, shortcuts = true, descriptions }) => {
   const { locale } = useI18n();
   const {
     apps,
@@ -399,7 +420,7 @@ export const StartLauncher: React.FC<{ source: StartLauncherSource }> = ({ sourc
   }, [tab]);
 
   const desktopActions = useMemo<LaunchpadDesktopAction[]>(
-    () => [
+    () => ([] as LaunchpadDesktopAction[]).concat([
       {
         id: 'new-chat',
         label: tx('startLauncher.new_chat'),
@@ -410,7 +431,7 @@ export const StartLauncher: React.FC<{ source: StartLauncherSource }> = ({ sourc
         onRun: () => {
           closeLauncher();
           setActiveNav('conversation');
-          triggerNewChat();
+          triggerNewChat?.();
         },
       },
       {
@@ -506,7 +527,7 @@ export const StartLauncher: React.FC<{ source: StartLauncherSource }> = ({ sourc
         keywords: searchWords('toggle-theme'),
         onRun: () => {
           closeLauncher();
-          onToggleTheme();
+          onToggleTheme?.();
         },
       },
       {
@@ -517,10 +538,24 @@ export const StartLauncher: React.FC<{ source: StartLauncherSource }> = ({ sourc
         keywords: searchWords('open-panel'),
         onRun: () => {
           closeLauncher();
-          onOpenCloudPanel();
+          onOpenCloudPanel?.();
         },
       },
-    ],
+    ])
+      // an action this host has no handler for is not drawn; then the host's own allow-list
+      .filter((a) => {
+        if (a.id === 'new-chat') return !!triggerNewChat;
+        if (a.id === 'toggle-theme') return !!onToggleTheme;
+        if (a.id === 'open-panel') return !!onOpenCloudPanel;
+        if (a.id === 'nav-servers') return !!openSettingsSection;
+        return true;
+      })
+      .filter((a) => !actions || actions.includes(a.id as StartLauncherActionId))
+      .map((a) => ({
+        ...a,
+        description: descriptions?.[a.id as StartLauncherActionId] ?? a.description,
+        shortcut: shortcuts ? a.shortcut : undefined,
+      })),
     [
       locale,
       isMac,
@@ -531,6 +566,10 @@ export const StartLauncher: React.FC<{ source: StartLauncherSource }> = ({ sourc
       openBilling,
       onToggleTheme,
       onOpenCloudPanel,
+      openSettingsSection,
+      actions,
+      shortcuts,
+      descriptions,
     ]
   );
 
@@ -1165,17 +1204,19 @@ export const StartLauncher: React.FC<{ source: StartLauncherSource }> = ({ sourc
               <ShoppingBag className="h-3 w-3" />
               <span>{tx('startLauncher.the_whole_marketplace')}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                closeLauncher();
-                onOpenCloudPanel();
-              }}
-              className="inline-flex items-center gap-1 text-muted hover:text-body transition-colors"
-            >
-              <span>Panel</span>
-              <ExternalLink className="h-3 w-3" />
-            </button>
+            {onOpenCloudPanel && (
+              <button
+                type="button"
+                onClick={() => {
+                  closeLauncher();
+                  onOpenCloudPanel();
+                }}
+                className="inline-flex items-center gap-1 text-muted hover:text-body transition-colors"
+              >
+                <span>Panel</span>
+                <ExternalLink className="h-3 w-3" />
+              </button>
+            )}
           </div>
         </div>
       </div>

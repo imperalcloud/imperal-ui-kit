@@ -170,6 +170,35 @@ describe('the lifted surfaces draw from host data and survive every press', () =
     expect(() => render(<StartLauncher source={source} />)).toThrow(/StartLauncherHostProvider/);
   });
 
+  it('StartLauncher draws only the actions the host has, without key hints when asked', async () => {
+    const source = {
+      loadInstalled: vi.fn(async () => []),
+      loadStorePage: vi.fn(async () => ({ apps: [], total: 0 })),
+      install: vi.fn(async () => ({})),
+    };
+    const host = {
+      apps: [],
+      setApps: () => {},
+      resolvedTheme: 'dark',
+      startLauncherOpen: true,
+      setStartLauncherOpen: () => {},
+      user: { id: 'u1', email: 'a@b.c' },
+      setActiveNav: () => {},
+    } as unknown as StartLauncherHost;
+    const { container } = render(
+      <StartLauncherHostProvider value={host}>
+        <StartLauncher source={source} shortcuts={false} actions={['nav-conversations', 'nav-settings', 'open-panel']} descriptions={{ 'nav-conversations': 'Chats with Webbee' }} />
+      </StartLauncherHostProvider>
+    );
+    await act(async () => {});
+    const text = container.textContent ?? '';
+    expect(text).toContain('Chats with Webbee');
+    expect(text).not.toContain('panel.imperal.io');
+    expect(text).not.toContain('Cloud SSH');
+    expect(text).not.toMatch(/⌘1|Ctrl\+1|⌘,|Ctrl\+,/);
+    expect([...container.querySelectorAll('span')].some((s) => s.textContent === 'Panel')).toBe(false);
+  });
+
   it('messages, activity and the composer', async () => {
     const { container } = render(
       <div>

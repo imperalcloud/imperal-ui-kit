@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Button, Chip, CountBadge, EmptySlot, EmptyState, ListRow, Menu, SegmentedControl, Tabs, Toolbar, Tooltip } from './controls';
+import { Button, Chip, CountBadge, EmptySlot, EmptyState, Input, ListRow, Menu, SegmentedControl, Select, Tabs, Toolbar, Tooltip } from './controls';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -61,6 +61,35 @@ describe('lists, choices and menus', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('menu')).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('Menu takes a header, group headings and a current item that gets the focus', () => {
+    render(<Menu label="Account" header={<p>Ann · Pro</p>} trigger={(props) => <Button {...props}>Me</Button>} items={[
+      { kind: 'heading', label: 'Space' },
+      { label: 'Chats', selected: false },
+      { label: 'Agents', selected: true },
+      'separator',
+      { label: 'Log out', danger: true },
+    ]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Me' }));
+    expect(screen.getByText('Ann · Pro')).toBeTruthy();
+    expect(screen.getByText('Space').getAttribute('role')).toBe('presentation');
+    const agents = screen.getByRole('menuitemradio', { name: 'Agents' });
+    expect(agents.getAttribute('aria-checked')).toBe('true');
+    expect(document.activeElement).toBe(agents);
+    expect(screen.getByRole('menuitemradio', { name: 'Chats' }).getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByRole('menuitem', { name: 'Log out' })).toBeTruthy();
+  });
+
+  it('Input bare drops its own border and fill', () => {
+    render(<Input aria-label="Find a model" bare />);
+    const field = screen.getByRole('textbox', { name: 'Find a model' });
+    expect(field.className).toContain('border-transparent');
+    expect(field.getAttribute('data-bare')).toBe('true');
+    render(<Select aria-label="Sort" bare options={[{ value: 'new', label: 'Newest' }]} />);
+    const sort = screen.getByRole('combobox', { name: 'Sort' });
+    expect(sort.className).toContain('border-transparent');
+    expect(sort.getAttribute('data-bare')).toBe('true');
   });
 
   it('Tooltip shows on focus at once and on hover after the delay', () => {

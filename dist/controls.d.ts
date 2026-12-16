@@ -46,8 +46,11 @@ interface InputProps extends Omit<React__default.ComponentPropsWithRef<'input'>,
     leading?: React__default.ReactNode;
     /** Element inside the field, at the end (clear button, unit). Stays clickable. */
     trailing?: React__default.ReactNode;
+    /** No border and no fill of its own: a field inside a box that already draws them (a search row in a picker,
+     *  an inline rename). Focus still shows. */
+    bare?: boolean;
 }
-declare function Input({ size, invalid, leading, trailing, className, ...rest }: InputProps): React__default.JSX.Element;
+declare function Input({ size, invalid, leading, trailing, bare, className, ...rest }: InputProps): React__default.JSX.Element;
 interface TextareaProps extends React__default.ComponentPropsWithRef<'textarea'> {
     size?: FieldSize;
     invalid?: boolean;
@@ -68,8 +71,11 @@ interface SelectProps extends Omit<React__default.ComponentPropsWithRef<'select'
     onChange?: React__default.ChangeEventHandler<HTMLSelectElement>;
     /** The chosen value, without the event. */
     onValueChange?: (value: string) => void;
+    /** No border and no fill of its own: a choice inside a box that already draws them ("Sort: Newest" in a
+     *  toolbar). Focus still shows. */
+    bare?: boolean;
 }
-declare function Select({ size, invalid, options, placeholder, onChange, onValueChange, className, children, ...rest }: SelectProps): React__default.JSX.Element;
+declare function Select({ size, invalid, options, placeholder, onChange, onValueChange, bare, className, children, ...rest }: SelectProps): React__default.JSX.Element;
 interface CheckboxProps extends Omit<React__default.ComponentPropsWithRef<'input'>, 'type' | 'size'> {
     /** Text beside the box; clicking it ticks the box. */
     label?: React__default.ReactNode;
@@ -218,12 +224,22 @@ interface MenuAction {
     shortcut?: string;
     danger?: boolean;
     disabled?: boolean;
+    /** The current one of a choice (the open section): drawn as checked, announced as a radio item. Leave it out
+     *  on a plain action. */
+    selected?: boolean;
 }
-type MenuEntry = MenuAction | 'separator';
+/** A small label above a group of items ("Space"); not focusable. */
+interface MenuHeading {
+    kind: 'heading';
+    label: React__default.ReactNode;
+}
+type MenuEntry = MenuAction | MenuHeading | 'separator';
 interface MenuProps extends Omit<PopoverProps, 'children' | 'haspopup'> {
     items: MenuEntry[];
+    /** Free content above the items, e.g. an account card (name, plan, balance). */
+    header?: React__default.ReactNode;
 }
-declare function Menu({ items, label, ...popover }: MenuProps): React__default.JSX.Element;
+declare function Menu({ items, label, header, ...popover }: MenuProps): React__default.JSX.Element;
 interface TooltipProps {
     content: React__default.ReactNode;
     /** One focusable element (a button); it gets aria-describedby while shown. */
@@ -256,4 +272,4 @@ interface EmptySlotProps extends React__default.ComponentPropsWithRef<'button'> 
 /** A dashed "add one here" button in the place where the thing will be. */
 declare function EmptySlot({ leading, size, type, className, children, ...rest }: EmptySlotProps): React__default.JSX.Element;
 
-export { Button, type ButtonProps, type ButtonVariant, Checkbox, type CheckboxProps, Chip, type ChipProps, type ControlSize, CountBadge, type CountBadgeProps, EmptySlot, type EmptySlotProps, EmptyState, type EmptyStateProps, type FieldSize, IconButton, type IconButtonProps, Input, type InputProps, ListRow, type ListRowProps, Menu, type MenuAction, type MenuEntry, type MenuProps, Popover, type PopoverProps, type PopoverTriggerProps, RadioGroup, type RadioGroupProps, type RadioOption, type SegmentOption, SegmentedControl, type SegmentedControlProps, Select, type SelectOption, type SelectProps, Slider, type SliderProps, Switch, type SwitchProps, type TabItem, Tabs, type TabsProps, Textarea, type TextareaProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps };
+export { Button, type ButtonProps, type ButtonVariant, Checkbox, type CheckboxProps, Chip, type ChipProps, type ControlSize, CountBadge, type CountBadgeProps, EmptySlot, type EmptySlotProps, EmptyState, type EmptyStateProps, type FieldSize, IconButton, type IconButtonProps, Input, type InputProps, ListRow, type ListRowProps, Menu, type MenuAction, type MenuEntry, type MenuHeading, type MenuProps, Popover, type PopoverProps, type PopoverTriggerProps, RadioGroup, type RadioGroupProps, type RadioOption, type SegmentOption, SegmentedControl, type SegmentedControlProps, Select, type SelectOption, type SelectProps, Slider, type SliderProps, Switch, type SwitchProps, type TabItem, Tabs, type TabsProps, Textarea, type TextareaProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps };

@@ -123,15 +123,19 @@ export interface InputProps extends Omit<React.ComponentPropsWithRef<'input'>, '
   leading?: React.ReactNode;
   /** Element inside the field, at the end (clear button, unit). Stays clickable. */
   trailing?: React.ReactNode;
+  /** No border and no fill of its own: a field inside a box that already draws them (a search row in a picker,
+   *  an inline rename). Focus still shows. */
+  bare?: boolean;
 }
 
-export function Input({ size = 'md', invalid = false, leading, trailing, className, ...rest }: InputProps) {
+export function Input({ size = 'md', invalid = false, leading, trailing, bare = false, className, ...rest }: InputProps) {
   const field = (
     <input
       {...rest}
       data-size={size}
+      data-bare={bare || undefined}
       aria-invalid={invalid || rest['aria-invalid'] || undefined}
-      className={cx('control-base', Boolean(leading) && 'ps-9', Boolean(trailing) && 'pe-10', !leading && !trailing && className)}
+      className={cx('control-base', bare && 'border-transparent bg-transparent shadow-none', Boolean(leading) && 'ps-9', Boolean(trailing) && 'pe-10', !leading && !trailing && className)}
     />
   );
   if (!leading && !trailing) return field;
@@ -177,19 +181,23 @@ export interface SelectProps extends Omit<React.ComponentPropsWithRef<'select'>,
   onChange?: React.ChangeEventHandler<HTMLSelectElement>;
   /** The chosen value, without the event. */
   onValueChange?: (value: string) => void;
+  /** No border and no fill of its own: a choice inside a box that already draws them ("Sort: Newest" in a
+   *  toolbar). Focus still shows. */
+  bare?: boolean;
 }
 
 export function Select({
-  size = 'md', invalid = false, options, placeholder, onChange, onValueChange, className, children, ...rest
+  size = 'md', invalid = false, options, placeholder, onChange, onValueChange, bare = false, className, children, ...rest
 }: SelectProps) {
   return (
     <div className={cx('relative flex w-full items-center', className)}>
       <select
         {...rest}
         data-size={size}
+        data-bare={bare || undefined}
         aria-invalid={invalid || rest['aria-invalid'] || undefined}
         onChange={(event) => { onChange?.(event); onValueChange?.(event.target.value); }}
-        className="control-base appearance-none pe-9"
+        className={cx('control-base appearance-none pe-9', bare && 'border-transparent bg-transparent shadow-none')}
       >
         {placeholder !== undefined && <option value="" disabled={rest.required}>{placeholder}</option>}
         {options?.map(option => <option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
@@ -720,30 +728,54 @@ export interface MenuAction {
   shortcut?: string;
   danger?: boolean;
   disabled?: boolean;
+  /** The current one of a choice (the open section): drawn as checked, announced as a radio item. Leave it out
+   *  on a plain action. */
+  selected?: boolean;
 }
-export type MenuEntry = MenuAction | 'separator';
+/** A small label above a group of items ("Space"); not focusable. */
+export interface MenuHeading {
+  kind: 'heading';
+  label: React.ReactNode;
+}
+export type MenuEntry = MenuAction | MenuHeading | 'separator';
 
 export interface MenuProps extends Omit<PopoverProps, 'children' | 'haspopup'> {
   items: MenuEntry[];
+  /** Free content above the items, e.g. an account card (name, plan, balance). */
+  header?: React.ReactNode;
+}
+
+const MENU_ITEM = '[role="menuitem"],[role="menuitemradio"]';
+
+function isHeading(item: MenuEntry): item is MenuHeading {
+  return typeof item === 'object' && 'kind' in item && item.kind === 'heading';
 }
 
 function MenuList({ items, close, label }: { items: MenuEntry[]; close: () => void; label?: string }) {
   const listRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => { listRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not([disabled])')?.focus(); }, []);
+  useEffect(() => {
+    const list = listRef.current;
+    // focus the current item when there is one, else the first one that can be pressed
+    (list?.querySelector<HTMLElement>('[aria-checked="true"]:not([disabled])') ?? list?.querySelector<HTMLElement>(`:is(${MENU_ITEM}):not([disabled])`))?.focus();
+  }, []);
   return (
-    <div ref={listRef} role="menu" tabIndex={-1} aria-label={label} aria-orientation="vertical" className="flex flex-col" onKeyDown={(event) => { moveFocus(event, '[role="menuitem"]', 'vertical'); }}>
+    <div ref={listRef} role="menu" tabIndex={-1} aria-label={label} aria-orientation="vertical" className="flex flex-col" onKeyDown={(event) => { moveFocus(event, MENU_ITEM, 'vertical'); }}>
       {items.map((item, index) => item === 'separator'
         ? <div key={`separator-${index}`} role="separator" className="my-1 border-t border-hair" />
+        : isHeading(item)
+        ? <div key={`heading-${index}`} role="presentation" className="px-2 pb-0.5 pt-1.5 text-[length:var(--imp-text-2xs)] font-medium uppercase tracking-wide text-muted">{item.label}</div>
         : (
           <button
             key={`item-${index}`}
             type="button"
-            role="menuitem"
+            role={item.selected === undefined ? 'menuitem' : 'menuitemradio'}
+            aria-checked={item.selected === undefined ? undefined : item.selected}
             disabled={item.disabled}
             onClick={() => { close(); item.onSelect?.(); }}
             className={cx(
               'item-interactive flex min-h-8 w-full items-center gap-2 px-2 text-start text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--imp-color-focus-ring)] disabled:cursor-not-allowed disabled:opacity-55',
               item.danger ? 'text-danger' : 'text-body',
+              item.selected && 'bg-raised font-medium',
             )}
           >
             {item.icon && <span aria-hidden="true" className="flex shrink-0 text-muted">{item.icon}</span>}
@@ -755,10 +787,15 @@ function MenuList({ items, close, label }: { items: MenuEntry[]; close: () => vo
   );
 }
 
-export function Menu({ items, label, ...popover }: MenuProps) {
+export function Menu({ items, label, header, ...popover }: MenuProps) {
   return (
     <Popover {...popover} label={label} haspopup="menu">
-      {(close) => <MenuList items={items} close={close} label={label} />}
+      {(close) => (
+        <>
+          {header && <div className="mb-1 border-b border-hair px-2 pb-2 pt-1">{header}</div>}
+          <MenuList items={items} close={close} label={label} />
+        </>
+      )}
     </Popover>
   );
 }
