@@ -16,8 +16,11 @@ export * from './parts/features/verification/components/SessionsPanel';
 export * from './parts/features/verification/i18n';
 export * from './parts/features/verification/liveConfirmations';
 export * from './parts/features/verification/verificationApi';
-export type * from './parts/features/verification/types';
+export * from './parts/features/verification/types';
+// the shared data types of the surfaces (apps, accounts, sessions, settings...): types only
+export * from './parts/types/index';
 export * from './parts/components/ChatBubble';
+export * from './parts/components/chatLayout';
 export * from './parts/components/AgentMessageCard';
 export * from './parts/components/MessageMetaRow';
 export * from './parts/components/ChatErrorLine';

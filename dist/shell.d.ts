@@ -1,7 +1,7 @@
 import * as React from 'react';
 import React__default from 'react';
-import { I as InstalledExtensionItem, E as ExtensionApp, N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, b as MarketplaceCategoryCount } from './text-fwX2eRrB.js';
-export { T as TextProvider, c as TextSource, d as TxParams, s as setTextSource } from './text-fwX2eRrB.js';
+import { I as InstalledExtensionItem, E as ExtensionApp, N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, b as MarketplaceCategoryCount } from './text-BqZu7Iy_.js';
+export { T as TextProvider, c as TextSource, d as TxParams, s as setTextSource } from './text-BqZu7Iy_.js';
 import { UINode } from './types-public.js';
 
 type Attrs = Record<string, string>;

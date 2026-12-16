@@ -33,7 +33,7 @@ Apps built with [`imperal-sdk`](https://github.com/imperalcloud/imperal-sdk) and
 Install a tagged release straight from this repository:
 
 ```bash
-npm install "git+https://github.com/imperalcloud/imperal-ui-kit.git#v0.8.1"
+npm install "git+https://github.com/imperalcloud/imperal-ui-kit.git#v0.8.2"
 ```
 
 Peer dependencies: `react >= 19` and `react-dom >= 19`.
