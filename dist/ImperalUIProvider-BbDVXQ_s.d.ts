@@ -115,4 +115,4 @@ declare function ImperalUIRoot(props: ImperalUIProviderProps): React.JSX.Element
 declare function useImperalUI(): ImperalUIConfig;
 declare function useUIAction(localHandler?: ActionHandler): ActionState;
 
-export { type AppIconRenderProps as A, DAppIcon as D, type ImperalUIProviderProps as I, type AppIconRenderer as a, type ImperalDirection as b, type ImperalMessages as c, type ImperalTheme as d, type ImperalUIConfig as e, ImperalUIProvider as f, ImperalUIRoot as g, configureAppIconRenderer as h, useUIAction as i, useImperalUI as u };
+export { type AppIconRenderProps as A, DAppIcon as D, type ImperalDirection as I, type ImperalMessages as a, type ImperalTheme as b, type ImperalUIConfig as c, ImperalUIProvider as d, type ImperalUIProviderProps as e, ImperalUIRoot as f, useUIAction as g, type AppIconRenderer as h, configureAppIconRenderer as i, useImperalUI as u };

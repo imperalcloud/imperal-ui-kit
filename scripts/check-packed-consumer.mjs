@@ -32,10 +32,11 @@ writeFileSync(join(work, 'src.tsx'), `import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { DeclarativeRenderer } from '@imperal/ui-kit';
 import { ImperalUIRoot, Skeleton } from '@imperal/ui-kit/provider';
+import { Button } from '@imperal/ui-kit/controls';
 import type { UINode } from '@imperal/ui-kit/types';
 import '@imperal/ui-kit/styles.css';
 const node: UINode = { type: 'Page', props: { title: 'Packed consumer', children: [{ type: 'Alert', props: { message: 'Portable build', type: 'success' } }] } };
-createRoot(document.getElementById('root')!).render(<ImperalUIRoot><Skeleton className="h-4 w-24" /><DeclarativeRenderer root={false} node={node} /></ImperalUIRoot>);
+createRoot(document.getElementById('root')!).render(<ImperalUIRoot><Skeleton className="h-4 w-24" /><Button variant="primary" size="sm">Packed</Button><DeclarativeRenderer root={false} node={node} /></ImperalUIRoot>);
 `);
 writeFileSync(join(work, 'lazy.tsx'), `import React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -59,7 +60,7 @@ writeFileSync(join(work, 'tsconfig.json'), JSON.stringify({
 
 execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: work, stdio: 'inherit' });
 execFileSync('npm', ['run', 'check'], { cwd: work, stdio: 'inherit' });
-execFileSync('node', ['--input-type=module', '--eval', "await import('@imperal/ui-kit'); await import('@imperal/ui-kit/provider'); await import('@imperal/ui-kit/lazy'); console.log('runtime exports resolve')"], { cwd: work, stdio: 'inherit' });
+execFileSync('node', ['--input-type=module', '--eval', "await import('@imperal/ui-kit'); await import('@imperal/ui-kit/provider'); await import('@imperal/ui-kit/lazy'); await import('@imperal/ui-kit/controls'); console.log('runtime exports resolve')"], { cwd: work, stdio: 'inherit' });
 const guardDir = join(work, 'guard-smoke');
 mkdirSync(join(guardDir, 'src'), { recursive: true });
 writeFileSync(join(guardDir, 'package.json'), JSON.stringify({ name: 'guard-smoke', private: true }, null, 2));

@@ -153,3 +153,19 @@ Licensed under the [Apache License, Version 2.0](LICENSE). Report security issue
 *Created by Valentin Scerbacov and built at [Imperal](https://imperal.io).* 🐝
 
 </div>
+
+## 🎛️ React controls
+
+For apps that keep their own state, `@imperal/ui-kit/controls` gives plain controlled components on the same token classes as the declarative set:
+
+```tsx
+import { Button, IconButton, Input, Textarea, Select, Checkbox, Switch, RadioGroup, Slider } from '@imperal/ui-kit/controls';
+
+<Button variant="primary" size="sm" onClick={save} loading={saving}>Save</Button>
+<IconButton label="Delete row" icon={<Trash2 size={14} />} variant="ghost-danger" size="xs" onClick={remove} />
+<Input value={q} onChange={e => setQ(e.target.value)} leading={<Search size={14} />} size="sm" />
+<Switch label="Dark mode" checked={dark} onCheckedChange={setDark} />
+```
+
+Sizes `xs | sm | md | lg` (28 / 32 / 36 / 44 px) come from the design-token control scale; a touch pointer keeps 44 px. Variants: `primary`, `secondary` (outline), `ghost`, `ghost-danger`, `danger`, `danger-solid`, `link`. Your own utility classes always override the kit base.
+
