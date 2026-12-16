@@ -1,6 +1,6 @@
 {
   "name": "@imperal/ui-kit",
-  "version": "0.8.5",
+  "version": "0.8.6",
   "description": "Imperal declarative UINode -> React renderer — the same UI components the Imperal Panel uses.",
   "type": "module",
   "bin": {

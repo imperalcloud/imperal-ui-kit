@@ -115,9 +115,11 @@ export type StartLauncherHost = Pick<
   | 'setStartLauncherOpen'
   | 'openExtApp'
   | 'togglePinnedApp'
-  | 'user'
   | 'setActiveNav'
-> &
+> & {
+  /** only the pins are read; the desktop's full user fits as it is */
+  user: { pinned_apps?: string[] | null } | null;
+} &
   // a host gives only the actions it has: one whose handler is left out is not drawn (the Panel has no link to
   // itself, no Cloud SSH settings section)
   Partial<Pick<DesktopShellContextValue, 'openBilling' | 'triggerNewChat' | 'onToggleTheme' | 'onOpenCloudPanel' | 'openSettingsSection'>>;

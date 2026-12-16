@@ -138,7 +138,12 @@ interface StartLauncherSource {
 }
 /** Exactly what the launcher reads from its host. The desktop's shell context satisfies it as it is; another host
  *  (the Panel) passes its own, with no desktop settings, projects or servers to fake. */
-type StartLauncherHost = Pick<DesktopShellContextValue, 'apps' | 'setApps' | 'resolvedTheme' | 'startLauncherOpen' | 'setStartLauncherOpen' | 'openExtApp' | 'togglePinnedApp' | 'user' | 'setActiveNav'> & Partial<Pick<DesktopShellContextValue, 'openBilling' | 'triggerNewChat' | 'onToggleTheme' | 'onOpenCloudPanel' | 'openSettingsSection'>>;
+type StartLauncherHost = Pick<DesktopShellContextValue, 'apps' | 'setApps' | 'resolvedTheme' | 'startLauncherOpen' | 'setStartLauncherOpen' | 'openExtApp' | 'togglePinnedApp' | 'setActiveNav'> & {
+    /** only the pins are read; the desktop's full user fits as it is */
+    user: {
+        pinned_apps?: string[] | null;
+    } | null;
+} & Partial<Pick<DesktopShellContextValue, 'openBilling' | 'triggerNewChat' | 'onToggleTheme' | 'onOpenCloudPanel' | 'openSettingsSection'>>;
 /** The launcher's built-in actions, by id: a host may keep only some of them (StartLauncher `actions`). */
 type StartLauncherActionId = 'new-chat' | 'nav-conversations' | 'nav-agents' | 'nav-apps' | 'nav-automations' | 'nav-billing' | 'nav-settings' | 'nav-servers' | 'toggle-theme' | 'open-panel';
 interface StartLauncherProps {
