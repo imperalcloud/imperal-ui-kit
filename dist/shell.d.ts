@@ -37,6 +37,10 @@ interface NavRailProps {
     onHome: () => void;
     onOpenApp: (appId: string) => void;
     onToggleStart: () => void;
+    /** the mark on Start: an agency's own logo on a white-label host; the Imperal mark when left out */
+    startMark?: React__default.ReactNode;
+    /** Start's tooltip name next to that mark (an agency's name); "Start" when left out */
+    startLabel?: string;
 }
 /**
  * The rail as in the Panel (owner 12-16): Home on top, then only the apps pinned by hand, Start at the bottom.
@@ -378,8 +382,16 @@ type IconState = {
 } | {
     status: 'missing';
 };
-/** The host's icon loader (it fetches the store's SVG, once per app); without one every app shows its initials. */
-declare const AppIconSourceContext: React.Context<(appId: string) => IconState>;
+/**
+ * The host's icon store (it fetches the store's SVG, once per app): `get` returns the icon's state now - the same
+ * object while nothing changed - and `subscribe` calls back when it changes. The kit reads it with
+ * useSyncExternalStore, so the host calls no hooks of its own inside it. Without one every app shows its initials.
+ */
+interface AppIconSource {
+    get: (appId: string) => IconState;
+    subscribe: (appId: string, onChange: () => void) => () => void;
+}
+declare const AppIconSourceContext: React.Context<AppIconSource>;
 /**
  * The cleaned SVG markup, its root coloured by the text around it; null when nothing usable is left. The kit cleans
  * every icon itself before it is inlined, whatever the host did: no host can put a script into the page through it.
@@ -484,4 +496,4 @@ declare function mergeMarketplaceCatalogApps(existing: ExtensionApp[], incoming:
  */
 declare function extractDeclarativeUiNode(res: Record<string, unknown> | null | undefined): UINode | null;
 
-export { AppIcon, AppIconSourceContext, type BellNotification, type BellSource, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, NotificationBell, PAGE_BAR_H, PageBar, ProjectRow, RailTooltip, type RailTooltipProps, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherHost, StartLauncherHostProvider, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, relativeTime, sanitizeAppIconSvg, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };
+export { AppIcon, type AppIconSource, AppIconSourceContext, type BellNotification, type BellSource, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, NotificationBell, PAGE_BAR_H, PageBar, ProjectRow, RailTooltip, type RailTooltipProps, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherHost, StartLauncherHostProvider, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, relativeTime, sanitizeAppIconSvg, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };

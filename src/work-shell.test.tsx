@@ -1,10 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { AppIcon, AppIconSourceContext, ProjectRow, SidebarSectionHeader } from './shell';
-import { FunctionCallRow, UnifiedPromptComposer, VoiceEqualizer, ChatErrorLine, EmptyActions, HiveHome, setTextSource, tx, txCount, formatDeviceCodeInput } from './work';
+import { FunctionCallRow, UnifiedPromptComposer, VoiceEqualizer, ChatErrorLine, EmptyActions, HiveHome, setTextSource, tx, txCount, formatDeviceCodeInput, MessageKindChip, messageKind, isFailedKind } from './work';
 import { ConnectionBadgeView, HeaderBar, NavRail } from './shell';
 
 afterEach(() => setTextSource(null));
+
+/** a host icon store that holds one svg for every app */
+function iconStore(svg: string) {
+  const state = { status: 'svg' as const, svg };
+  return { get: () => state, subscribe: () => () => {} };
+}
 
 describe('kit texts', () => {
   it('shows the kit English without a host translator, the host words with one', () => {
@@ -21,7 +27,7 @@ describe('kit texts', () => {
 describe('shell pieces', () => {
   it('AppIcon draws the host-loaded svg, or the initials', () => {
     const { rerender } = render(
-      <AppIconSourceContext.Provider value={() => ({ status: 'svg', svg: '<svg></svg>' })}>
+      <AppIconSourceContext.Provider value={iconStore('<svg></svg>')}>
         <AppIcon appId="notes" name="Notes App" />
       </AppIconSourceContext.Provider>
     );
@@ -32,7 +38,7 @@ describe('shell pieces', () => {
   it('AppIcon cleans a hostile svg from any host before it reaches the page', () => {
     const hostile = '<svg onload="alert(1)"><script>alert(2)</script><foreignObject><img src=x onerror="alert(3)"></foreignObject><a href="javascript:alert(4)"><path d="M0 0"/></a></svg>';
     const { container } = render(
-      <AppIconSourceContext.Provider value={() => ({ status: 'svg', svg: hostile })}>
+      <AppIconSourceContext.Provider value={iconStore(hostile)}>
         <AppIcon appId="evil" name="Evil" />
       </AppIconSourceContext.Provider>
     );
@@ -91,6 +97,20 @@ describe('lifted set 2-4 pieces', () => {
     expect(screen.getByText('L')).toBeTruthy();
     const onOpenApp = vi.fn();
     render(<NavRail pinnedApps={[{ id: 'notes', name: 'Notes' }]} activeAppId={null} startOpen={false} startShortcut="⌘K" onHome={() => {}} onOpenApp={onOpenApp} onToggleStart={() => {}} />);
+  });
+  it('NavRail shows an agency mark on Start when the host gives one', () => {
+    render(<NavRail pinnedApps={[]} startOpen={false} startShortcut="⌘K" onHome={() => {}} onOpenApp={() => {}} onToggleStart={() => {}} startMark={<img alt="Acme Agency" src="data:," />} startLabel="Acme Agency" />);
+    expect(screen.getByAltText('Acme Agency')).toBeTruthy();
+    expect(screen.queryByTitle('Imperal')).toBeNull();
+  });
+  it('MessageKindChip names the kind in token colours and skips a plain answer', () => {
+    expect(messageKind({ metadata: { type: 'function_call' } })).toBe('function_call');
+    expect(messageKind({ type: 'response' })).toBeNull();
+    expect(isFailedKind('task_failed')).toBe(true);
+    render(<MessageKindChip kind="error" />);
+    const chip = screen.getByTestId('message-kind-chip');
+    expect(chip.className).toContain('text-danger');
+    expect(chip.textContent).toContain('Not answered');
   });
   it('the device code input is formatted as XXXX-XXXX', () => {
     expect(formatDeviceCodeInput('abcd1234')).toBe('ABCD-1234');

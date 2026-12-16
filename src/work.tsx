@@ -21,6 +21,7 @@ export * from './parts/features/verification/types';
 export * from './parts/types/index';
 export * from './parts/components/ChatBubble';
 export * from './parts/components/chatLayout';
+export * from './parts/components/MessageKindChip';
 export * from './parts/components/AgentMessageCard';
 export * from './parts/components/MessageMetaRow';
 export * from './parts/components/ChatErrorLine';

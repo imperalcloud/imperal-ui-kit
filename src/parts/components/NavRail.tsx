@@ -17,13 +17,17 @@ export interface NavRailProps {
   onHome: () => void;
   onOpenApp: (appId: string) => void;
   onToggleStart: () => void;
+  /** the mark on Start: an agency's own logo on a white-label host; the Imperal mark when left out */
+  startMark?: React.ReactNode;
+  /** Start's tooltip name next to that mark (an agency's name); "Start" when left out */
+  startLabel?: string;
 }
 
 /**
  * The rail as in the Panel (owner 12-16): Home on top, then only the apps pinned by hand, Start at the bottom.
  * Presentational (kit-ready, owner 12-16 "one ecosystem"): the host says what is pinned and what each press does.
  */
-export const NavRail: React.FC<NavRailProps> = ({ pinnedApps, activeAppId = null, startOpen, startShortcut, onHome, onOpenApp, onToggleStart }) => (
+export const NavRail: React.FC<NavRailProps> = ({ pinnedApps, activeAppId = null, startOpen, startShortcut, onHome, onOpenApp, onToggleStart, startMark, startLabel }) => (
   <nav
     aria-label={tx('nav.section_space')}
     data-compact-sidebar="true"
@@ -81,7 +85,7 @@ export const NavRail: React.FC<NavRailProps> = ({ pinnedApps, activeAppId = null
     <div className="flex flex-col items-center gap-2 pt-2 border-t divide-hairline w-full">
       {/* Bottom-left START button (matches Imperal Panel with official Imperal logo; opens launcher on click or ⌘K / Ctrl+K) */}
       <RailTooltip
-        label="Start"
+        label={startLabel ?? 'Start'}
         shortcut={startShortcut}
         description={
           tx('desktopShellSlots.installed_apps_marketplace_launcher')
@@ -125,7 +129,7 @@ export const NavRail: React.FC<NavRailProps> = ({ pinnedApps, activeAppId = null
           {/* the panel's mark 1:1 (imperal-panel components/brand/ImperalMark.tsx BrandLogo interactive): 28 px, a
               coin flip on hover - rotateY 180deg over 0.7 s with 3D preserved */}
           <span className="relative inline-flex transition-transform duration-700 hover:[transform:rotateY(180deg)]" style={{ transformStyle: 'preserve-3d' }}>
-            <ImperalLogo className="h-7 w-7 shrink-0" title="Imperal" />
+            {startMark ?? <ImperalLogo className="h-7 w-7 shrink-0" title="Imperal" />}
           </span>
         </button>
       </RailTooltip>
