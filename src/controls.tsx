@@ -11,7 +11,7 @@
  * look everywhere, and an app utility class always wins over the kit base.
  */
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, X } from 'lucide-react';
 
 export { Field, InlineError, Skeleton } from './components/primitives';
 export type { FieldProps } from './components/primitives';
@@ -889,4 +889,169 @@ export interface EmptySlotProps extends React.ComponentPropsWithRef<'button'> {
 /** A dashed "add one here" button in the place where the thing will be. */
 export function EmptySlot({ leading, size = 'md', type = 'button', className, children, ...rest }: EmptySlotProps) {
   return <button {...rest} type={type} data-size={size} className={cx('button-base empty-slot', className)}>{leading}{children}</button>;
+}
+
+/* ── Notice, Badge, IconTile (0.9.0) ─────────────────────────────────────── */
+
+export type NoticeTone = 'danger' | 'warning' | 'success' | 'info';
+
+export interface NoticeProps extends Omit<React.ComponentPropsWithRef<'div'>, 'title'> {
+  tone?: NoticeTone;
+  icon?: React.ReactNode;
+  title?: React.ReactNode;
+  /** Buttons at the end of the box. */
+  actions?: React.ReactNode;
+}
+
+/** A tinted box with a tone edge: an error under a form, a warning above a list. Danger and warning are alerts. */
+export function Notice({ tone = 'info', icon, title, actions, className, children, role, ...rest }: NoticeProps) {
+  const alerting = tone === 'danger' || tone === 'warning';
+  return (
+    <div {...rest} role={role ?? (alerting ? 'alert' : 'status')} className={cx('notice', `notice-${tone}`, className)}>
+      {icon && <span aria-hidden="true" className="notice-icon flex">{icon}</span>}
+      <div className="min-w-0 flex-1">
+        {title && <p className="notice-title">{title}</p>}
+        {children}
+      </div>
+      {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
+    </div>
+  );
+}
+
+export type BadgeTone = Tone | 'neutral';
+
+export interface BadgeProps extends React.ComponentPropsWithRef<'span'> {
+  tone?: BadgeTone;
+  leading?: React.ReactNode;
+}
+
+/** A word that is not a button: a plan name, a state. Numbers use CountBadge. */
+export function Badge({ tone = 'neutral', leading, className, children, ...rest }: BadgeProps) {
+  return <span {...rest} className={cx('badge', `badge-${tone}`, className)}>{leading}{children}</span>;
+}
+
+export type IconTileTone = 'primary' | 'success' | 'warning' | 'danger' | 'neutral';
+
+export interface IconTileProps extends React.ComponentPropsWithRef<'span'> {
+  icon: React.ReactNode;
+  tone?: IconTileTone;
+  size?: 'sm' | 'md' | 'lg';
+  /** Names the tile for screen readers; without it the tile is decoration. */
+  label?: string;
+}
+
+/** An icon on a square tinted tile: dialog headers, app cards, empty states. */
+export function IconTile({ icon, tone = 'primary', size = 'md', label, className, ...rest }: IconTileProps) {
+  return (
+    <span
+      {...rest}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={cx('icon-tile', `icon-tile-${tone}`, size !== 'md' && `icon-tile-${size}`, className)}
+    >
+      {icon}
+    </span>
+  );
+}
+
+/* ── ColorSwatch, ColorPicker ────────────────────────────────────────────── */
+
+export interface ColorSwatchProps extends Omit<React.ComponentPropsWithRef<'button'>, 'color'> {
+  /** Any CSS colour; a token var(--imp-…) keeps it themed. */
+  color: string;
+  /** The colour's name, said by screen readers and shown as a tooltip. */
+  label: string;
+  selected?: boolean;
+}
+
+/** One colour to choose. Inside a ColorPicker it is a radio; alone it is a pressed button. */
+export function ColorSwatch({ color, label, selected = false, type = 'button', className, style, role, ...rest }: ColorSwatchProps) {
+  const radio = role === 'radio';
+  return (
+    <button
+      {...rest}
+      type={type}
+      role={role}
+      aria-label={label}
+      title={label}
+      aria-checked={radio ? selected : undefined}
+      aria-pressed={radio ? undefined : selected}
+      data-selected={selected || undefined}
+      className={cx('swatch', className)}
+      style={{ ...style, ['--swatch-color' as string]: color } as React.CSSProperties}
+    />
+  );
+}
+
+export interface ColorOption { value: string; color: string; label: string }
+
+export interface ColorPickerProps extends Omit<React.ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue'> {
+  colors: ColorOption[];
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** Names the group ("Board colour"). */
+  label: string;
+}
+
+/** A row of swatches with radio-group keys: arrows move and choose, Tab enters on the chosen one. */
+export function ColorPicker({ colors, value, defaultValue, onValueChange, label, className, onKeyDown, ...rest }: ColorPickerProps) {
+  const [current, setCurrent] = useControllable<string>(value, defaultValue ?? colors[0]?.value ?? '', onValueChange);
+  const focusIndex = Math.max(0, colors.findIndex(c => c.value === current));
+  return (
+    <div
+      {...rest}
+      role="radiogroup"
+      tabIndex={-1}
+      aria-label={label}
+      className={cx('flex flex-wrap items-center gap-2', className)}
+      onKeyDown={event => {
+        onKeyDown?.(event);
+        const next = moveFocus(event, '[role="radio"]');
+        const chosen = next?.getAttribute('data-value');
+        if (chosen != null) setCurrent(chosen);
+      }}
+    >
+      {colors.map((c, i) => (
+        <ColorSwatch
+          key={c.value}
+          role="radio"
+          data-value={c.value}
+          color={c.color}
+          label={c.label}
+          selected={c.value === current}
+          tabIndex={i === focusIndex ? 0 : -1}
+          onClick={() => setCurrent(c.value)}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ── Disclosure ──────────────────────────────────────────────────────────── */
+
+export interface DisclosureProps extends Omit<React.ComponentPropsWithRef<'div'>, 'title'> {
+  title: React.ReactNode;
+  /** Quiet text after the title (a count, a state). */
+  summary?: React.ReactNode;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+/** A header that folds what is under it (aria-expanded, the chevron turns when open). */
+export function Disclosure({ title, summary, open, defaultOpen = false, onOpenChange, className, children, ...rest }: DisclosureProps) {
+  const [isOpen, setOpen] = useControllable<boolean>(open, defaultOpen, onOpenChange);
+  const bodyId = useId();
+  return (
+    <div {...rest} className={cx('min-w-0', className)}>
+      <button type="button" className="disclosure-trigger" aria-expanded={isOpen} aria-controls={bodyId} onClick={() => setOpen(!isOpen)}>
+        <ChevronRight size={14} aria-hidden="true" className="disclosure-chevron" />
+        <span className="min-w-0 truncate text-sm font-medium">{title}</span>
+        {summary && <span className="ms-auto shrink-0 text-xs text-muted">{summary}</span>}
+      </button>
+      <div id={bodyId} hidden={!isOpen}>{children}</div>
+    </div>
+  );
 }

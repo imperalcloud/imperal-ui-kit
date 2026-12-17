@@ -271,5 +271,66 @@ interface EmptySlotProps extends React__default.ComponentPropsWithRef<'button'> 
 }
 /** A dashed "add one here" button in the place where the thing will be. */
 declare function EmptySlot({ leading, size, type, className, children, ...rest }: EmptySlotProps): React__default.JSX.Element;
+type NoticeTone = 'danger' | 'warning' | 'success' | 'info';
+interface NoticeProps extends Omit<React__default.ComponentPropsWithRef<'div'>, 'title'> {
+    tone?: NoticeTone;
+    icon?: React__default.ReactNode;
+    title?: React__default.ReactNode;
+    /** Buttons at the end of the box. */
+    actions?: React__default.ReactNode;
+}
+/** A tinted box with a tone edge: an error under a form, a warning above a list. Danger and warning are alerts. */
+declare function Notice({ tone, icon, title, actions, className, children, role, ...rest }: NoticeProps): React__default.JSX.Element;
+type BadgeTone = Tone | 'neutral';
+interface BadgeProps extends React__default.ComponentPropsWithRef<'span'> {
+    tone?: BadgeTone;
+    leading?: React__default.ReactNode;
+}
+/** A word that is not a button: a plan name, a state. Numbers use CountBadge. */
+declare function Badge({ tone, leading, className, children, ...rest }: BadgeProps): React__default.JSX.Element;
+type IconTileTone = 'primary' | 'success' | 'warning' | 'danger' | 'neutral';
+interface IconTileProps extends React__default.ComponentPropsWithRef<'span'> {
+    icon: React__default.ReactNode;
+    tone?: IconTileTone;
+    size?: 'sm' | 'md' | 'lg';
+    /** Names the tile for screen readers; without it the tile is decoration. */
+    label?: string;
+}
+/** An icon on a square tinted tile: dialog headers, app cards, empty states. */
+declare function IconTile({ icon, tone, size, label, className, ...rest }: IconTileProps): React__default.JSX.Element;
+interface ColorSwatchProps extends Omit<React__default.ComponentPropsWithRef<'button'>, 'color'> {
+    /** Any CSS colour; a token var(--imp-…) keeps it themed. */
+    color: string;
+    /** The colour's name, said by screen readers and shown as a tooltip. */
+    label: string;
+    selected?: boolean;
+}
+/** One colour to choose. Inside a ColorPicker it is a radio; alone it is a pressed button. */
+declare function ColorSwatch({ color, label, selected, type, className, style, role, ...rest }: ColorSwatchProps): React__default.JSX.Element;
+interface ColorOption {
+    value: string;
+    color: string;
+    label: string;
+}
+interface ColorPickerProps extends Omit<React__default.ComponentPropsWithRef<'div'>, 'onChange' | 'defaultValue'> {
+    colors: ColorOption[];
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    /** Names the group ("Board colour"). */
+    label: string;
+}
+/** A row of swatches with radio-group keys: arrows move and choose, Tab enters on the chosen one. */
+declare function ColorPicker({ colors, value, defaultValue, onValueChange, label, className, onKeyDown, ...rest }: ColorPickerProps): React__default.JSX.Element;
+interface DisclosureProps extends Omit<React__default.ComponentPropsWithRef<'div'>, 'title'> {
+    title: React__default.ReactNode;
+    /** Quiet text after the title (a count, a state). */
+    summary?: React__default.ReactNode;
+    open?: boolean;
+    defaultOpen?: boolean;
+    onOpenChange?: (open: boolean) => void;
+}
+/** A header that folds what is under it (aria-expanded, the chevron turns when open). */
+declare function Disclosure({ title, summary, open, defaultOpen, onOpenChange, className, children, ...rest }: DisclosureProps): React__default.JSX.Element;
 
-export { Button, type ButtonProps, type ButtonVariant, Checkbox, type CheckboxProps, Chip, type ChipProps, type ControlSize, CountBadge, type CountBadgeProps, EmptySlot, type EmptySlotProps, EmptyState, type EmptyStateProps, type FieldSize, IconButton, type IconButtonProps, Input, type InputProps, ListRow, type ListRowProps, Menu, type MenuAction, type MenuEntry, type MenuHeading, type MenuProps, Popover, type PopoverProps, type PopoverTriggerProps, RadioGroup, type RadioGroupProps, type RadioOption, type SegmentOption, SegmentedControl, type SegmentedControlProps, Select, type SelectOption, type SelectProps, Slider, type SliderProps, Switch, type SwitchProps, type TabItem, Tabs, type TabsProps, Textarea, type TextareaProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps };
+export { Badge, type BadgeProps, type BadgeTone, Button, type ButtonProps, type ButtonVariant, Checkbox, type CheckboxProps, Chip, type ChipProps, type ColorOption, ColorPicker, type ColorPickerProps, ColorSwatch, type ColorSwatchProps, type ControlSize, CountBadge, type CountBadgeProps, Disclosure, type DisclosureProps, EmptySlot, type EmptySlotProps, EmptyState, type EmptyStateProps, type FieldSize, IconButton, type IconButtonProps, IconTile, type IconTileProps, type IconTileTone, Input, type InputProps, ListRow, type ListRowProps, Menu, type MenuAction, type MenuEntry, type MenuHeading, type MenuProps, Notice, type NoticeProps, type NoticeTone, Popover, type PopoverProps, type PopoverTriggerProps, RadioGroup, type RadioGroupProps, type RadioOption, type SegmentOption, SegmentedControl, type SegmentedControlProps, Select, type SelectOption, type SelectProps, Slider, type SliderProps, Switch, type SwitchProps, type TabItem, Tabs, type TabsProps, Textarea, type TextareaProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps };

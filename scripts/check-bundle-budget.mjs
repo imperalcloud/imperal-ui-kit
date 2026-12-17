@@ -8,7 +8,9 @@ const exact = {
   // v0.7.0 (12-16): measured 118_033 at v0.6.0 -> 123_579 with the list/choice/menu; v0.8.0: 132_679 with the shell/work pieces lifted from the desktop, 144_908 once tokens v0.8.0 gave Tailwind the surface names (bg-app/60 etc.), 167_368 with sets 2-4 (sessions, security, BYOLLM, Start, rail, messages) - the desktop drops the same classes from its own CSS
   // roles in design-tokens v0.7.0 and the React SegmentedControl, Tabs, Chip, ListRow,
   // Popover, Menu, Tooltip, Toolbar, EmptyState and CountBadge; budget = that + ~3.5%.
-  'styles.css': 175_000,
+  // v0.9.0 (12-17): 175_184 with notice/badge/scrim/pane/icon-tile/swatch/disclosure/drop-target (tokens v0.9.0) -
+  // the desktop's last hand-written looks; budget = that + ~3.5%.
+  'styles.css': 181_000,
   'lazy.js': 8_000,
   'provider.js': 8_000,
 };
