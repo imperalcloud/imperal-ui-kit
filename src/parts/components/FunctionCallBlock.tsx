@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useStickToBottom } from '../lib/stickToBottom';
 import type { FilePlace } from '../types';
 import { fileChangesOf, stepKind } from '../lib/fileChanges';
@@ -30,6 +30,14 @@ export interface UnifiedFunctionCall {
   diff?: string;
   reasoning?: string;
   durationMs?: number;
+  /** fetches the call's arguments and output when they were not sent with the step; called once, on the first open */
+  loadDetails?: () => Promise<FunctionCallDetails>;
+}
+
+/** what loadDetails gives back; a missing field keeps what the call already carries */
+export interface FunctionCallDetails {
+  args?: Record<string, unknown>;
+  output?: string;
 }
 
 export interface ActivityGroupEntry {
@@ -51,6 +59,8 @@ export interface ActivityGroupEntry {
   reasoning?: string;
   durationMs?: number;
   timestamp?: number;
+  /** passed to the step's row as is: see UnifiedFunctionCall.loadDetails */
+  loadDetails?: () => Promise<FunctionCallDetails>;
 }
 
 function getToolIcon(toolName: string): React.ReactNode {
@@ -121,14 +131,41 @@ export const FunctionCallRow: React.FC<{
   stepIndex?: number;
 }> = ({ call, defaultOpen = false, terminal = false, stepIndex }) => {
   const [open, setOpen] = useState(defaultOpen);
+  // details on demand: the row asks once, on its first open, and holds the answer; the host only fetches
+  const [loaded, setLoaded] = useState<FunctionCallDetails | null>(null);
+  const [loadState, setLoadState] = useState<'idle' | 'loading' | 'failed'>('idle');
+  const asked = useRef(false);
+  const loadDetails = call.loadDetails;
+  useEffect(() => {
+    if (!open || !loadDetails || asked.current) return;
+    asked.current = true;
+    setLoadState('loading');
+    loadDetails().then(
+      (d) => { setLoaded(d || {}); setLoadState('idle'); },
+      () => setLoadState('failed'),
+    );
+  }, [open, loadDetails]);
+  const callArgs = loaded?.args ?? call.args;
+  const output = loaded?.output ?? call.output;
   const preview = extractToolPreview(call.tool, call.args, call.summary);
-  const cleanArgs = sanitizeArgsForDisplay(call.args);
+  const cleanArgs = sanitizeArgsForDisplay(callArgs);
   const reasoning =
     call.reasoning ||
-    (typeof call.args?.reasoning === 'string' ? call.args.reasoning.trim() : '');
-  const hasDetails = Boolean(cleanArgs || call.output || call.diff || reasoning);
+    (typeof callArgs?.reasoning === 'string' ? callArgs.reasoning.trim() : '');
+  const hasDetails = Boolean(cleanArgs || output || call.diff || reasoning || call.loadDetails);
   const running = call.ok === undefined;
   const dur = formatDuration(call.durationMs);
+  const loadLine =
+    loadState === 'loading' ? (
+      <div data-testid="function-call-details-loading" className="inline-flex items-center gap-1.5 text-muted">
+        <Loader2 className="h-3 w-3 animate-spin" />
+        {tx('functionCallBlock.details_loading')}
+      </div>
+    ) : loadState === 'failed' ? (
+      <div data-testid="function-call-details-failed" className="text-danger">
+        {tx('functionCallBlock.details_unavailable')}
+      </div>
+    ) : null;
 
   if (terminal) {
     return (
@@ -212,9 +249,10 @@ export const FunctionCallRow: React.FC<{
               </div>
             )}
 
-            {call.output && (
+            {loadLine}
+{output && (
               <pre className="p-2 rounded-md bg-panel/90 border border-hair font-mono text-[10.5px] text-muted overflow-x-auto whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
-                {call.output}
+                {output}
               </pre>
             )}
           </div>
@@ -320,13 +358,14 @@ export const FunctionCallRow: React.FC<{
             </div>
           )}
 
-          {call.output && (
+          {loadLine}
+{output && (
             <div className="flex flex-col gap-1">
               <div className="text-2xs font-semibold uppercase tracking-wider text-subtle">
                 {tx('functionCallBlock.output')}
               </div>
               <pre className="p-2 surface border font-mono text-xs text-muted overflow-x-auto whitespace-pre-wrap break-words max-h-56 overflow-y-auto">
-                {call.output}
+                {output}
               </pre>
             </div>
           )}
@@ -623,6 +662,7 @@ export const AgentActivityGroup: React.FC<{
                   diff: entry.diff,
                   reasoning: entry.reasoning,
                   durationMs: entry.durationMs,
+                  loadDetails: entry.loadDetails,
                 }}
                 terminal={isTerminal}
                 stepIndex={stepNum}

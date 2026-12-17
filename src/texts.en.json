@@ -179,6 +179,8 @@
   "functionCallBlock.call": "Call",
   "functionCallBlock.commands.one": "{count} command",
   "functionCallBlock.commands.other": "{count} commands",
+  "functionCallBlock.details_loading": "Loading the details",
+  "functionCallBlock.details_unavailable": "The details could not be loaded",
   "functionCallBlock.execution_trace": "Execution trace",
   "functionCallBlock.files_changed.one": "{count} file changed",
   "functionCallBlock.files_changed.other": "{count} files changed",
