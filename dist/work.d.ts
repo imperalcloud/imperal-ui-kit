@@ -964,6 +964,8 @@ interface ChatBubbleProps {
     radiusClass?: string;
     /** Webbee's avatar next to this bubble (the last of a run); the place is kept for the others */
     showAvatar?: boolean;
+    /** the assistant's own face in place of Webbee's (a white-label assistant); showAvatar still decides where */
+    avatar?: React__default.ReactNode;
     /** space between this bubble and the one before (a new speaker starts further away) */
     gapClass?: string;
     /** read-aloud: on when this bubble is being spoken */
@@ -1195,10 +1197,13 @@ declare const HiveHome: React__default.FC<{
     } | null;
 }>;
 
-/** Webbee's face next to her answers - the same in chats and in agent feeds (owner 12-12). */
+/** Webbee's face next to her answers - the same in chats and in agent feeds (owner 12-12). A white-label assistant
+ *  passes its own picture and name (2026-12-17: the panel shows a tenant's own assistant, never Webbee's face). */
 declare const WebbeeAvatar: React__default.FC<{
     size?: 'sm' | 'lg';
     pulsing?: boolean;
+    src?: string;
+    name?: string;
 }>;
 
 /**

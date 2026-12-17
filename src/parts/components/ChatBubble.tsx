@@ -18,6 +18,8 @@ export interface ChatBubbleProps {
   radiusClass?: string;
   /** Webbee's avatar next to this bubble (the last of a run); the place is kept for the others */
   showAvatar?: boolean;
+  /** the assistant's own face in place of Webbee's (a white-label assistant); showAvatar still decides where */
+  avatar?: React.ReactNode;
   /** space between this bubble and the one before (a new speaker starts further away) */
   gapClass?: string;
   /** read-aloud: on when this bubble is being spoken */
@@ -50,6 +52,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
   content,
   radiusClass,
   showAvatar = true,
+  avatar,
   gapClass = '',
   speaking = false,
   onSpeak,
@@ -76,7 +79,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
       {!isUser && (
         <div className={`${AVATAR_GUTTER} items-start pt-0.5`}>
           {/* beside the start of the answer, not under it by the time line (owner 12-14) */}
-          {showAvatar && <WebbeeAvatar size="sm" />}
+          {showAvatar && (avatar ?? <WebbeeAvatar size="sm" />)}
         </div>
       )}
 
