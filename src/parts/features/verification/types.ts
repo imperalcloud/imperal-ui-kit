@@ -76,6 +76,21 @@ export interface ActiveSession {
   expires_at?: number | string;
   is_current?: boolean;
   scopes?: string[];
+  /** this session's device key, as the gateway's session list gives it */
+  device_key?: SessionDeviceKey;
+}
+
+/**
+ * A session's device key (GET /v1/auth/sessions, per session). pending_id is set while the session
+ * asks to use a new key to approve actions. expires_in (seconds) is not in the list: only a host that
+ * knows it passes it, and only then the expiry shows.
+ */
+export interface SessionDeviceKey {
+  has_key?: boolean;
+  key_kind?: string;
+  device_name?: string;
+  pending_id?: string | null;
+  expires_in?: number;
 }
 
 export interface RevokeOthersResponse {

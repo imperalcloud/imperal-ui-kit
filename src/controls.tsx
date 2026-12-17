@@ -257,6 +257,15 @@ export function Checkbox({
 
 /* ── Switch ──────────────────────────────────────────────────────────────── */
 
+/** Colour of a switch that is on: warning for one that grants write rights, danger for destructive rights. */
+export type SwitchTone = 'primary' | 'warning' | 'danger';
+
+const SWITCH_ON_FILL: Record<SwitchTone, string> = {
+  primary: 'bg-primary',
+  warning: 'bg-warning-fill',
+  danger: 'bg-danger-fill',
+};
+
 export interface SwitchProps extends Omit<React.ComponentPropsWithRef<'button'>, 'onChange' | 'value' | 'defaultValue'> {
   checked?: boolean;
   defaultChecked?: boolean;
@@ -264,10 +273,12 @@ export interface SwitchProps extends Omit<React.ComponentPropsWithRef<'button'>,
   /** Visible text beside the switch. Without it, pass aria-label. */
   label?: React.ReactNode;
   size?: 'sm' | 'md';
+  /** Track colour when on. Default primary. */
+  tone?: SwitchTone;
 }
 
 export function Switch({
-  checked, defaultChecked = false, onCheckedChange, label, size = 'md',
+  checked, defaultChecked = false, onCheckedChange, label, size = 'md', tone = 'primary',
   disabled, className, id, onClick, ...rest
 }: SwitchProps) {
   const [on, setOn] = useControllable(checked, defaultChecked, onCheckedChange);
@@ -284,11 +295,12 @@ export function Switch({
       aria-labelledby={labelId}
       disabled={disabled}
       data-size={size}
+      data-tone={tone}
       onClick={(event) => { onClick?.(event); if (!event.defaultPrevented) setOn(!on); }}
       className={cx(
         'relative shrink-0 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--imp-color-focus-ring)] disabled:cursor-not-allowed disabled:opacity-55 motion-reduce:transition-none',
         small ? 'h-5 w-9' : 'h-6 w-11',
-        on ? 'bg-primary' : 'bg-raised',
+        on ? SWITCH_ON_FILL[tone] : 'bg-raised',
         !label && className,
       )}
     >

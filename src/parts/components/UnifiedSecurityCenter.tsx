@@ -1,5 +1,5 @@
 import { isLiveConfirmation } from '../features/verification/liveConfirmations';
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
@@ -9,7 +9,8 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import { UiAlert, type ResolvedLocale } from '../lib/ui-helpers';
+import { formatIsoShort, formatUnixRelative, UiAlert, type ResolvedLocale } from '../lib/ui-helpers';
+import { Button, Notice } from '../../controls';
 import { ApprovalsPanel } from '../features/verification/components/ApprovalsPanel';
 import { DeviceVerifyCard, type DeviceVerifyCardProps } from '../features/verification/components/DeviceVerifyCard';
 import { SessionsPanel } from '../features/verification/components/SessionsPanel';
@@ -59,7 +60,157 @@ export interface UnifiedSecurityCenterProps {
   canReleaseHere?: boolean;
   /** who asks to sign in with a device code (the host asks the gateway) */
   onLookupDeviceCode?: DeviceVerifyCardProps['onLookup'];
+  /** approves a session's pending device key (its device_key.pending_id); given, the card shows an Approve button */
+  onApproveDeviceKey?: (pendingId: string) => Promise<void>;
+  /** where a pending device key is approved when there is no onApproveDeviceKey (the panel's devices page) */
+  approveDeviceKeyHref?: string;
 }
+
+/** A session asking to use a new device key, with its pending id. */
+interface DeviceKeyRequest {
+  session: ActiveSession;
+  pendingId: string;
+}
+
+function deviceKeyRequests(sessions: ActiveSession[]): DeviceKeyRequest[] {
+  const out: DeviceKeyRequest[] = [];
+  for (const session of sessions) {
+    const pendingId = session.device_key?.pending_id;
+    if (pendingId) out.push({ session, pendingId });
+  }
+  return out;
+}
+
+interface DeviceKeyRequestCardProps {
+  request: DeviceKeyRequest;
+  busy: boolean;
+  error?: string;
+  onApprove?: (pendingId: string) => void;
+  approveHref?: string;
+  onOpenExternalUrl?: (url: string) => void | Promise<void>;
+}
+
+/** When a sign-in started, in the same form as the session list's times. */
+function formatSignInTime(value: number | string | undefined): string | null {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return formatUnixRelative(value > 1e12 ? Math.floor(value / 1000) : value);
+  }
+  if (typeof value === 'string' && value.trim()) return formatIsoShort(value);
+  return null;
+}
+
+/**
+ * One session asking to use a new device key to approve actions. The device name is the client's own
+ * word, so the card says so and shows beside it what the client cannot choose: this device or another,
+ * the address, when the sign-in started, the platform. Approving here takes two presses.
+ */
+const DeviceKeyRequestCard: React.FC<DeviceKeyRequestCardProps> = ({
+  request,
+  busy,
+  error,
+  onApprove,
+  approveHref,
+  onOpenExternalUrl,
+}) => {
+  const [confirming, setConfirming] = useState(false);
+  const { session, pendingId } = request;
+  const key = session.device_key ?? {};
+  const device = key.device_name || session.device_name;
+  const title = device
+    ? tx('unifiedSecurityCenter.device_key_request', { device })
+    : tx('unifiedSecurityCenter.device_key_request_unnamed');
+  const signedIn = formatSignInTime(session.created_at);
+  const facts = [
+    session.is_current ? tx('unifiedSecurityCenter.device_key_this_device') : tx('unifiedSecurityCenter.device_key_another_device'),
+    session.ip_address ? tx('unifiedSecurityCenter.device_key_address', { ip: session.ip_address }) : null,
+    signedIn ? tx('unifiedSecurityCenter.device_key_signed_in', { time: signedIn }) : null,
+    session.platform || session.surface || null,
+  ].filter(Boolean).join(' · ');
+  const expiresIn = typeof key.expires_in === 'number' && key.expires_in > 0 ? key.expires_in : null;
+  const details = [
+    key.key_kind ? tx('unifiedSecurityCenter.device_key_kind', { kind: key.key_kind }) : null,
+    expiresIn !== null ? tx('unifiedSecurityCenter.device_key_expires', { minutes: Math.ceil(expiresIn / 60) }) : null,
+  ].filter(Boolean).join(' - ');
+
+  let action: React.ReactNode = null;
+  if (onApprove && !confirming) {
+    action = (
+      <Button
+        variant="primary"
+        size="sm"
+        data-testid={`device-key-approve-${pendingId}`}
+        onClick={() => setConfirming(true)}
+      >
+        {tx('unifiedSecurityCenter.approve_device_key')}
+      </Button>
+    );
+  } else if (!onApprove && approveHref) {
+    action = (
+      <a
+        href={approveHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-size="sm"
+        data-testid={`device-key-open-panel-${pendingId}`}
+        title={tx('unifiedSecurityCenter.approve_device_key_in_panel_hint')}
+        className="button-base button-secondary"
+        onClick={(event) => {
+          if (!onOpenExternalUrl) return;
+          event.preventDefault();
+          void onOpenExternalUrl(approveHref);
+        }}
+      >
+        <span>{tx('unifiedSecurityCenter.approve_device_key_in_panel')}</span>
+        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+      </a>
+    );
+  }
+
+  return (
+    <Notice
+      tone="warning"
+      role="group"
+      aria-label={title}
+      data-testid={`device-key-request-${pendingId}`}
+      icon={<KeyRound className="h-4 w-4" aria-hidden="true" />}
+      title={title}
+      actions={action}
+    >
+      <p className="text-xs text-body" data-testid={`device-key-facts-${pendingId}`}>{facts}</p>
+      {details && <p className="text-xs text-muted">{details}</p>}
+      {onApprove && confirming && (
+        <div className="mt-2 flex flex-col gap-2" data-testid={`device-key-confirm-${pendingId}`}>
+          <p className="text-xs font-medium text-body">{tx('unifiedSecurityCenter.device_key_confirm')}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="primary"
+              size="sm"
+              loading={busy}
+              data-testid={`device-key-confirm-yes-${pendingId}`}
+              onClick={() => onApprove(pendingId)}
+            >
+              {tx('unifiedSecurityCenter.device_key_confirm_yes')}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              data-testid={`device-key-confirm-cancel-${pendingId}`}
+              onClick={() => setConfirming(false)}
+            >
+              {tx('unifiedSecurityCenter.device_key_confirm_cancel')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {error && (
+        <div className="mt-2">
+          <UiAlert variant="error" message={error} />
+        </div>
+      )}
+    </Notice>
+  );
+};
 
 /**
  * UnifiedSecurityCenter — Canonical, purely presentational Security & Trust entry point
@@ -93,6 +244,8 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
   onRevokeOtherSessions,
   onOpenExternalUrl,
   onOpenDevicesSettings,
+  onApproveDeviceKey,
+  approveDeviceKeyHref,
   className = '',
 }) => {
   const isSheet = variant === 'sheet';
@@ -118,7 +271,33 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
     [errors]
   );
 
-  const pendingCount = pendingConfirmations.length;
+  const keyRequests = useMemo(() => deviceKeyRequests(sessions), [sessions]);
+  const [approvingKeyId, setApprovingKeyId] = useState<string | null>(null);
+  const [keyErrors, setKeyErrors] = useState<Record<string, string>>({});
+
+  const approveDeviceKey = useCallback(
+    async (pendingId: string) => {
+      if (!onApproveDeviceKey) return;
+      setApprovingKeyId(pendingId);
+      setKeyErrors((prev) => {
+        const next = { ...prev };
+        delete next[pendingId];
+        return next;
+      });
+      try {
+        await onApproveDeviceKey(pendingId);
+      } catch (err) {
+        const message = err instanceof Error && err.message ? err.message : tx('unifiedSecurityCenter.approve_device_key_failed');
+        setKeyErrors((prev) => ({ ...prev, [pendingId]: message }));
+      } finally {
+        setApprovingKeyId((current) => (current === pendingId ? null : current));
+      }
+    },
+    [onApproveDeviceKey]
+  );
+
+  // a session asking for a new device key waits on the person like a confirmation does
+  const pendingCount = pendingConfirmations.length + keyRequests.length;
   const currentSession = useMemo(() => sessions.find((s) => s.is_current) ?? null, [sessions]);
 
   const tabs: Array<{
@@ -268,6 +447,22 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
 
       {/* Active Security Pillar */}
       <div className="min-w-0 max-w-full">
+        {activeTab === 'approvals' && keyRequests.length > 0 && (
+          <div className="mb-3 space-y-2" data-testid="device-key-requests">
+            {keyRequests.map((request) => (
+              <DeviceKeyRequestCard
+                key={request.pendingId}
+                request={request}
+                busy={approvingKeyId === request.pendingId}
+                error={keyErrors[request.pendingId]}
+                onApprove={onApproveDeviceKey ? (id) => void approveDeviceKey(id) : undefined}
+                approveHref={approveDeviceKeyHref}
+                onOpenExternalUrl={onOpenExternalUrl}
+              />
+            ))}
+          </div>
+        )}
+
         {activeTab === 'approvals' && (
           <ApprovalsPanel
             gates={confirmations}

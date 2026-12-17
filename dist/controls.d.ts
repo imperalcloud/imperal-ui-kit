@@ -87,6 +87,8 @@ interface CheckboxProps extends Omit<React__default.ComponentPropsWithRef<'input
     onCheckedChange?: (checked: boolean) => void;
 }
 declare function Checkbox({ label, description, indeterminate, invalid, onChange, onCheckedChange, ref, id, className, disabled, ...rest }: CheckboxProps): React__default.JSX.Element;
+/** Colour of a switch that is on: warning for one that grants write rights, danger for destructive rights. */
+type SwitchTone = 'primary' | 'warning' | 'danger';
 interface SwitchProps extends Omit<React__default.ComponentPropsWithRef<'button'>, 'onChange' | 'value' | 'defaultValue'> {
     checked?: boolean;
     defaultChecked?: boolean;
@@ -94,8 +96,10 @@ interface SwitchProps extends Omit<React__default.ComponentPropsWithRef<'button'
     /** Visible text beside the switch. Without it, pass aria-label. */
     label?: React__default.ReactNode;
     size?: 'sm' | 'md';
+    /** Track colour when on. Default primary. */
+    tone?: SwitchTone;
 }
-declare function Switch({ checked, defaultChecked, onCheckedChange, label, size, disabled, className, id, onClick, ...rest }: SwitchProps): React__default.JSX.Element;
+declare function Switch({ checked, defaultChecked, onCheckedChange, label, size, tone, disabled, className, id, onClick, ...rest }: SwitchProps): React__default.JSX.Element;
 interface RadioOption {
     value: string;
     label: React__default.ReactNode;
@@ -333,4 +337,4 @@ interface DisclosureProps extends Omit<React__default.ComponentPropsWithRef<'div
 /** A header that folds what is under it (aria-expanded, the chevron turns when open). */
 declare function Disclosure({ title, summary, open, defaultOpen, onOpenChange, className, children, ...rest }: DisclosureProps): React__default.JSX.Element;
 
-export { Badge, type BadgeProps, type BadgeTone, Button, type ButtonProps, type ButtonVariant, Checkbox, type CheckboxProps, Chip, type ChipProps, type ColorOption, ColorPicker, type ColorPickerProps, ColorSwatch, type ColorSwatchProps, type ControlSize, CountBadge, type CountBadgeProps, Disclosure, type DisclosureProps, EmptySlot, type EmptySlotProps, EmptyState, type EmptyStateProps, type FieldSize, IconButton, type IconButtonProps, IconTile, type IconTileProps, type IconTileTone, Input, type InputProps, ListRow, type ListRowProps, Menu, type MenuAction, type MenuEntry, type MenuHeading, type MenuProps, Notice, type NoticeProps, type NoticeTone, Popover, type PopoverProps, type PopoverTriggerProps, RadioGroup, type RadioGroupProps, type RadioOption, type SegmentOption, SegmentedControl, type SegmentedControlProps, Select, type SelectOption, type SelectProps, Slider, type SliderProps, Switch, type SwitchProps, type TabItem, Tabs, type TabsProps, Textarea, type TextareaProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps };
+export { Badge, type BadgeProps, type BadgeTone, Button, type ButtonProps, type ButtonVariant, Checkbox, type CheckboxProps, Chip, type ChipProps, type ColorOption, ColorPicker, type ColorPickerProps, ColorSwatch, type ColorSwatchProps, type ControlSize, CountBadge, type CountBadgeProps, Disclosure, type DisclosureProps, EmptySlot, type EmptySlotProps, EmptyState, type EmptyStateProps, type FieldSize, IconButton, type IconButtonProps, IconTile, type IconTileProps, type IconTileTone, Input, type InputProps, ListRow, type ListRowProps, Menu, type MenuAction, type MenuEntry, type MenuHeading, type MenuProps, Notice, type NoticeProps, type NoticeTone, Popover, type PopoverProps, type PopoverTriggerProps, RadioGroup, type RadioGroupProps, type RadioOption, type SegmentOption, SegmentedControl, type SegmentedControlProps, Select, type SelectOption, type SelectProps, Slider, type SliderProps, Switch, type SwitchProps, type SwitchTone, type TabItem, Tabs, type TabsProps, Textarea, type TextareaProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps };
