@@ -34,6 +34,8 @@ export interface ApprovalsPanelProps {
   children?: React.ReactNode;
   /** how many of them there are: counted in the badge, and the empty state shows only when this and the gates are 0 */
   extraCount?: number;
+  /** something else stands in the list (a decision's result line): no empty state under it */
+  hideEmpty?: boolean;
 }
 
 interface GateFeedback {
@@ -55,6 +57,7 @@ export const ApprovalsPanel: React.FC<ApprovalsPanelProps> = ({
   onOpenExternalUrl,
   children,
   extraCount = 0,
+  hideEmpty = false,
 }) => {
   const [feedback, setFeedback] = useState<GateFeedback | null>(null);
 
@@ -211,7 +214,7 @@ export const ApprovalsPanel: React.FC<ApprovalsPanelProps> = ({
 
       <div className="mt-4 space-y-3">
         {children}
-        {gates.length === 0 && extraCount > 0 ? null : gates.length === 0 ? (
+        {gates.length === 0 && (extraCount > 0 || hideEmpty) ? null : gates.length === 0 ? (
           <div className="rounded-[var(--imp-radius-md)] border border-dashed border-hair bg-app/50 py-2">
             <UiEmpty title={copy.emptyTitle} description={copy.emptyDesc} />
           </div>

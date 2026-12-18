@@ -473,6 +473,30 @@ const DeviceKeyRequestCard: React.FC<DeviceKeyRequestCardProps> = ({
   );
 };
 
+/** How long the result line of a decision stays in place of its card. */
+export const OUTCOME_MS = 6000;
+
+interface DecisionOutcome {
+  kind: 'signin' | 'key';
+  id: string;
+  decision: 'approved' | 'denied';
+  device: string;
+}
+
+function outcomeText(o: DecisionOutcome): string {
+  const device = o.device.trim().slice(0, 40);
+  if (o.kind === 'signin') {
+    if (o.decision === 'approved') {
+      return device ? tx('unifiedSecurityCenter.sign_in_approved', { device }) : tx('unifiedSecurityCenter.sign_in_approved_unnamed');
+    }
+    return device ? tx('unifiedSecurityCenter.sign_in_denied', { device }) : tx('unifiedSecurityCenter.sign_in_denied_unnamed');
+  }
+  if (o.decision === 'approved') {
+    return device ? tx('unifiedSecurityCenter.device_key_approved', { device }) : tx('unifiedSecurityCenter.device_key_approved_unnamed');
+  }
+  return device ? tx('unifiedSecurityCenter.device_key_denied', { device }) : tx('unifiedSecurityCenter.device_key_denied_unnamed');
+}
+
 /**
  * UnifiedSecurityCenter — Canonical, purely presentational Security & Trust entry point
  * shared across Desktop Header Tray, Imperal Panel, and Mobile Bottom Sheet (`@imperal/ui-kit`-ready).
@@ -539,6 +563,28 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
   );
 
   const keyRequests = useMemo(() => deviceKeyRequests(sessions), [sessions]);
+  // what the person just decided: a short line in place of the card for OUTCOME_MS, even after the host drops the
+  // request; a decided request never shows its card again (a host list read before the close cannot bring it back)
+  const [outcomes, setOutcomes] = useState<DecisionOutcome[]>([]);
+  const outcomeTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  useEffect(() => () => Object.values(outcomeTimers.current).forEach(clearTimeout), []);
+  const recordOutcome = useCallback((outcome: DecisionOutcome) => {
+    const key = `${outcome.kind}:${outcome.id}`;
+    setOutcomes((prev) => [...prev.filter((o) => `${o.kind}:${o.id}` !== key), outcome]);
+    clearTimeout(outcomeTimers.current[key]);
+    outcomeTimers.current[key] = setTimeout(() => {
+      setOutcomes((prev) => prev.filter((o) => `${o.kind}:${o.id}` !== key));
+      delete outcomeTimers.current[key];
+    }, OUTCOME_MS);
+  }, []);
+  const decided = useMemo(() => new Set(outcomes.map((o) => `${o.kind}:${o.id}`)), [outcomes]);
+  const keyDevice = useCallback(
+    (id: string) => {
+      const r = keyRequests.find((k) => k.pendingId === id);
+      return r?.session.device_key?.device_name || r?.session.device_name || '';
+    },
+    [keyRequests]
+  );
   const [approvingKeyId, setApprovingKeyId] = useState<string | null>(null);
   const [keyErrors, setKeyErrors] = useState<Record<string, string>>({});
 
@@ -553,6 +599,7 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
       });
       try {
         await onApproveDeviceKey(pendingId);
+        recordOutcome({ kind: 'key', id: pendingId, decision: 'approved', device: keyDevice(pendingId) });
       } catch (err) {
         const message = err instanceof Error && err.message ? err.message : tx('unifiedSecurityCenter.approve_device_key_failed');
         setKeyErrors((prev) => ({ ...prev, [pendingId]: message }));
@@ -560,7 +607,7 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
         setApprovingKeyId((current) => (current === pendingId ? null : current));
       }
     },
-    [onApproveDeviceKey]
+    [onApproveDeviceKey, recordOutcome, keyDevice]
   );
 
   const [denyingKeyId, setDenyingKeyId] = useState<string | null>(null);
@@ -577,6 +624,7 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
       });
       try {
         await onDenyDeviceKey(pendingId);
+        recordOutcome({ kind: 'key', id: pendingId, decision: 'denied', device: keyDevice(pendingId) });
       } catch (err) {
         const message = err instanceof Error && err.message ? err.message : tx('unifiedSecurityCenter.deny_device_key_failed');
         setKeyDenyErrors((prev) => ({ ...prev, [pendingId]: message }));
@@ -584,14 +632,31 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
         setDenyingKeyId((current) => (current === pendingId ? null : current));
       }
     },
-    [onDenyDeviceKey]
+    [onDenyDeviceKey, recordOutcome, keyDevice]
   );
 
+
   // the requests still open now; each card also drops itself when its time runs out
-  const openSignInRequests = liveSignInRequests(signInRequests, Date.now());
+  const openSignInRequests = liveSignInRequests(signInRequests, Date.now()).filter(
+    (r) => !decided.has(`signin:${r.request_id}`)
+  );
+  const signInDevice = (id: string) => signInRequests?.find((r) => r.request_id === id)?.device_name || '';
+  const approveSignIn = onApproveSignInRequest
+    ? async (id: string, code: string) => {
+        await onApproveSignInRequest(id, code);
+        recordOutcome({ kind: 'signin', id, decision: 'approved', device: signInDevice(id) });
+      }
+    : undefined;
+  const denySignIn = onDenySignInRequest
+    ? async (id: string) => {
+        await onDenySignInRequest(id);
+        recordOutcome({ kind: 'signin', id, decision: 'denied', device: signInDevice(id) });
+      }
+    : undefined;
+  const openKeyRequests = keyRequests.filter((r) => !decided.has(`key:${r.pendingId}`));
 
   // a sign-in request and a session asking for a new device key wait on the person like a confirmation does
-  const pendingCount = pendingConfirmations.length + openSignInRequests.length + keyRequests.length;
+  const pendingCount = pendingConfirmations.length + openSignInRequests.length + openKeyRequests.length;
   const currentSession = useMemo(() => sessions.find((s) => s.is_current) ?? null, [sessions]);
 
   const tabs: Array<{
@@ -753,24 +818,38 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
             onDecide={onDecideConfirmation}
             onOpenExternalUrl={onOpenExternalUrl}
             canReleaseHere={canReleaseHere}
-            extraCount={openSignInRequests.length + keyRequests.length}
+            extraCount={openSignInRequests.length + openKeyRequests.length}
+            hideEmpty={outcomes.length > 0}
           >
+            {outcomes.length > 0 && (
+              <div className="space-y-2" data-testid="decision-outcomes">
+                {outcomes.map((o) => (
+                  <Notice
+                    key={`${o.kind}:${o.id}`}
+                    tone={o.decision === 'approved' ? 'success' : 'info'}
+                    data-testid={`decision-outcome-${o.id}`}
+                    icon={o.decision === 'approved' ? <CheckCircle2 className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
+                    title={outcomeText(o)}
+                  />
+                ))}
+              </div>
+            )}
             {openSignInRequests.length > 0 && (
               <div className="space-y-2" data-testid="sign-in-requests">
                 {openSignInRequests.map((request) => (
                   <SignInRequestCard
                     key={request.request_id}
                     request={request}
-                    onApprove={onApproveSignInRequest}
-                    onDeny={onDenySignInRequest}
+                    onApprove={approveSignIn}
+                    onDeny={denySignIn}
                   />
                 ))}
               </div>
             )}
 
-            {keyRequests.length > 0 && (
+            {openKeyRequests.length > 0 && (
               <div className="space-y-2" data-testid="device-key-requests">
-                {keyRequests.map((request) => (
+                {openKeyRequests.map((request) => (
                   <DeviceKeyRequestCard
                     key={request.pendingId}
                     request={request}

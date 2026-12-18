@@ -97,7 +97,9 @@ describe('a pending device key in the security center (0.10.0)', () => {
     expect(onApproveDeviceKey).toHaveBeenCalledWith('pk-1');
     expect(yes.getAttribute('aria-busy')).toBe('true');
     await act(async () => { finish(); });
-    expect(yes.getAttribute('aria-busy')).toBeNull();
+    // 0.11.2: the decided key's card gives way to its result line
+    expect(screen.queryByTestId('device-key-request-pk-1')).toBeNull();
+    expect(screen.getByTestId('decision-outcome-pk-1').textContent).toContain('Key approved');
   });
 
   it('shows the error when approving fails', async () => {

@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  OUTCOME_MS,
   SignInRequestCard,
   UnifiedSecurityCenter,
   type SignInRequest,
@@ -163,6 +164,8 @@ describe('sign-in requests in the security center (0.11.0)', () => {
     fireEvent.change(screen.getByLabelText('Code shown on the new computer'), { target: { value: 'QWER-TYUI' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Approve the sign-in' })); });
     expect(onApproveSignInRequest).toHaveBeenCalledWith('sr-1', 'QWER-TYUI');
+    cleanup();
+    renderCenter([], { signInRequests: [request], onApproveSignInRequest, onDenySignInRequest });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Deny the sign-in' })); });
     expect(onDenySignInRequest).toHaveBeenCalledWith('sr-1');
   });
@@ -209,7 +212,9 @@ describe('denying a pending device key (0.11.0)', () => {
     expect(onDenyDeviceKey).toHaveBeenCalledWith('pk-1');
     expect(yes.getAttribute('aria-busy')).toBe('true');
     await act(async () => { finish(); });
-    expect(yes.getAttribute('aria-busy')).toBeNull();
+    // 0.11.2: the decided key's card gives way to its result line
+    expect(screen.queryByTestId('device-key-request-pk-1')).toBeNull();
+    expect(screen.getByTestId('decision-outcome-pk-1').textContent).toContain('Key denied');
   });
 
   it('shows the error when denying fails', async () => {
@@ -224,5 +229,42 @@ describe('denying a pending device key (0.11.0)', () => {
     renderCenter([pending], { onApproveDeviceKey: vi.fn(async () => {}) });
     expect(screen.queryByRole('button', { name: 'Deny the new device key' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Approve the new device key' })).toBeTruthy();
+  });
+});
+
+describe('the result of a decision stays in place of the card (0.11.2)', () => {
+  it('shows "approved" for a while, keeps the card away even if the host still lists the request, and does not count it', async () => {
+    vi.useFakeTimers();
+    try {
+      const onApproveSignInRequest = vi.fn(async () => {});
+      renderCenter([], { signInRequests: [request], onApproveSignInRequest });
+      fireEvent.change(screen.getByLabelText('Code shown on the new computer'), { target: { value: 'QWER-TYUI' } });
+      await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Approve the sign-in' })); });
+      const line = screen.getByTestId('decision-outcome-sr-1');
+      expect(line.textContent).toContain('Sign-in approved');
+      expect(screen.queryByTestId('sign-in-request-sr-1')).toBeNull();
+      expect(screen.queryByText('No pending approvals')).toBeNull();
+      expect(screen.getByTestId('security-clear-pill')).toBeTruthy();
+      await act(async () => { vi.advanceTimersByTime(OUTCOME_MS + 10); });
+      expect(screen.queryByTestId('decision-outcome-sr-1')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows "denied" after a deny', async () => {
+    const onDenySignInRequest = vi.fn(async () => {});
+    renderCenter([], { signInRequests: [request], onApproveSignInRequest: vi.fn(async () => {}), onDenySignInRequest });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Deny the sign-in' })); });
+    expect(screen.getByTestId('decision-outcome-sr-1').textContent).toContain('Sign-in denied');
+  });
+
+  it('a failed approve leaves the card and its error, no result line', async () => {
+    const onApproveSignInRequest = vi.fn(async () => { throw new Error('boom'); });
+    renderCenter([], { signInRequests: [request], onApproveSignInRequest });
+    fireEvent.change(screen.getByLabelText('Code shown on the new computer'), { target: { value: 'QWER-TYUI' } });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Approve the sign-in' })); });
+    expect(screen.queryByTestId('decision-outcome-sr-1')).toBeNull();
+    expect(screen.getByTestId('sign-in-request-sr-1')).toBeTruthy();
   });
 });
