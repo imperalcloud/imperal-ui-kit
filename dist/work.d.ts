@@ -990,6 +990,10 @@ interface ApprovalsPanelProps {
         error?: string;
     }>;
     onOpenExternalUrl?: (url: string) => void | Promise<void>;
+    /** other things waiting on the person (sign-in requests, new device keys), shown first as items of this block */
+    children?: React__default.ReactNode;
+    /** how many of them there are: counted in the badge, and the empty state shows only when this and the gates are 0 */
+    extraCount?: number;
 }
 declare const ApprovalsPanel: React__default.FC<ApprovalsPanelProps>;
 

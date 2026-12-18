@@ -30,6 +30,10 @@ export interface ApprovalsPanelProps {
     decision: GateDecision
   ) => Promise<{ ok: boolean; panelOnly?: boolean; alreadyResolved?: boolean; error?: string }>;
   onOpenExternalUrl?: (url: string) => void | Promise<void>;
+  /** other things waiting on the person (sign-in requests, new device keys), shown first as items of this block */
+  children?: React.ReactNode;
+  /** how many of them there are: counted in the badge, and the empty state shows only when this and the gates are 0 */
+  extraCount?: number;
 }
 
 interface GateFeedback {
@@ -49,6 +53,8 @@ export const ApprovalsPanel: React.FC<ApprovalsPanelProps> = ({
   compact = false,
   onDecide,
   onOpenExternalUrl,
+  children,
+  extraCount = 0,
 }) => {
   const [feedback, setFeedback] = useState<GateFeedback | null>(null);
 
@@ -146,9 +152,9 @@ export const ApprovalsPanel: React.FC<ApprovalsPanelProps> = ({
               <h2 className="text-sm font-semibold text-body">
                 {copy.title}
               </h2>
-              {pendingGates.length > 0 && (
+              {pendingGates.length + extraCount > 0 && (
                 <UiBadge
-                  label={String(pendingGates.length)}
+                  label={String(pendingGates.length + extraCount)}
                   variant="warning"
                   size="sm"
                   dot
@@ -204,7 +210,8 @@ export const ApprovalsPanel: React.FC<ApprovalsPanelProps> = ({
       )}
 
       <div className="mt-4 space-y-3">
-        {gates.length === 0 ? (
+        {children}
+        {gates.length === 0 && extraCount > 0 ? null : gates.length === 0 ? (
           <div className="rounded-[var(--imp-radius-md)] border border-dashed border-hair bg-app/50 py-2">
             <UiEmpty title={copy.emptyTitle} description={copy.emptyDesc} />
           </div>

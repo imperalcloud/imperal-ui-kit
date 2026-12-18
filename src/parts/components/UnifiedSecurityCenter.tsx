@@ -742,38 +742,6 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
 
       {/* Active Security Pillar */}
       <div className="min-w-0 max-w-full">
-        {activeTab === 'approvals' && openSignInRequests.length > 0 && (
-          <div className="mb-3 space-y-2" data-testid="sign-in-requests">
-            {openSignInRequests.map((request) => (
-              <SignInRequestCard
-                key={request.request_id}
-                request={request}
-                onApprove={onApproveSignInRequest}
-                onDeny={onDenySignInRequest}
-              />
-            ))}
-          </div>
-        )}
-
-        {activeTab === 'approvals' && keyRequests.length > 0 && (
-          <div className="mb-3 space-y-2" data-testid="device-key-requests">
-            {keyRequests.map((request) => (
-              <DeviceKeyRequestCard
-                key={request.pendingId}
-                request={request}
-                busy={approvingKeyId === request.pendingId}
-                error={keyErrors[request.pendingId]}
-                onApprove={onApproveDeviceKey ? (id) => void approveDeviceKey(id) : undefined}
-                denying={denyingKeyId === request.pendingId}
-                denyError={keyDenyErrors[request.pendingId]}
-                onDeny={onDenyDeviceKey ? (id) => void denyDeviceKey(id) : undefined}
-                approveHref={approveDeviceKeyHref}
-                onOpenExternalUrl={onOpenExternalUrl}
-              />
-            ))}
-          </div>
-        )}
-
         {activeTab === 'approvals' && (
           <ApprovalsPanel
             gates={confirmations}
@@ -785,7 +753,40 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
             onDecide={onDecideConfirmation}
             onOpenExternalUrl={onOpenExternalUrl}
             canReleaseHere={canReleaseHere}
-          />
+            extraCount={openSignInRequests.length + keyRequests.length}
+          >
+            {openSignInRequests.length > 0 && (
+              <div className="space-y-2" data-testid="sign-in-requests">
+                {openSignInRequests.map((request) => (
+                  <SignInRequestCard
+                    key={request.request_id}
+                    request={request}
+                    onApprove={onApproveSignInRequest}
+                    onDeny={onDenySignInRequest}
+                  />
+                ))}
+              </div>
+            )}
+
+            {keyRequests.length > 0 && (
+              <div className="space-y-2" data-testid="device-key-requests">
+                {keyRequests.map((request) => (
+                  <DeviceKeyRequestCard
+                    key={request.pendingId}
+                    request={request}
+                    busy={approvingKeyId === request.pendingId}
+                    error={keyErrors[request.pendingId]}
+                    onApprove={onApproveDeviceKey ? (id) => void approveDeviceKey(id) : undefined}
+                    denying={denyingKeyId === request.pendingId}
+                    denyError={keyDenyErrors[request.pendingId]}
+                    onDeny={onDenyDeviceKey ? (id) => void denyDeviceKey(id) : undefined}
+                    approveHref={approveDeviceKeyHref}
+                    onOpenExternalUrl={onOpenExternalUrl}
+                  />
+                ))}
+              </div>
+            )}
+          </ApprovalsPanel>
         )}
 
         {activeTab === 'device' && (

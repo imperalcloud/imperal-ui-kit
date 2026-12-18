@@ -171,6 +171,16 @@ describe('sign-in requests in the security center (0.11.0)', () => {
     renderCenter([], { signInRequests: [] });
     expect(screen.queryByTestId('sign-in-requests')).toBeNull();
     expect(screen.getByTestId('security-clear-pill')).toBeTruthy();
+    expect(screen.getByText('No pending approvals')).toBeTruthy();
+  });
+
+  it('shows a sign-in request and a waiting key INSIDE the approvals block, with no empty state (0.11.1)', () => {
+    const keySession: ActiveSession = { session_id: 's1', device_key: { pending_id: 'pk-1' } };
+    renderCenter([keySession], { signInRequests: [request], onApproveSignInRequest: vi.fn(async () => {}) });
+    const panel = screen.getByTestId('approvals-panel');
+    expect(panel.contains(screen.getByTestId('sign-in-request-sr-1'))).toBe(true);
+    expect(panel.contains(screen.getByTestId('device-key-request-pk-1'))).toBe(true);
+    expect(screen.queryByText('No pending approvals')).toBeNull();
   });
 });
 
