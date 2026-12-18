@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { useImperalScopeWarning } from '../../scopeCheck';
 import { LayoutDashboard } from 'lucide-react';
 import { ImperalLogo } from './BrandIcons';
 import { RailTooltip } from './RailTooltip';
@@ -27,8 +28,12 @@ export interface NavRailProps {
  * The rail as in the Panel (owner 12-16): Home on top, then only the apps pinned by hand, Start at the bottom.
  * Presentational (kit-ready, owner 12-16 "one ecosystem"): the host says what is pinned and what each press does.
  */
-export const NavRail: React.FC<NavRailProps> = ({ pinnedApps, activeAppId = null, startOpen, startShortcut, onHome, onOpenApp, onToggleStart, startMark, startLabel }) => (
+export const NavRail: React.FC<NavRailProps> = ({ pinnedApps, activeAppId = null, startOpen, startShortcut, onHome, onOpenApp, onToggleStart, startMark, startLabel }) => {
+  const rootRef = useRef<HTMLElement>(null);
+  useImperalScopeWarning(rootRef);
+  return (
   <nav
+    ref={rootRef}
     aria-label={tx('nav.section_space')}
     data-compact-sidebar="true"
     className="flex flex-col justify-between items-center h-full min-h-0 w-full gap-2 py-0.5"
@@ -135,4 +140,5 @@ export const NavRail: React.FC<NavRailProps> = ({ pinnedApps, activeAppId = null
       </RailTooltip>
     </div>
   </nav>
-);
+  );
+};

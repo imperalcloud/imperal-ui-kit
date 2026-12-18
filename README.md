@@ -33,10 +33,23 @@ Apps built with [`imperal-sdk`](https://github.com/imperalcloud/imperal-sdk) and
 Install a tagged release straight from this repository:
 
 ```bash
-npm install "git+https://github.com/imperalcloud/imperal-ui-kit.git#v0.10.0"
+npm install "git+https://github.com/imperalcloud/imperal-ui-kit.git#v0.11.0"
 ```
 
 Peer dependencies: `react >= 19` and `react-dom >= 19`.
+
+### Required: the `.imperal-ui` scope
+
+The kit's stylesheet is scoped: every rule in `@imperal/ui-kit/styles.css` applies only inside an element with
+class `imperal-ui`. The host must put class `imperal-ui` on an ancestor of every kit piece, for example
+`<body class="imperal-ui">`, or kit styles do not apply and the pieces show unstyled.
+
+- `DeclarativeRenderer`, `ImperalUIRoot` and `ImperalUIProvider` (without `asChild`) create that ancestor themselves.
+- The `@imperal/ui-kit/shell`, `@imperal/ui-kit/work` and `@imperal/ui-kit/controls` pieces do not: mount them
+  under `<body class="imperal-ui">` (or another ancestor with the class), or inside `ImperalUIRoot`.
+
+In development builds the kit warns once per page in the console when one of its roots renders with no
+`.imperal-ui` ancestor. Production builds and server rendering never warn.
 
 ### Shell and work pieces (v0.8.0)
 

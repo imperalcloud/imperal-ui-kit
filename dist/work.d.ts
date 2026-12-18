@@ -918,7 +918,52 @@ interface UnifiedSecurityCenterProps {
     onApproveDeviceKey?: (pendingId: string) => Promise<void>;
     /** where a pending device key is approved when there is no onApproveDeviceKey (the panel's devices page) */
     approveDeviceKeyHref?: string;
+    /** denies a session's pending device key (its device_key.pending_id); given, the card shows a Deny button */
+    onDenyDeviceKey?: (pendingId: string) => Promise<void>;
+    /** sign-in requests from new computers, as the gateway lists them; each shows a card at the top of Approvals */
+    signInRequests?: SignInRequest[];
+    /** approves THIS sign-in request (its request_id) with the code the person typed from the new computer's screen;
+     *  the host sends both, so the gateway refuses a code that belongs to another request */
+    onApproveSignInRequest?: (requestId: string, userCode: string) => Promise<void>;
+    /** denies a sign-in request by its request_id */
+    onDenySignInRequest?: (requestId: string) => Promise<void>;
 }
+/** One sign-in request from a new computer, as the gateway sends it. The gateway never sends the code. */
+interface SignInRequest {
+    request_id: string;
+    client_kind?: string;
+    device_name?: string;
+    os_name?: string;
+    os_version?: string;
+    app_version?: string;
+    ip?: string;
+    /** when the sign-in started (ISO) */
+    created_at?: string;
+    /** seconds the request lives from created_at */
+    expires_in?: number;
+}
+/**
+ * When a sign-in request ends, in ms since the epoch, or null when it does not say. With no created_at the
+ * expiry counts from `seenAt`, the moment this page first showed it.
+ */
+declare function signInRequestExpiresAt(request: SignInRequest, seenAt: number): number | null;
+interface SignInRequestCardProps {
+    request: SignInRequest;
+    /** approves this request (request_id) with the code the person typed - both go to the gateway, which refuses a
+     *  code of another request; a thrown Error's message shows on the card. Without it the card is information
+     *  only: no code field, no buttons. */
+    onApprove?: (requestId: string, userCode: string) => Promise<void> | void;
+    /** denies by request_id; a thrown Error's message shows on the card */
+    onDeny?: (requestId: string) => Promise<void> | void;
+    className?: string;
+}
+/**
+ * One sign-in request from a new computer. The device name is the client's own word, so the card says so and
+ * shows beside it the platform, the app, the address, when the sign-in started and the minutes left. The
+ * person types the code the new computer shows; the gateway never sends it, so the card never shows one.
+ * Approve stays off until a code is typed; Deny needs no code. The card drops itself once the request expires.
+ */
+declare const SignInRequestCard: React__default.FC<SignInRequestCardProps>;
 /**
  * UnifiedSecurityCenter — Canonical, purely presentational Security & Trust entry point
  * shared across Desktop Header Tray, Imperal Panel, and Mobile Bottom Sheet (`@imperal/ui-kit`-ready).
@@ -1311,4 +1356,4 @@ declare function usageReport(u: AgentUsage, t: T): string;
  * session 48.2k tok". Null for an uncharged frame, so live step counters never add a line. */
 declare function turnFooterLine(evt: Record<string, unknown>, u: AgentUsage, t: T): string | null;
 
-export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, type ActivityGroupEntry, AgentActivityGroup, AgentMessageCard, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, type CanonicalAgentState, ChangedFiles, ChatBubble, type ChatBubbleProps, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, DEFAULT_ASSISTANT_RADIUS, DEFAULT_PANEL_URL, DEFAULT_USER_RADIUS, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type FunctionCallDetails, FunctionCallRow, type GateDecision, GuideDialogueMessage, HiveCell, HiveHome, HiveResidents, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type StepLike, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, type UnifiedFunctionCall, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, createAttachmentPreviewUrl, defaultCloudByollmConfig, extractToolPreview, fileChangesOf, formatAttachmentSize, formatContextTokens, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, shortSession, sinceWords, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageReport, useExclusivePopover, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };
+export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, type ActivityGroupEntry, AgentActivityGroup, AgentMessageCard, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, type CanonicalAgentState, ChangedFiles, ChatBubble, type ChatBubbleProps, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, DEFAULT_ASSISTANT_RADIUS, DEFAULT_PANEL_URL, DEFAULT_USER_RADIUS, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type FunctionCallDetails, FunctionCallRow, type GateDecision, GuideDialogueMessage, HiveCell, HiveHome, HiveResidents, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, type StepLike, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, type UnifiedFunctionCall, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, createAttachmentPreviewUrl, defaultCloudByollmConfig, extractToolPreview, fileChangesOf, formatAttachmentSize, formatContextTokens, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, shortSession, signInRequestExpiresAt, sinceWords, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageReport, useExclusivePopover, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };

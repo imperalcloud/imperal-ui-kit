@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useCallback, useRef } from 'react';
+import { useImperalScopeWarning } from '../../scopeCheck';
 
 type Attrs = Record<string, string>;
 
@@ -18,9 +19,17 @@ export interface HeaderBarProps {
  * The top bar's frame (kit-ready, owner 12-16 "one ecosystem"): left cluster, a free middle to grab the window by,
  * right cluster. What sits in the clusters, and how a window is dragged on this system, is the host's.
  */
-export const HeaderBar: React.FC<HeaderBarProps> = ({ left, right, rootRef, frameAttrs, dragAttrs, noDragAttrs }) => (
+export const HeaderBar: React.FC<HeaderBarProps> = ({ left, right, rootRef, frameAttrs, dragAttrs, noDragAttrs }) => {
+  const ownRef = useRef<HTMLDivElement | null>(null);
+  useImperalScopeWarning(ownRef);
+  const setRef = useCallback((node: HTMLDivElement | null) => {
+    ownRef.current = node;
+    if (typeof rootRef === 'function') rootRef(node);
+    else if (rootRef) (rootRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
+  }, [rootRef]);
+  return (
   <div
-    ref={rootRef}
+    ref={setRef}
     {...frameAttrs}
     {...dragAttrs}
     className="flex items-center justify-between gap-1 sm:gap-2 w-full max-w-full min-w-0 h-8"
@@ -34,4 +43,5 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({ left, right, rootRef, fram
       {right}
     </div>
   </div>
-);
+  );
+};

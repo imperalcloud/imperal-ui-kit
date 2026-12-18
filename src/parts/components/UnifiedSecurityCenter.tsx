@@ -1,16 +1,18 @@
 import { isLiveConfirmation } from '../features/verification/liveConfirmations';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
   KeyRound,
   Laptop,
+  LogIn,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
 import { formatIsoShort, formatUnixRelative, UiAlert, type ResolvedLocale } from '../lib/ui-helpers';
-import { Button, Notice } from '../../controls';
+import { Button, Input, Notice } from '../../controls';
+import { useImperalScopeWarning } from '../../scopeCheck';
 import { ApprovalsPanel } from '../features/verification/components/ApprovalsPanel';
 import { DeviceVerifyCard, type DeviceVerifyCardProps } from '../features/verification/components/DeviceVerifyCard';
 import { SessionsPanel } from '../features/verification/components/SessionsPanel';
@@ -64,7 +66,215 @@ export interface UnifiedSecurityCenterProps {
   onApproveDeviceKey?: (pendingId: string) => Promise<void>;
   /** where a pending device key is approved when there is no onApproveDeviceKey (the panel's devices page) */
   approveDeviceKeyHref?: string;
+  /** denies a session's pending device key (its device_key.pending_id); given, the card shows a Deny button */
+  onDenyDeviceKey?: (pendingId: string) => Promise<void>;
+  /** sign-in requests from new computers, as the gateway lists them; each shows a card at the top of Approvals */
+  signInRequests?: SignInRequest[];
+  /** approves THIS sign-in request (its request_id) with the code the person typed from the new computer's screen;
+   *  the host sends both, so the gateway refuses a code that belongs to another request */
+  onApproveSignInRequest?: (requestId: string, userCode: string) => Promise<void>;
+  /** denies a sign-in request by its request_id */
+  onDenySignInRequest?: (requestId: string) => Promise<void>;
 }
+
+/** One sign-in request from a new computer, as the gateway sends it. The gateway never sends the code. */
+export interface SignInRequest {
+  request_id: string;
+  client_kind?: string;
+  device_name?: string;
+  os_name?: string;
+  os_version?: string;
+  app_version?: string;
+  ip?: string;
+  /** when the sign-in started (ISO) */
+  created_at?: string;
+  /** seconds the request lives from created_at */
+  expires_in?: number;
+}
+
+/**
+ * When a sign-in request ends, in ms since the epoch, or null when it does not say. With no created_at the
+ * expiry counts from `seenAt`, the moment this page first showed it.
+ */
+export function signInRequestExpiresAt(request: SignInRequest, seenAt: number): number | null {
+  const lifetime = request.expires_in;
+  if (typeof lifetime !== 'number' || !Number.isFinite(lifetime)) return null;
+  const started = request.created_at ? Date.parse(request.created_at) : Number.NaN;
+  return (Number.isFinite(started) ? started : seenAt) + lifetime * 1000;
+}
+
+/** the requests still open at `now` */
+function liveSignInRequests(requests: SignInRequest[] | undefined, now: number): SignInRequest[] {
+  return (requests ?? []).filter((request) => {
+    const end = signInRequestExpiresAt(request, now);
+    return end === null || end > now;
+  });
+}
+
+export interface SignInRequestCardProps {
+  request: SignInRequest;
+  /** approves this request (request_id) with the code the person typed - both go to the gateway, which refuses a
+   *  code of another request; a thrown Error's message shows on the card. Without it the card is information
+   *  only: no code field, no buttons. */
+  onApprove?: (requestId: string, userCode: string) => Promise<void> | void;
+  /** denies by request_id; a thrown Error's message shows on the card */
+  onDeny?: (requestId: string) => Promise<void> | void;
+  className?: string;
+}
+
+function errorText(err: unknown, fallbackKey: string): string {
+  return err instanceof Error && err.message ? err.message : tx(fallbackKey);
+}
+
+/**
+ * One sign-in request from a new computer. The device name is the client's own word, so the card says so and
+ * shows beside it the platform, the app, the address, when the sign-in started and the minutes left. The
+ * person types the code the new computer shows; the gateway never sends it, so the card never shows one.
+ * Approve stays off until a code is typed; Deny needs no code. The card drops itself once the request expires.
+ */
+export const SignInRequestCard: React.FC<SignInRequestCardProps> = ({ request, onApprove, onDeny, className }) => {
+  const { request_id: requestId } = request;
+  const [seenAt] = useState(() => Date.now());
+  const [now, setNow] = useState(seenAt);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState<'approve' | 'deny' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const expiresAt = signInRequestExpiresAt(request, seenAt);
+
+  useEffect(() => {
+    if (expiresAt === null) return;
+    const left = expiresAt - Date.now();
+    if (left <= 0) {
+      setNow(Date.now());
+      return;
+    }
+    // tick each minute for the minutes left, and once more at the very end
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(left, 60_000));
+    return () => clearTimeout(timer);
+  }, [expiresAt, now]);
+
+  if (expiresAt !== null && expiresAt <= now) return null;
+
+  const device = request.device_name?.trim();
+  const title = device
+    ? tx('unifiedSecurityCenter.sign_in_request', { device })
+    : tx('unifiedSecurityCenter.sign_in_request_unnamed');
+  const platform = [request.os_name, request.os_version].filter(Boolean).join(' ');
+  const app = [request.client_kind, request.app_version].filter(Boolean).join(' ');
+  const started = request.created_at ? formatIsoShort(request.created_at) : '';
+  const facts = [
+    platform ? tx('unifiedSecurityCenter.sign_in_platform', { platform }) : null,
+    app ? tx('unifiedSecurityCenter.sign_in_app', { app }) : null,
+    request.ip ? tx('unifiedSecurityCenter.sign_in_address', { ip: request.ip }) : null,
+    started ? tx('unifiedSecurityCenter.sign_in_started', { time: started }) : null,
+  ].filter(Boolean).join(' · ');
+  const minutesLeft = expiresAt !== null ? Math.max(1, Math.ceil((expiresAt - now) / 60_000)) : null;
+  const userCode = code.trim();
+  const codeId = `sign-in-code-${requestId}`;
+  const hintId = `sign-in-code-hint-${requestId}`;
+
+  const approve = async () => {
+    if (!onApprove || !userCode || busy) return;
+    setBusy('approve');
+    setError(null);
+    try {
+      await onApprove(requestId, userCode);
+    } catch (err) {
+      setError(errorText(err, 'unifiedSecurityCenter.approve_sign_in_failed'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const deny = async () => {
+    if (!onDeny || busy) return;
+    setBusy('deny');
+    setError(null);
+    try {
+      await onDeny(requestId);
+    } catch (err) {
+      setError(errorText(err, 'unifiedSecurityCenter.deny_sign_in_failed'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <Notice
+      tone="warning"
+      role="group"
+      aria-label={title}
+      data-testid={`sign-in-request-${requestId}`}
+      icon={<LogIn className="h-4 w-4" aria-hidden="true" />}
+      title={title}
+      className={className}
+    >
+      {facts && <p className="text-xs text-body" data-testid={`sign-in-facts-${requestId}`}>{facts}</p>}
+      {minutesLeft !== null && (
+        <p className="text-xs text-muted" data-testid={`sign-in-left-${requestId}`}>
+          {tx('unifiedSecurityCenter.sign_in_minutes_left', { minutes: minutesLeft })}
+        </p>
+      )}
+      {onApprove && (
+      <form
+        className="mt-2 flex flex-col gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void approve();
+        }}
+      >
+        <label htmlFor={codeId} className="text-xs font-medium text-body">
+          {tx('unifiedSecurityCenter.sign_in_code_label')}
+        </label>
+        <Input
+          id={codeId}
+          size="sm"
+          value={code}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          aria-describedby={hintId}
+          placeholder={tx('unifiedSecurityCenter.sign_in_code_placeholder')}
+          data-testid={`sign-in-code-${requestId}`}
+          disabled={busy !== null}
+          onChange={(event) => setCode(event.target.value)}
+        />
+        <p id={hintId} className="text-xs text-muted">{tx('unifiedSecurityCenter.sign_in_code_hint')}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            loading={busy === 'approve'}
+            disabled={!userCode || busy === 'deny'}
+            data-testid={`sign-in-approve-${requestId}`}
+          >
+            {tx('unifiedSecurityCenter.approve_sign_in')}
+          </Button>
+          {onDeny && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              loading={busy === 'deny'}
+              disabled={busy === 'approve'}
+              data-testid={`sign-in-deny-${requestId}`}
+              onClick={() => void deny()}
+            >
+              {tx('unifiedSecurityCenter.deny_sign_in')}
+            </Button>
+          )}
+        </div>
+      </form>
+      )}
+      {error && (
+        <div className="mt-2">
+          <UiAlert variant="error" message={error} />
+        </div>
+      )}
+    </Notice>
+  );
+};
 
 /** A session asking to use a new device key, with its pending id. */
 interface DeviceKeyRequest {
@@ -86,6 +296,9 @@ interface DeviceKeyRequestCardProps {
   busy: boolean;
   error?: string;
   onApprove?: (pendingId: string) => void;
+  denying?: boolean;
+  denyError?: string;
+  onDeny?: (pendingId: string) => void;
   approveHref?: string;
   onOpenExternalUrl?: (url: string) => void | Promise<void>;
 }
@@ -109,10 +322,13 @@ const DeviceKeyRequestCard: React.FC<DeviceKeyRequestCardProps> = ({
   busy,
   error,
   onApprove,
+  denying = false,
+  denyError,
+  onDeny,
   approveHref,
   onOpenExternalUrl,
 }) => {
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<'approve' | 'deny' | null>(null);
   const { session, pendingId } = request;
   const key = session.device_key ?? {};
   const device = key.device_name || session.device_name;
@@ -139,7 +355,7 @@ const DeviceKeyRequestCard: React.FC<DeviceKeyRequestCardProps> = ({
         variant="primary"
         size="sm"
         data-testid={`device-key-approve-${pendingId}`}
-        onClick={() => setConfirming(true)}
+        onClick={() => setConfirming('approve')}
       >
         {tx('unifiedSecurityCenter.approve_device_key')}
       </Button>
@@ -165,6 +381,21 @@ const DeviceKeyRequestCard: React.FC<DeviceKeyRequestCardProps> = ({
       </a>
     );
   }
+  if (onDeny && !confirming) {
+    action = (
+      <>
+        {action}
+        <Button
+          variant="secondary"
+          size="sm"
+          data-testid={`device-key-deny-${pendingId}`}
+          onClick={() => setConfirming('deny')}
+        >
+          {tx('unifiedSecurityCenter.deny_device_key')}
+        </Button>
+      </>
+    );
+  }
 
   return (
     <Notice
@@ -178,7 +409,7 @@ const DeviceKeyRequestCard: React.FC<DeviceKeyRequestCardProps> = ({
     >
       <p className="text-xs text-body" data-testid={`device-key-facts-${pendingId}`}>{facts}</p>
       {details && <p className="text-xs text-muted">{details}</p>}
-      {onApprove && confirming && (
+      {onApprove && confirming === 'approve' && (
         <div className="mt-2 flex flex-col gap-2" data-testid={`device-key-confirm-${pendingId}`}>
           <p className="text-xs font-medium text-body">{tx('unifiedSecurityCenter.device_key_confirm')}</p>
           <div className="flex flex-wrap items-center gap-2">
@@ -196,7 +427,32 @@ const DeviceKeyRequestCard: React.FC<DeviceKeyRequestCardProps> = ({
               size="sm"
               disabled={busy}
               data-testid={`device-key-confirm-cancel-${pendingId}`}
-              onClick={() => setConfirming(false)}
+              onClick={() => setConfirming(null)}
+            >
+              {tx('unifiedSecurityCenter.device_key_confirm_cancel')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {onDeny && confirming === 'deny' && (
+        <div className="mt-2 flex flex-col gap-2" data-testid={`device-key-deny-confirm-${pendingId}`}>
+          <p className="text-xs font-medium text-body">{tx('unifiedSecurityCenter.device_key_deny_confirm')}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="danger"
+              size="sm"
+              loading={denying}
+              data-testid={`device-key-deny-yes-${pendingId}`}
+              onClick={() => onDeny(pendingId)}
+            >
+              {tx('unifiedSecurityCenter.device_key_deny_yes')}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={denying}
+              data-testid={`device-key-deny-cancel-${pendingId}`}
+              onClick={() => setConfirming(null)}
             >
               {tx('unifiedSecurityCenter.device_key_confirm_cancel')}
             </Button>
@@ -206,6 +462,11 @@ const DeviceKeyRequestCard: React.FC<DeviceKeyRequestCardProps> = ({
       {error && (
         <div className="mt-2">
           <UiAlert variant="error" message={error} />
+        </div>
+      )}
+      {denyError && (
+        <div className="mt-2">
+          <UiAlert variant="error" message={denyError} />
         </div>
       )}
     </Notice>
@@ -246,8 +507,14 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
   onOpenDevicesSettings,
   onApproveDeviceKey,
   approveDeviceKeyHref,
+  onDenyDeviceKey,
+  signInRequests,
+  onApproveSignInRequest,
+  onDenySignInRequest,
   className = '',
 }) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  useImperalScopeWarning(rootRef);
   const isSheet = variant === 'sheet';
   const isCompact = variant !== 'page';
   const copy = useMemo(() => getVerificationCopy(locale), [locale]);
@@ -296,8 +563,35 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
     [onApproveDeviceKey]
   );
 
-  // a session asking for a new device key waits on the person like a confirmation does
-  const pendingCount = pendingConfirmations.length + keyRequests.length;
+  const [denyingKeyId, setDenyingKeyId] = useState<string | null>(null);
+  const [keyDenyErrors, setKeyDenyErrors] = useState<Record<string, string>>({});
+
+  const denyDeviceKey = useCallback(
+    async (pendingId: string) => {
+      if (!onDenyDeviceKey) return;
+      setDenyingKeyId(pendingId);
+      setKeyDenyErrors((prev) => {
+        const next = { ...prev };
+        delete next[pendingId];
+        return next;
+      });
+      try {
+        await onDenyDeviceKey(pendingId);
+      } catch (err) {
+        const message = err instanceof Error && err.message ? err.message : tx('unifiedSecurityCenter.deny_device_key_failed');
+        setKeyDenyErrors((prev) => ({ ...prev, [pendingId]: message }));
+      } finally {
+        setDenyingKeyId((current) => (current === pendingId ? null : current));
+      }
+    },
+    [onDenyDeviceKey]
+  );
+
+  // the requests still open now; each card also drops itself when its time runs out
+  const openSignInRequests = liveSignInRequests(signInRequests, Date.now());
+
+  // a sign-in request and a session asking for a new device key wait on the person like a confirmation does
+  const pendingCount = pendingConfirmations.length + openSignInRequests.length + keyRequests.length;
   const currentSession = useMemo(() => sessions.find((s) => s.is_current) ?? null, [sessions]);
 
   const tabs: Array<{
@@ -330,6 +624,7 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
 
   return (
     <div
+      ref={rootRef}
       data-testid="unified-security-center"
       data-variant={variant}
       className={`flex flex-col gap-3 min-w-0 max-w-full text-xs ${className}`}
@@ -447,6 +742,19 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
 
       {/* Active Security Pillar */}
       <div className="min-w-0 max-w-full">
+        {activeTab === 'approvals' && openSignInRequests.length > 0 && (
+          <div className="mb-3 space-y-2" data-testid="sign-in-requests">
+            {openSignInRequests.map((request) => (
+              <SignInRequestCard
+                key={request.request_id}
+                request={request}
+                onApprove={onApproveSignInRequest}
+                onDeny={onDenySignInRequest}
+              />
+            ))}
+          </div>
+        )}
+
         {activeTab === 'approvals' && keyRequests.length > 0 && (
           <div className="mb-3 space-y-2" data-testid="device-key-requests">
             {keyRequests.map((request) => (
@@ -456,6 +764,9 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
                 busy={approvingKeyId === request.pendingId}
                 error={keyErrors[request.pendingId]}
                 onApprove={onApproveDeviceKey ? (id) => void approveDeviceKey(id) : undefined}
+                denying={denyingKeyId === request.pendingId}
+                denyError={keyDenyErrors[request.pendingId]}
+                onDeny={onDenyDeviceKey ? (id) => void denyDeviceKey(id) : undefined}
                 approveHref={approveDeviceKeyHref}
                 onOpenExternalUrl={onOpenExternalUrl}
               />

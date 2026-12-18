@@ -1,8 +1,9 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import type { AppIconRenderer } from './components/DAppIcon';
 import type { ActionHandler, UIAction } from './types';
+import { useImperalScopeWarning } from './scopeCheck';
 
 export type ImperalTheme = 'light' | 'dark' | 'system';
 export type ImperalDirection = 'ltr' | 'rtl' | 'auto';
@@ -221,6 +222,9 @@ export function ImperalUIProvider({
   onAction, onConfirm, onError, appIconRenderer, contained, className = '', asChild = false,
 }: ImperalUIProviderProps) {
   const parent = useContext(ImperalUIParentContext);
+  const scopeRef = useRef<HTMLDivElement>(null);
+  // asChild renders no scope of its own: in development, say so once when the page has none either
+  useImperalScopeWarning(scopeRef);
   const resolvedLocale = locale ?? parent?.locale ?? 'en';
   const resolvedDirection = direction ?? parent?.direction ?? 'auto';
   const resolvedOnAction = onAction ?? parent?.onAction;
@@ -263,7 +267,7 @@ export function ImperalUIProvider({
   );
   if (asChild) return content;
   return (
-    <div className={`imperal-ui ${className}`.trim()} data-theme={theme === 'system' ? undefined : theme} lang={resolvedLocale} dir={resolvedDirection}>
+    <div ref={scopeRef} className={`imperal-ui ${className}`.trim()} data-theme={theme === 'system' ? undefined : theme} lang={resolvedLocale} dir={resolvedDirection}>
       {content}
     </div>
   );
