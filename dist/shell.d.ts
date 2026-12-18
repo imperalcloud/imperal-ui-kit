@@ -365,6 +365,9 @@ interface BellSource {
     onUnseenChange?: (unseen: number) => void;
     /** false: show nothing from a server (preview) */
     enabled?: boolean;
+    /** a live source (an event stream): call onChange when the records may have changed, the bell reloads at once;
+     * returns the cleanup the bell calls on unmount or when the source changes. Polling stays as a safety net. */
+    subscribe?: (onChange: () => void) => () => void;
 }
 declare const NotificationBell: React__default.FC<{
     source: BellSource;

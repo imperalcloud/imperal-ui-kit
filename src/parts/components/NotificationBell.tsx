@@ -52,6 +52,9 @@ export interface BellSource {
   onUnseenChange?: (unseen: number) => void;
   /** false: show nothing from a server (preview) */
   enabled?: boolean;
+  /** a live source (an event stream): call onChange when the records may have changed, the bell reloads at once;
+   * returns the cleanup the bell calls on unmount or when the source changes. Polling stays as a safety net. */
+  subscribe?: (onChange: () => void) => () => void;
 }
 
 export const NotificationBell: React.FC<{
@@ -102,6 +105,12 @@ export const NotificationBell: React.FC<{
     const id = window.setInterval(() => void load(), POLL_MS);
     return () => window.clearInterval(id);
   }, [load]);
+
+  useEffect(() => {
+    if (source.enabled === false || !source.subscribe) return;
+    const unsubscribe = source.subscribe(() => void load());
+    return () => { if (typeof unsubscribe === 'function') unsubscribe(); };
+  }, [source, load]);
 
   useEffect(() => {
     if (!open) return;
