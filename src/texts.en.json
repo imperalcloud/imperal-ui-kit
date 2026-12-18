@@ -108,6 +108,7 @@
   "changedFiles.changed": "changed",
   "changedFiles.created": "created",
   "changedFiles.not_changed": "not changed",
+  "chat.copied": "Copied",
   "chatBubble.copy": "Copy",
   "chatBubble.read_aloud": "Read aloud",
   "chatBubble.stop_playback": "Stop playback",

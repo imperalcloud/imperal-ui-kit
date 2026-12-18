@@ -4,6 +4,7 @@ import { UiMarkdown } from '../lib/ui-helpers';
 import { parseAgentMessage } from '../lib/agentMessage';
 import { ANSWER_COLUMN, AVATAR_GUTTER, MESSAGE_TEXT } from './chatLayout';
 import { IdChip } from './IdChip';
+import { CopyMessageButton } from './CopyMessageButton';
 import { tx } from '../lib/i18n';
 
 /**
@@ -33,7 +34,7 @@ export const AgentMessageCard: React.FC<{
       <div className={AVATAR_GUTTER} aria-hidden="true" />
       <div
         data-testid={out ? 'agent-message-out' : 'agent-message-card'}
-        className={`${ANSWER_COLUMN} rounded-2xl rounded-bl-sm border border-hair bg-panel/70 px-3.5 py-2.5 select-text`}
+        className={`group ${ANSWER_COLUMN} rounded-2xl rounded-bl-sm border border-hair bg-panel/70 px-3.5 py-2.5 select-text`}
       >
         <div className="flex items-center gap-1.5 text-2xs min-w-0 text-muted">
           <Icon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
@@ -51,11 +52,20 @@ export const AgentMessageCard: React.FC<{
             <span className="text-subtle">{tx('agentMessageCard.empty_message')}</span>
           )}
         </div>
-        {long && (
-          <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1 text-2xs font-medium text-primary hover:underline">
-            {open ? (tx('agentMessageCard.show_less')) : tx('agentMessageCard.show_all')}
-          </button>
-        )}
+        {/* 12-18: copy at the bottom, like every message - clean HTML and plain text (copyMessage) */}
+        <div className="mt-1 flex h-6 items-center gap-2">
+          {m.body && (
+            <CopyMessageButton
+              content={m.body}
+              className="-ml-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+            />
+          )}
+          {long && (
+            <button type="button" onClick={() => setOpen((v) => !v)} className="text-2xs font-medium text-primary hover:underline">
+              {open ? (tx('agentMessageCard.show_less')) : tx('agentMessageCard.show_all')}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

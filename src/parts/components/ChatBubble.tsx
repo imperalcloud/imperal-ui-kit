@@ -1,14 +1,18 @@
-import React, { useState } from 'react';
-import { Check, Copy, Square, Volume2 } from 'lucide-react';
+import React from 'react';
+import { Square, Volume2 } from 'lucide-react';
 import { UiMarkdown } from '../lib/ui-helpers';
 import { WebbeeAvatar } from './WebbeeAvatar';
 import { ANSWER_COLUMN, AVATAR_GUTTER, MESSAGE_TEXT, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE } from './chatLayout';
 import { tx } from '../lib/i18n';
+import { CopyMessageButton, MESSAGE_ACTION, MESSAGE_ACTION_BASE } from './CopyMessageButton';
+import { withoutClaimMarks } from '../lib/copyMessage';
+
+export { withoutClaimMarks };
 
 /**
  * The one message bubble of every chat (owner 12-13: the agent chat looked like another product - other sizes,
  * other cards). Chats, agents and coworking draw a person's line and Webbee's answer with this component only:
- * the same width, type size, colours, corners, hover tools (copy, read aloud) and the line under it.
+ * the same width, type size, colours, corners, the actions under it (copy, read aloud) and the line beside them.
  */
 export interface ChatBubbleProps {
   role: 'user' | 'assistant';
@@ -33,16 +37,13 @@ export interface ChatBubbleProps {
   extra?: React.ReactNode;
   /** a person's message: replaces the plain text (e.g. the folder note) */
   userContent?: React.ReactNode;
-  /** the line under the bubble (where, when, details) and anything after it (suggested replies) */
+  /** the line under the bubble (where, when, details) and anything after it (suggested replies); since 0.13.2 it
+   *  stands in one row after the copy and read-aloud actions */
   footer?: React.ReactNode;
+  /** the last answer of the chat: its actions stay in sight (others show on hover, focus and always on touch) */
+  isLast?: boolean;
   onHoverChange?: (hovered: boolean) => void;
   testId?: string;
-}
-
-/** The kernel's claim marks ([L1 read], [L3 checked], [unchecked]) are for the kernel's own check, not for reading
- *  (owner 12-06: no kernel debug on chat surfaces) - the check is the one word under the answer. */
-export function withoutClaimMarks(text: string): string {
-  return text.replace(/ ?\[(?:L[1-4] (?:read|done|checked|live)|unchecked)\]/g, '');
 }
 
 export const DEFAULT_USER_RADIUS = 'rounded-2xl rounded-br-sm';
@@ -62,18 +63,19 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
   extra,
   userContent,
   footer,
+  isLast = false,
   onHoverChange,
   testId,
 }) => {
   const isUser = role === 'user';
-  const [copied, setCopied] = useState(false);
+  const alwaysShown = speaking || (isLast && !isUser);
   const radius = radiusClass || DEFAULT_USER_RADIUS;
   const speakText = speaking ? (tx('chatBubble.stop_playback')) : speakLabel || (tx('chatBubble.read_aloud'));
 
   return (
     <div
       data-testid={testId}
-      className={`group/msg flex ${isUser ? `justify-end ${USER_ROW_MEASURE}` : 'justify-start'} ${gapClass}`}
+      className={`group group/msg flex ${isUser ? `justify-end ${USER_ROW_MEASURE}` : 'justify-start'} ${gapClass}`}
       onMouseEnter={() => onHoverChange?.(true)}
       onMouseLeave={() => onHoverChange?.(false)}
     >
@@ -89,45 +91,38 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
         {/* 12-18: only the person's own line is a bubble (a quiet tint); the answer is plain text on the page */}
         <div
           data-bubble={isUser ? 'user' : 'answer'}
-          className={`group relative ${MESSAGE_TEXT} select-text ${isUser ? `px-3.5 py-2.5 ${radius} ${USER_BUBBLE}` : 'text-body'}`}
+          className={`${MESSAGE_TEXT} select-text ${isUser ? `px-3.5 py-2.5 ${radius} ${USER_BUBBLE}` : 'text-body'}`}
         >
-          <div
-            className={`${
- speaking ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100'
- } transition-opacity absolute -top-3 ${isUser ? 'left-2' : 'right-2'} flex items-center gap-0.5 rounded-lg border border-hair bg-panel px-1 py-0.5 shadow-md select-none`}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard?.writeText(content || '').catch(() => {});
-                setCopied(true);
-                window.setTimeout(() => setCopied(false), 1500);
-              }}
-              data-size="xs" className="button-ghost icon-btn"
-              title={tx('chatBubble.copy')}
-              aria-label={tx('chatBubble.copy')}
-            >
-              {copied ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
-            </button>
-            {onSpeak && (
-              <button
-                type="button"
-                onClick={onSpeak}
-                className={`p-1 rounded transition-colors ${
- speaking ? 'text-primary bg-primary/12' : 'text-muted hover:text-body'
- }`}
-                title={speakText}
-                aria-label={speakText}
-              >
-                {speaking ? <Square className="h-3 w-3 fill-current" /> : <Volume2 className="h-3 w-3" />}
-              </button>
-            )}
-          </div>
-
           {isUser ? userContent ?? <div className="whitespace-pre-wrap break-words">{content}</div> : <UiMarkdown content={withoutClaimMarks(content || '')} />}
           {extra}
         </div>
-        {footer}
+        {/* 12-18: the actions sit under the message in one quiet row with the line under it - never over the text or the
+            attachment chip. The row keeps its height and hides by opacity, so nothing moves when it shows. */}
+        <div data-message-actions="" className={`flex min-h-6 items-start gap-2 ${isUser ? 'justify-end' : ''}`}>
+          <div
+            className={`flex h-6 shrink-0 items-center gap-0.5 select-none transition-opacity ${
+ alwaysShown ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100'
+ }`}
+          >
+            <CopyMessageButton content={content || ''} plainOnly={isUser} />
+            {onSpeak && (
+              <button
+                type="button"
+                data-action="speak"
+                onClick={onSpeak}
+                className={speaking ? `${MESSAGE_ACTION_BASE} text-primary` : MESSAGE_ACTION}
+                title={speakText}
+                aria-label={speakText}
+                aria-pressed={speaking}
+              >
+                {speaking ? <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> : <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />}
+              </button>
+            )}
+          </div>
+          {footer != null && footer !== false && (
+            <div className={`flex min-h-6 min-w-0 flex-col justify-center ${isUser ? '' : 'flex-1'}`}>{footer}</div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -1032,9 +1032,33 @@ declare const normalizeDeviceCode: typeof normalizeDeviceUserCode;
 declare function formatDeviceCodeInput(raw: string): string;
 
 /**
+ * Copy that pastes clean (owner 12-18: "the cleanest and best in the world"). A message is copied from its own words,
+ * never from the page: the HTML is drawn from the Markdown by the same renderer the chat uses, in a detached element,
+ * so hover tools, buttons, app classes and the kernel's claim marks never reach the clipboard.
+ */
+/** The kernel's claim marks ([L1 read], [L3 checked], [unchecked]) are for the kernel's own check, not for reading
+ *  (owner 12-06: no kernel debug on chat surfaces) - the check is the one word under the answer. */
+declare function withoutClaimMarks(text: string): string;
+/** the plain text of a message: its Markdown without claim marks, with \n line ends, trimmed */
+declare function messageClipboardText(markdown: string): string;
+/** the HTML of a message for the clipboard: headings, lists, links, bold, italic, code, tables - and no class, data-*,
+ *  style or control of the app. Returns '' where there is no DOM to draw in. */
+declare function messageClipboardHtml(markdown: string): string;
+interface CopyMessageOptions {
+    /** the person's own message: plain text only (no HTML flavour) */
+    plainOnly?: boolean;
+}
+/**
+ * Copy one message: one ClipboardItem with text/html and text/plain, so a rich editor gets headings, lists, links and
+ * tables and a plain field gets clean text. Where ClipboardItem or clipboard.write is missing (or refused) the plain
+ * text is written alone. Resolves true when something reached the clipboard.
+ */
+declare function copyMessage(markdown: string, options?: CopyMessageOptions): Promise<boolean>;
+
+/**
  * The one message bubble of every chat (owner 12-13: the agent chat looked like another product - other sizes,
  * other cards). Chats, agents and coworking draw a person's line and Webbee's answer with this component only:
- * the same width, type size, colours, corners, hover tools (copy, read aloud) and the line under it.
+ * the same width, type size, colours, corners, the actions under it (copy, read aloud) and the line beside them.
  */
 interface ChatBubbleProps {
     role: 'user' | 'assistant';
@@ -1059,17 +1083,32 @@ interface ChatBubbleProps {
     extra?: React__default.ReactNode;
     /** a person's message: replaces the plain text (e.g. the folder note) */
     userContent?: React__default.ReactNode;
-    /** the line under the bubble (where, when, details) and anything after it (suggested replies) */
+    /** the line under the bubble (where, when, details) and anything after it (suggested replies); since 0.13.2 it
+     *  stands in one row after the copy and read-aloud actions */
     footer?: React__default.ReactNode;
+    /** the last answer of the chat: its actions stay in sight (others show on hover, focus and always on touch) */
+    isLast?: boolean;
     onHoverChange?: (hovered: boolean) => void;
     testId?: string;
 }
-/** The kernel's claim marks ([L1 read], [L3 checked], [unchecked]) are for the kernel's own check, not for reading
- *  (owner 12-06: no kernel debug on chat surfaces) - the check is the one word under the answer. */
-declare function withoutClaimMarks(text: string): string;
 declare const DEFAULT_USER_RADIUS = "rounded-2xl rounded-br-sm";
 declare const DEFAULT_ASSISTANT_RADIUS = "rounded-2xl rounded-bl-sm";
 declare const ChatBubble: React__default.FC<ChatBubbleProps>;
+
+/** the shape of a message action without its colour: a 24 px high ghost button, no frame, no shadow, no panel */
+declare const MESSAGE_ACTION_BASE = "inline-flex h-6 items-center gap-1 rounded-md px-1 text-2xs leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
+/** the quiet look of a message action: a 14 px ghost icon in the subtle text colour, the body colour on hover */
+declare const MESSAGE_ACTION = "inline-flex h-6 items-center gap-1 rounded-md px-1 text-2xs leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus text-subtle hover:text-body";
+/**
+ * Copy one message (owner 12-18): the answer as clean HTML and plain text, the person's own line as plain text only.
+ * The icon turns into a check and "Copied" for 1.5 s, read out politely.
+ */
+declare const CopyMessageButton: React__default.FC<{
+    /** the message's own words: Markdown for an answer, plain text for the person */
+    content: string;
+    plainOnly?: boolean;
+    className?: string;
+}>;
 
 /**
  * The one set of sizes of everything in a chat (owner 12-14: "sizes in the chat must be ideal ... everything
@@ -1371,4 +1410,4 @@ declare function usageReport(u: AgentUsage, t: T): string;
  * session 48.2k tok". Null for an uncharged frame, so live step counters never add a line. */
 declare function turnFooterLine(evt: Record<string, unknown>, u: AgentUsage, t: T): string | null;
 
-export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, type ActivityGroupEntry, AgentActivityGroup, AgentMessageCard, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, CHAT_COLUMN, type CanonicalAgentState, ChangedFiles, ChatBubble, type ChatBubbleProps, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, DEFAULT_ASSISTANT_RADIUS, DEFAULT_PANEL_URL, DEFAULT_USER_RADIUS, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type FunctionCallDetails, FunctionCallRow, type GateDecision, GuideDialogueMessage, HiveCell, HiveHome, HiveResidents, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, OUTCOME_MS, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, type StepLike, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, type UnifiedFunctionCall, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, createAttachmentPreviewUrl, defaultCloudByollmConfig, extractToolPreview, fileChangesOf, formatAttachmentSize, formatContextTokens, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, shortSession, signInRequestExpiresAt, sinceWords, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageReport, useExclusivePopover, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };
+export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, type ActivityGroupEntry, AgentActivityGroup, AgentMessageCard, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, CHAT_COLUMN, type CanonicalAgentState, ChangedFiles, ChatBubble, type ChatBubbleProps, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, CopyMessageButton, type CopyMessageOptions, DEFAULT_ASSISTANT_RADIUS, DEFAULT_PANEL_URL, DEFAULT_USER_RADIUS, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type FunctionCallDetails, FunctionCallRow, type GateDecision, GuideDialogueMessage, HiveCell, HiveHome, HiveResidents, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, MESSAGE_ACTION, MESSAGE_ACTION_BASE, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, OUTCOME_MS, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, type StepLike, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, type UnifiedFunctionCall, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, copyMessage, createAttachmentPreviewUrl, defaultCloudByollmConfig, extractToolPreview, fileChangesOf, formatAttachmentSize, formatContextTokens, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, messageClipboardHtml, messageClipboardText, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, shortSession, signInRequestExpiresAt, sinceWords, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageReport, useExclusivePopover, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };
