@@ -1,16 +1,24 @@
 import React from 'react';
 import { Check, Copy } from 'lucide-react';
-import { compactCount } from '../lib/usageSplit';
 import { tx } from '../lib/i18n';
+import { MessageUsage, type MessageUsageData } from './MessageUsage';
 
 /** What one answer cost and which one it is, read from the message as the gateway sent it (top level or metadata). */
 export interface MessageMeta {
   model?: string;
   byollm?: boolean;
+  /** @deprecated no longer shown; the hint spells out the tokens from `split` */
   llmTokens?: number;
   credits?: number;
+  /** @deprecated no longer shown */
   approx?: boolean;
   serviceCredits?: number;
+  /** the parts of the price, when the gateway sends them */
+  turnCredits?: number;
+  functionCredits?: number;
+  kernelCredits?: number;
+  /** true once the money door counted it, false while it is still counting, absent for an older message */
+  charged?: boolean;
   split?: { fresh_in: number; cache_read: number; cache_write: number; out: number };
   messageId?: string;
 }
@@ -33,6 +41,10 @@ export function readMessageMeta(raw: Record<string, unknown> | null | undefined,
     credits: charged ? num(pick('credits')) : num(pick('tokens_charged')) ?? num(pick('credits')),
     approx: pick('approx') === true,
     serviceCredits: num(pick('service_credits')),
+    turnCredits: num(pick('turn_credits')),
+    functionCredits: num(pick('function_credits')),
+    kernelCredits: num(pick('kernel_credits')),
+    charged: charged ? true : pick('charged') === false ? false : undefined,
     messageId:
       (typeof r.id === 'string' && r.id) || (typeof r.id === 'number' && String(r.id)) || (typeof r.message_id === 'string' && r.message_id) || fallbackId,
   };
@@ -47,10 +59,23 @@ export function readMessageMeta(raw: Record<string, unknown> | null | undefined,
   return meta;
 }
 
+/** A message's meta as the one usage part takes it (a zero price of an uncharged older message is left out). */
+export function usageOfMeta(meta: MessageMeta): MessageUsageData {
+  return {
+    credits: meta.credits !== undefined && (meta.credits > 0 || meta.charged === true) ? meta.credits : undefined,
+    turn_credits: meta.turnCredits,
+    function_credits: meta.functionCredits,
+    kernel_credits: meta.kernelCredits,
+    service_credits: meta.serviceCredits && meta.serviceCredits > 0 ? meta.serviceCredits : undefined,
+    ...meta.split,
+    charged: meta.charged,
+  };
+}
+
 /**
- * Under an answer, as in the panel (owner 12-12, "всё как в панели"): model (own key marked), tokens of the turn
- * or its split, the credits it was charged (≈ when estimated), the service part, and the message id to copy.
- * Every item says what it is on hover.
+ * Under an answer: the model (own key marked), the price through MessageUsage (its meaning in the hint) and the
+ * message id to copy. Kept for hosts; a new host may put MessageUsage next to its own items.
+ * @deprecated use MessageUsage with usageOfMeta(meta) for the price; this row delegates to it.
  */
 export const MessageMetaRow: React.FC<{ meta: MessageMeta; inline?: boolean }> = ({ meta, inline }) => {
   const items: React.ReactNode[] = [];
@@ -62,34 +87,9 @@ export const MessageMetaRow: React.FC<{ meta: MessageMeta; inline?: boolean }> =
       </span>
     );
   }
-  if (meta.split) {
-    items.push(
-      <span key="s" title={tx('messageMetaRow.tokens_of_this_turn_fresh')}>
-        {tx('messageMetaRow.in')} {compactCount(meta.split.fresh_in)} · {tx('messageMetaRow.cache')} {compactCount(meta.split.cache_read)} ·{' '}
-        {tx('messageMetaRow.write')} {compactCount(meta.split.cache_write)} · {tx('messageMetaRow.out')} {compactCount(meta.split.out)}
-      </span>
-    );
-  } else if (meta.llmTokens) {
-    items.push(
-      <span key="t" title={tx('messageMetaRow.llm_tokens_used_this_turn')}>
-        {compactCount(meta.llmTokens)} {tx('messageMetaRow.tok')}
-      </span>
-    );
-  }
-  if (meta.credits !== undefined && meta.credits > 0) {
-    items.push(
-      <span key="c" className="text-muted" title={tx('messageMetaRow.credits_this_turn_was_charged')}>
-        {meta.approx ? '≈' : ''}
-        {meta.credits.toLocaleString()} {tx('messageMetaRow.cr')}
-      </span>
-    );
-  }
-  if (meta.serviceCredits && meta.serviceCredits > 0) {
-    items.push(
-      <span key="sv" title={tx('messageMetaRow.service_part_checks_memory_routing')}>
-        {tx('messageMetaRow.service')} {meta.serviceCredits.toLocaleString()} {tx('messageMetaRow.cr')}
-      </span>
-    );
+  const usage = usageOfMeta(meta);
+  if (usage.charged === false || Object.entries(usage).some(([k, v]) => k !== 'charged' && v !== undefined)) {
+    items.push(<MessageUsage key="u" usage={usage} />);
   }
   if (items.length === 0 && !meta.messageId) return null;
   return (

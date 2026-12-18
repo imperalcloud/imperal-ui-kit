@@ -30,9 +30,14 @@ function fill(text: string, params?: TxParams): string {
   return params ? text.replace(/\{(\w+)\}/g, (all, name: string) => (params[name] != null ? String(params[name]) : all)) : text;
 }
 
+/** a host answer counts only when it is a text: not the key itself, nor the key with a form ("homeFeed.x.other") */
+function usable(key: string, got: string | undefined | null): got is string {
+  return Boolean(got) && got !== key && !(got as string).startsWith(`${key}.`);
+}
+
 function fromHost(key: string, params?: TxParams): string | null {
   const got = source?.t(key, params);
-  return got && got !== key ? got : null;
+  return usable(key, got) ? got : null;
 }
 
 /** a text in the given language: the host's for the language on screen, else English, else `fallback`, else the key */
@@ -59,7 +64,7 @@ export function txOr(key: string, fallback: string): string {
 
 export function txCount(key: string, count: number, params?: TxParams): string {
   const got = source?.tCount?.(key, count, params);
-  if (got && got !== key) return got;
+  if (usable(key, got)) return got;
   let form = 'other';
   try {
     form = new Intl.PluralRules(FALLBACK_LOCALE).select(count);

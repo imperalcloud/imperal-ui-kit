@@ -46,11 +46,67 @@ export function hiveStatusLine(residents: Resident[], gates: number): string {
   return tx('hiveHome.everyone_is_resting_tell_me');
 }
 
+/** how many waiting cards the home shows before "Show all N" (owner 12-18: the home stays short) */
+const COMPACT = 2;
+
+/** one agent that waits: its name, one line of what it waits for, and the reply box only after "Answer" is tapped */
+const WaitingCard: React.FC<{
+  resident: Resident;
+  replyOpen: boolean;
+  onToggleReply: () => void;
+  renderReplyBox?: (sessionId: string) => React.ReactNode;
+}> = ({ resident: r, replyOpen, onToggleReply, renderReplyBox }) => {
+  const canReply = Boolean(r.sessionId && renderReplyBox);
+  return (
+    <div
+      data-testid="hive-waiting-card"
+      className="flex flex-wrap items-start gap-3 rounded-xl border border-[var(--imp-status-wait-border)] bg-[var(--imp-status-wait-bg)] px-3 py-2.5"
+    >
+      <HiveCell resident={r} size={30} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5 min-w-0">
+          {r.onOpen ? (
+            <button
+              type="button"
+              onClick={r.onOpen}
+              className="text-[13px] font-semibold text-body truncate hover:text-primary hover:underline text-left"
+              title={`${r.fullName || r.name} - ${tx('hiveHome.open_this_agent')}`}
+            >
+              {r.name}
+            </button>
+          ) : (
+            <span className="text-[13px] font-semibold text-body truncate" title={r.fullName || r.name}>{r.name}</span>
+          )}
+          {r.sessionId && <IdChip id={r.sessionId} className="shrink-0" />}
+        </div>
+        <div data-testid="hive-waiting-line" className="text-xs text-muted truncate" title={r.line || undefined}>
+          {r.line || stateWord(r.state)}
+        </div>
+        {/* answered right here, the same box as the top bar's (owner 12-14), opened by a tap (owner 12-18) */}
+        {canReply && replyOpen && <div className="mt-2">{renderReplyBox?.(r.sessionId as string)}</div>}
+      </div>
+      {(canReply || (!r.sessionId && r.onOpen)) && (
+        <button
+          type="button"
+          data-testid="hive-waiting-answer"
+          aria-expanded={canReply ? replyOpen : undefined}
+          onClick={canReply ? onToggleReply : r.onOpen}
+          data-size="xs"
+          className="button-base button-primary border shrink-0"
+        >
+          {tx('hiveHome.answer')}
+        </button>
+      )}
+    </div>
+  );
+};
+
 /**
  * The home of the hive (owner 12-14): Webbee in the centre - a greeting and what is going on now - and right under
  * it what waits for the person's yes. The person's field to talk to her stays where it always is, at the bottom.
  * v0.14.0 (owner 12-18) grows it into the home feed: a summary line, the spend, the live bell feed. Every new part
  * shows only when its prop is given, so a host that passes none sees the home as before.
+ * v0.14.1 (owner 12-18): greeting, spend, then the 2 most urgent waiting cards with "Show all N", then the feed.
  */
 export const HiveHome: React.FC<{
   userName: string;
@@ -90,6 +146,15 @@ export const HiveHome: React.FC<{
   const summary = homeFeedMode ? homeSummaryParts(count, feed ? countFailedAutomations(feedState.items, feedState.unseen) : 0) : null;
   const working = residents.some((r) => r.state === 'work');
   const line = summary ?? (homeFeedMode && !working ? tx('homeFeed.summary_calm') : hiveStatusLine(residents, gates.length));
+  const [showAll, setShowAll] = React.useState(false);
+  const [replyFor, setReplyFor] = React.useState<string | null>(null);
+  // most urgent first: the decisions only the person can make, then the agents that have waited longest
+  const byWait = [...waiting].sort((x, y) => (x.movedAt ?? Infinity) - (y.movedAt ?? Infinity));
+  const entries: Array<{ gate: ConfirmationGate; resident?: undefined } | { gate?: undefined; resident: Resident }> = [
+    ...gates.map((gate) => ({ gate })),
+    ...byWait.map((resident) => ({ resident })),
+  ];
+  const shown = showAll ? entries : entries.slice(0, COMPACT);
   return (
     <div data-testid="hive-home" className={`${CHAT_COLUMN} px-3 sm:px-4 py-6 sm:py-10 flex flex-col gap-6`}>
       <div className="flex flex-col items-center text-center gap-2.5">
@@ -109,59 +174,41 @@ export const HiveHome: React.FC<{
         </div>
       </div>
 
+      {spend !== undefined && <SpendSection spend={spend} />}
+
       {count > 0 && (
         <div data-testid="hive-waiting" className="flex flex-col gap-2">
           <HomeSectionLabel>
             {tx('hiveHome.waiting_for_you')} · {count}
           </HomeSectionLabel>
-          {gates.map((g) => (
-            <DecisionCard key={g.confirmation_id} gate={g} busy={busyGateId === g.confirmation_id} onDecide={onDecide} size="large" canReleaseHere={canReleaseHere} />
-          ))}
-          {waiting.map((r) => (
-            <div
-              key={r.id}
-              className="flex flex-wrap items-start gap-3 rounded-xl border border-[var(--imp-status-wait-border)] bg-[var(--imp-status-wait-bg)] px-3 py-2.5"
+          {shown.map((e) =>
+            e.gate ? (
+              <DecisionCard key={e.gate.confirmation_id} gate={e.gate} busy={busyGateId === e.gate.confirmation_id} onDecide={onDecide} size="large" canReleaseHere={canReleaseHere} />
+            ) : (
+              <WaitingCard
+                key={e.resident.id}
+                resident={e.resident}
+                replyOpen={replyFor === e.resident.sessionId}
+                onToggleReply={() => setReplyFor((cur) => (cur === e.resident.sessionId ? null : e.resident.sessionId ?? null))}
+                renderReplyBox={renderReplyBox}
+              />
+            )
+          )}
+          {count > COMPACT && (
+            <button
+              type="button"
+              data-testid="hive-waiting-all"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((v) => !v)}
+              data-size="xs"
+              className="button-ghost self-start"
             >
-              <HiveCell resident={r} size={30} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  {r.onOpen ? (
-                    <button
-                      type="button"
-                      onClick={r.onOpen}
-                      className="text-[13px] font-semibold text-body truncate hover:text-primary hover:underline text-left"
-                      title={`${r.fullName || r.name} - ${tx('hiveHome.open_this_agent')}`}
-                    >
-                      {r.name}
-                    </button>
-                  ) : (
-                    <span className="text-[13px] font-semibold text-body truncate" title={r.fullName || r.name}>{r.name}</span>
-                  )}
-                  {r.sessionId && <IdChip id={r.sessionId} className="shrink-0" />}
-                </div>
-                <div className="text-xs text-muted line-clamp-3">{r.line || stateWord(r.state)}</div>
-                {/* answered right here, the same box as the top bar's (owner 12-14: no trip to another room) */}
-                {r.sessionId && (
-                  <div className="mt-2">
-                    {renderReplyBox?.(r.sessionId)}
-                  </div>
-                )}
-              </div>
-              {!r.sessionId && r.onOpen && (
-                <button
-                  type="button"
-                  onClick={r.onOpen}
-                  data-size="xs" className="button-base button-primary border shrink-0"
-                >
-                  {tx('hiveHome.answer')}
-                </button>
-              )}
-            </div>
-          ))}
+              {showAll ? tx('hiveHome.show_fewer') : tx('hiveHome.show_all', { count })}
+            </button>
+          )}
         </div>
       )}
 
-      {spend !== undefined && <SpendSection spend={spend} />}
       {feed && <FeedSection feed={feedState} now={clock} onOpenTarget={onOpenTarget} />}
     </div>
   );

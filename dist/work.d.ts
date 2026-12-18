@@ -1161,14 +1161,57 @@ declare const AgentMessageCard: React__default.FC<{
     to?: string;
 }>;
 
+/**
+ * What one answer cost and used, as the money door counted it. Every field is optional: the hint shows only the
+ * lines whose data came. `charged: false` = the charge is not counted yet.
+ */
+interface MessageUsageData {
+    /** what the person paid for this answer, in credits */
+    credits?: number;
+    /** the model work part (also the price when `credits` is absent) */
+    turn_credits?: number;
+    function_credits?: number;
+    kernel_credits?: number;
+    service_credits?: number;
+    /** tokens the model read that it had not seen before */
+    fresh_in?: number;
+    /** tokens the model read again from its cache */
+    cache_read?: number;
+    cache_write?: number;
+    /** tokens of the answer */
+    out?: number;
+    charged?: boolean;
+}
+/** The price of the answer: `credits`, else `turn_credits`. */
+declare function usagePrice(u: MessageUsageData): number | undefined;
+/** The hint's lines in plain words, only those with data (owner 12-18: no number under a message without its meaning). */
+declare function usageHintLines(u: MessageUsageData): string[];
+/**
+ * Under an answer: only the price ("28 credits", "charging…" while it is counted), with an info hint on hover,
+ * keyboard focus and tap that says what the numbers mean. One part for the chat line and the agent pane.
+ * The hint sits over the content (absolute), so opening it moves nothing.
+ */
+declare const MessageUsage: React__default.FC<{
+    usage: MessageUsageData;
+    className?: string;
+}>;
+
 /** What one answer cost and which one it is, read from the message as the gateway sent it (top level or metadata). */
 interface MessageMeta {
     model?: string;
     byollm?: boolean;
+    /** @deprecated no longer shown; the hint spells out the tokens from `split` */
     llmTokens?: number;
     credits?: number;
+    /** @deprecated no longer shown */
     approx?: boolean;
     serviceCredits?: number;
+    /** the parts of the price, when the gateway sends them */
+    turnCredits?: number;
+    functionCredits?: number;
+    kernelCredits?: number;
+    /** true once the money door counted it, false while it is still counting, absent for an older message */
+    charged?: boolean;
     split?: {
         fresh_in: number;
         cache_read: number;
@@ -1178,10 +1221,12 @@ interface MessageMeta {
     messageId?: string;
 }
 declare function readMessageMeta(raw: Record<string, unknown> | null | undefined, fallbackId?: string): MessageMeta;
+/** A message's meta as the one usage part takes it (a zero price of an uncharged older message is left out). */
+declare function usageOfMeta(meta: MessageMeta): MessageUsageData;
 /**
- * Under an answer, as in the panel (owner 12-12, "всё как в панели"): model (own key marked), tokens of the turn
- * or its split, the credits it was charged (≈ when estimated), the service part, and the message id to copy.
- * Every item says what it is on hover.
+ * Under an answer: the model (own key marked), the price through MessageUsage (its meaning in the hint) and the
+ * message id to copy. Kept for hosts; a new host may put MessageUsage next to its own items.
+ * @deprecated use MessageUsage with usageOfMeta(meta) for the price; this row delegates to it.
  */
 declare const MessageMetaRow: React__default.FC<{
     meta: MessageMeta;
@@ -1311,6 +1356,8 @@ interface HomeSpend {
         day: string;
         credits: number;
     }[];
+    /** when set, the four numbers open the person's billing on a click, Enter or Space */
+    onOpen?: () => void;
 }
 type HomeOpenTarget = BellTarget & {
     kind: string;
@@ -1336,6 +1383,8 @@ declare function homeSummaryParts(waiting: number, failedAutomations: number): s
 declare const SpendChart: React__default.FC<{
     series: HomeSpend['series'];
 }>;
+/** a spend amount with its unit, so a bare number never reads as money: "13,157 credits" */
+declare function spendCredits(n: number): string;
 /** four quiet numbers (all time hides when the host does not know it) and the 30-day bars; null spend = a skeleton */
 declare const SpendSection: React__default.FC<{
     spend: HomeSpend | null;
@@ -1378,6 +1427,7 @@ declare function hiveStatusLine(residents: Resident[], gates: number): string;
  * it what waits for the person's yes. The person's field to talk to her stays where it always is, at the bottom.
  * v0.14.0 (owner 12-18) grows it into the home feed: a summary line, the spend, the live bell feed. Every new part
  * shows only when its prop is given, so a host that passes none sees the home as before.
+ * v0.14.1 (owner 12-18): greeting, spend, then the 2 most urgent waiting cards with "Show all N", then the feed.
  */
 declare const HiveHome: React__default.FC<{
     userName: string;
@@ -1494,9 +1544,25 @@ declare function usageChip(u: AgentUsage, t: T): string;
 declare function spendNote(evt: Record<string, unknown>, t: T): string | null;
 /** The /cost and /status line: "This session: 48,210 tokens · 612 credits. Last turn: in 3.1k · ..." */
 declare function usageReport(u: AgentUsage, t: T): string;
+/** What one charged turn cost and used, for MessageUsage under its answer (the agent pane). Null for an uncharged
+ * frame, so live step counters never add a price. Structurally the MessageUsage `usage` prop. */
+declare function usageOfTurn(evt: Record<string, unknown>, u: AgentUsage): {
+    credits?: number;
+    turn_credits?: number;
+    function_credits?: number;
+    kernel_credits?: number;
+    service_credits?: number;
+    fresh_in: number;
+    cache_read: number;
+    cache_write: number;
+    out: number;
+    charged: true;
+} | null;
 /** The turn's footer line once the money door has charged it (a `usage` frame with `charged: true`), like the
  * terminal's (webbee render.py footer_breakdown): "in 3.1k · cache 12k · write 0 · out 100 · 42 cr · service 7 cr ·
- * session 48.2k tok". Null for an uncharged frame, so live step counters never add a line. */
+ * session 48.2k tok". Null for an uncharged frame, so live step counters never add a line.
+ * @deprecated raw token counts read as a price (owner 12-18); render MessageUsage with usageOfTurn(evt, u) instead.
+ */
 declare function turnFooterLine(evt: Record<string, unknown>, u: AgentUsage, t: T): string | null;
 
-export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, type ActivityGroupEntry, AgentActivityGroup, AgentMessageCard, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type BellFeedState, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, CHAT_COLUMN, type CanonicalAgentState, ChangedFiles, ChatBubble, type ChatBubbleProps, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, CopyMessageButton, type CopyMessageOptions, DEFAULT_ASSISTANT_RADIUS, DEFAULT_PANEL_URL, DEFAULT_USER_RADIUS, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, FeedCard, FeedSection, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type FunctionCallDetails, FunctionCallRow, type GateDecision, GuideDialogueMessage, HiveCell, HiveHome, HiveResidents, type HomeOpenTarget, HomeSectionLabel, type HomeSpend, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, MESSAGE_ACTION, MESSAGE_ACTION_BASE, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, OUTCOME_MS, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, SpendChart, SpendSection, type StepLike, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, type UnifiedFunctionCall, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, copyMessage, countFailedAutomations, createAttachmentPreviewUrl, defaultCloudByollmConfig, extractToolPreview, fileChangesOf, formatAttachmentSize, formatContextTokens, formatCredits, formatDay, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, homeGreeting, homeSummaryParts, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, isUnseen, messageClipboardHtml, messageClipboardText, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, shortSession, signInRequestExpiresAt, sinceWords, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageReport, useBellFeed, useExclusivePopover, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };
+export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, type ActivityGroupEntry, AgentActivityGroup, AgentMessageCard, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type BellFeedState, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, CHAT_COLUMN, type CanonicalAgentState, ChangedFiles, ChatBubble, type ChatBubbleProps, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, CopyMessageButton, type CopyMessageOptions, DEFAULT_ASSISTANT_RADIUS, DEFAULT_PANEL_URL, DEFAULT_USER_RADIUS, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, FeedCard, FeedSection, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type FunctionCallDetails, FunctionCallRow, type GateDecision, GuideDialogueMessage, HiveCell, HiveHome, HiveResidents, type HomeOpenTarget, HomeSectionLabel, type HomeSpend, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, MESSAGE_ACTION, MESSAGE_ACTION_BASE, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, MessageUsage, type MessageUsageData, OUTCOME_MS, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, SpendChart, SpendSection, type StepLike, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, type UnifiedFunctionCall, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, copyMessage, countFailedAutomations, createAttachmentPreviewUrl, defaultCloudByollmConfig, extractToolPreview, fileChangesOf, formatAttachmentSize, formatContextTokens, formatCredits, formatDay, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, homeGreeting, homeSummaryParts, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, isUnseen, messageClipboardHtml, messageClipboardText, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, shortSession, signInRequestExpiresAt, sinceWords, spendCredits, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageHintLines, usageOfMeta, usageOfTurn, usagePrice, usageReport, useBellFeed, useExclusivePopover, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };

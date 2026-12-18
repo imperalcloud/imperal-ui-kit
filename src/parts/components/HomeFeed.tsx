@@ -16,6 +16,8 @@ import { currentLocale, tx, txCount } from '../lib/i18n';
 export interface HomeSpend {
   totals: { today: number; yesterday: number; month: number; all: number | null };
   series: { day: string; credits: number }[];
+  /** when set, the four numbers open the person's billing on a click, Enter or Space */
+  onOpen?: () => void;
 }
 
 export type HomeOpenTarget = BellTarget & { kind: string };
@@ -154,6 +156,46 @@ export const SpendChart: React.FC<{ series: HomeSpend['series'] }> = ({ series }
   );
 };
 
+/** a spend amount with its unit, so a bare number never reads as money: "13,157 credits" */
+export function spendCredits(n: number): string {
+  return txCount('homeFeed.spend_credits', n, { count: formatCredits(n) });
+}
+
+/** the four numbers; with spend.onOpen the block is one button to the billing (the chart keeps its own bars) */
+const SpendNumbers: React.FC<{ spend: HomeSpend }> = ({ spend }) => {
+  const list = (
+    <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {SPEND_KEYS.filter(([key]) => key !== 'all' || spend.totals.all != null).map(([key, label]) => (
+        <div key={key} data-testid={`home-spend-${key}`} className="flex flex-col gap-1 px-0.5 min-w-0">
+          <dt className="text-2xs text-subtle truncate">{tx(label)}</dt>
+          <dd className="text-lg font-semibold text-body tabular-nums truncate">{spendCredits(spend.totals[key] ?? 0)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+  const open = spend.onOpen;
+  if (!open) return list;
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      data-testid="home-spend-open"
+      title={tx('homeFeed.open_billing')}
+      aria-label={tx('homeFeed.open_billing')}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      }}
+      className="-mx-2 rounded-xl px-2 py-1 cursor-pointer hover:bg-card transition-colors motion-reduce:transition-none focus-ring"
+    >
+      {list}
+    </div>
+  );
+};
+
 /** four quiet numbers (all time hides when the host does not know it) and the 30-day bars; null spend = a skeleton */
 export const SpendSection: React.FC<{ spend: HomeSpend | null }> = ({ spend }) => (
   <section data-testid="home-spend" aria-busy={spend === null} className="flex flex-col gap-3">
@@ -167,14 +209,7 @@ export const SpendSection: React.FC<{ spend: HomeSpend | null }> = ({ spend }) =
       </div>
     ) : (
       <>
-        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {SPEND_KEYS.filter(([key]) => key !== 'all' || spend.totals.all != null).map(([key, label]) => (
-            <div key={key} data-testid={`home-spend-${key}`} className="flex flex-col gap-1 px-0.5 min-w-0">
-              <dt className="text-2xs text-subtle truncate">{tx(label)}</dt>
-              <dd className="text-lg font-semibold text-body tabular-nums truncate">{formatCredits(spend.totals[key] ?? 0)}</dd>
-            </div>
-          ))}
-        </dl>
+        <SpendNumbers spend={spend} />
         <SpendChart series={spend.series} />
       </>
     )}

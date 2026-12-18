@@ -112,20 +112,56 @@ export function usageReport(u: AgentUsage, t: T): string {
   return u.split ? `${head} ${t('machine.usage_turn')}: ${splitText(u.split, t)}.` : head;
 }
 
+/** What one charged turn cost and used, for MessageUsage under its answer (the agent pane). Null for an uncharged
+ * frame, so live step counters never add a price. Structurally the MessageUsage `usage` prop. */
+export function usageOfTurn(
+  evt: Record<string, unknown>,
+  u: AgentUsage
+): {
+  credits?: number;
+  turn_credits?: number;
+  function_credits?: number;
+  kernel_credits?: number;
+  service_credits?: number;
+  fresh_in: number;
+  cache_read: number;
+  cache_write: number;
+  out: number;
+  charged: true;
+} | null {
+  if (!evt.charged || !u.split) return null;
+  const opt = (k: string) => (evt[k] != null ? num(evt[k]) : undefined);
+  return {
+    credits: u.credits,
+    turn_credits: opt('turn_credits'),
+    function_credits: opt('function_credits'),
+    kernel_credits: opt('kernel_credits'),
+    service_credits: u.split.service_credits > 0 ? u.split.service_credits : undefined,
+    fresh_in: u.split.fresh_in,
+    cache_read: u.split.cache_read,
+    cache_write: u.split.cache_write,
+    out: u.split.out,
+    charged: true,
+  };
+}
+
 /** The turn's footer line once the money door has charged it (a `usage` frame with `charged: true`), like the
  * terminal's (webbee render.py footer_breakdown): "in 3.1k · cache 12k · write 0 · out 100 · 42 cr · service 7 cr ·
- * session 48.2k tok". Null for an uncharged frame, so live step counters never add a line. */
+ * session 48.2k tok". Null for an uncharged frame, so live step counters never add a line.
+ * @deprecated raw token counts read as a price (owner 12-18); render MessageUsage with usageOfTurn(evt, u) instead.
+ */
 export function turnFooterLine(evt: Record<string, unknown>, u: AgentUsage, t: T): string | null {
-  if (!evt.charged || !u.split) return null;
+  const d = usageOfTurn(evt, u);
+  if (!d) return null;
   const parts = [
-    `${t('machine.usage_in')} ${compactCount(u.split.fresh_in)}`,
-    `${t('machine.usage_cache')} ${compactCount(u.split.cache_read)}`,
-    `${t('machine.usage_write')} ${compactCount(u.split.cache_write)}`,
-    `${t('machine.usage_out')} ${compactCount(u.split.out)}`,
+    `${t('machine.usage_in')} ${compactCount(d.fresh_in)}`,
+    `${t('machine.usage_cache')} ${compactCount(d.cache_read)}`,
+    `${t('machine.usage_write')} ${compactCount(d.cache_write)}`,
+    `${t('machine.usage_out')} ${compactCount(d.out)}`,
   ];
-  if (u.credits > 0) parts.push(`${u.credits.toLocaleString()} ${t('machine.usage_credits')}`);
-  if (u.split.service_credits > 0) {
-    parts.push(`${t('machine.usage_service')} ${u.split.service_credits.toLocaleString()} ${t('machine.usage_credits')}`);
+  if (d.credits && d.credits > 0) parts.push(`${d.credits.toLocaleString()} ${t('machine.usage_credits')}`);
+  if (d.service_credits) {
+    parts.push(`${t('machine.usage_service')} ${d.service_credits.toLocaleString()} ${t('machine.usage_credits')}`);
   }
   if (u.session_tokens != null && u.session_tokens > 0) {
     parts.push(`${t('machine.usage_session')} ${compactCount(u.session_tokens)} ${t('machine.usage_tokens')}`);

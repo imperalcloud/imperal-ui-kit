@@ -25,6 +25,7 @@ export { copyMessage, messageClipboardHtml, messageClipboardText, type CopyMessa
 export * from './parts/components/chatLayout';
 export * from './parts/components/MessageKindChip';
 export * from './parts/components/AgentMessageCard';
+export * from './parts/components/MessageUsage';
 export * from './parts/components/MessageMetaRow';
 export * from './parts/components/ChatErrorLine';
 export * from './parts/components/EmptyActions';
