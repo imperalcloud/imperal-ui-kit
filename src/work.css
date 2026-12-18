@@ -169,3 +169,16 @@
 .imp-markdown a:hover {
   text-decoration: underline;
 }
+
+/* Sidebar in the v4 style (12-18): quiet at rest. A header's "+" and a project row's "+" and gear stay in place
+ * (their space is kept, so the name never moves) and show on hover or keyboard focus; on touch they always show.
+ * The up chevron of a header shows only while an open header is hovered. */
+.imp-sb-reveal { opacity: 0; transition: opacity var(--imp-duration-fast) ease; }
+.imp-sb-host:hover .imp-sb-reveal,
+.imp-sb-host:focus-within .imp-sb-reveal,
+.imp-sb-reveal:focus-visible { opacity: 1; }
+.imp-sb-chevron { opacity: 0; transition: opacity var(--imp-duration-fast) ease; }
+.imp-sb-head[data-open="true"]:hover .imp-sb-chevron { opacity: 1; }
+@media (hover: none) {
+  .imp-sb-reveal { opacity: 1; }
+}

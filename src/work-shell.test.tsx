@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { AppIcon, AppIconSourceContext, ProjectRow, SidebarSectionHeader } from './shell';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { AppIcon, AppIconSourceContext, ProjectRow, SidebarGroupLabel, SidebarSectionHeader, sidebarRowClass } from './shell';
 import { FunctionCallRow, UnifiedPromptComposer, VoiceEqualizer, ChatErrorLine, EmptyActions, HiveHome, setTextSource, tx, txCount, formatDeviceCodeInput, MessageKindChip, messageKind, isFailedKind } from './work';
 import { ConnectionBadgeView, HeaderBar, NavRail } from './shell';
 
-afterEach(() => setTextSource(null));
+afterEach(() => {
+  setTextSource(null);
+  cleanup();
+});
 
 /** a host icon store that holds one svg for every app */
 function iconStore(svg: string) {
@@ -55,6 +58,69 @@ describe('shell pieces', () => {
   it('SidebarSectionHeader renders its title', () => {
     render(<SidebarSectionHeader title="Projects" open onToggle={() => {}} />);
     expect(screen.getByText('Projects')).toBeTruthy();
+  });
+  it('SidebarSectionHeader (v4) shows no count, even when a host still passes one', () => {
+    render(<SidebarSectionHeader title="Projects" count={7} open onToggle={() => {}} />);
+    expect(screen.queryByText('7')).toBeNull();
+  });
+  it('SidebarSectionHeader (v4) has no chevron at rest: none when closed, a hover-only one when open', () => {
+    const { rerender } = render(<SidebarSectionHeader title="Projects" open={false} onToggle={() => {}} />);
+    expect(screen.queryByTestId('sidebar-section-chevron')).toBeNull();
+    rerender(<SidebarSectionHeader title="Projects" open onToggle={() => {}} />);
+    const chevron = screen.getByTestId('sidebar-section-chevron');
+    expect(chevron.getAttribute('class')).toContain('imp-sb-chevron');
+    expect(chevron.closest('[data-open]')?.getAttribute('data-open')).toBe('true');
+  });
+  it('SidebarSectionHeader (v4) action is an icon-only + named by its label, shown on hover or focus', () => {
+    const onClick = vi.fn();
+    render(<SidebarSectionHeader title="Projects" action={{ label: 'New project', title: 'Make a new project', onClick, testId: 'new-project' }} />);
+    const btn = screen.getByRole('button', { name: 'New project' });
+    expect(btn.getAttribute('title')).toBe('Make a new project');
+    expect(btn.textContent).toBe('');
+    expect(btn.className).toContain('imp-sb-reveal');
+    expect(screen.getByTestId('new-project').contains(btn)).toBe(true);
+    fireEvent.click(btn);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+  it('ProjectRow (v4): a click on the row toggles it, a click on the name only selects', () => {
+    const onToggle = vi.fn();
+    const onSelect = vi.fn();
+    render(<ProjectRow id="p1" name="Kernel" onToggle={onToggle} onSelect={onSelect} onRename={() => {}} onNewChat={() => {}} />);
+    fireEvent.click(screen.getByTestId('chat-project-row-p1'));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('Kernel'));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'New in this project' }));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+  it('ProjectRow (v4): the folder is the keyboard toggle with aria-expanded; no chevron, no pencil', () => {
+    const onToggle = vi.fn();
+    render(<ProjectRow id="p1" name="Kernel" expanded={false} onToggle={onToggle} onSelect={() => {}} onRename={() => {}} />);
+    const toggle = screen.getByRole('button', { name: 'Expand project' });
+    expect(toggle.tagName).toBe('BUTTON');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('chat-project-rename-btn-p1')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Project settings' }).className).toContain('imp-sb-reveal');
+  });
+  it('ProjectRow (v4): shared mark keeps its title and count', () => {
+    render(<ProjectRow id="p1" name="Kernel" onSelect={() => {}} shared sharedCount={3} sharedTitle="Shared with 3" />);
+    const mark = screen.getByTestId('chat-project-shared-badge-p1');
+    expect(mark.getAttribute('title')).toBe('Shared with 3');
+    expect(mark.textContent).toBe('3');
+  });
+  it('SidebarGroupLabel renders its label in small spaced capitals', () => {
+    render(<SidebarGroupLabel label="Agents" title="Agents in this project" />);
+    const el = screen.getByText('Agents');
+    expect(el.className).toContain('uppercase');
+    expect(el.className).toContain('tracking-[0.12em]');
+    expect(el.getAttribute('title')).toBe('Agents in this project');
+  });
+  it('sidebarRowClass (v4): no border box, a tint when chosen', () => {
+    expect(sidebarRowClass(false)).not.toMatch(/\bborder\b/);
+    expect(sidebarRowClass(true)).toContain('bg-primary/25');
   });
 });
 

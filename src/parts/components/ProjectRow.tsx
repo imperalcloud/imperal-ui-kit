@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Bot, Check, ChevronDown, ChevronRight, Folder, FolderOpen, MessageSquare, Pencil, Plus, Settings, Share2, Trash2, Users, X } from 'lucide-react';
+import { Bot, Check, Folder, FolderOpen, MessageSquare, Pencil, Plus, Settings, Share2, Trash2, User, X } from 'lucide-react';
 import { Menu } from '../../controls';
 import { tx } from '../lib/i18n';
 
 /**
- * One project row for every list of projects (owner 12-12: "единый стиль"; 12-16: calm): folder, name, a pencil to
- * rename it, who it is shared with - and on the right only + (a new chat or agent in it) and the gear (invite, rename,
- * delete, which asks first; the chats stay). Rename and the delete question live inside the row.
+ * One project row for every list of projects (owner 12-12: "единый стиль"; 12-16: calm; 12-18: v4): folder, name,
+ * who it is shared with - and on the right only + (a new chat or agent in it) and the gear (invite, rename, delete,
+ * which asks first; the chats stay). Rename and the delete question live inside the row.
+ * v4: no chevron - a click on the row opens or closes it (the folder is its keyboard door: a button with
+ * aria-expanded), a click on the name selects it; + and the gear keep their place but show only on hover or focus.
  */
 export const ProjectRow: React.FC<{
   id: string;
@@ -46,22 +48,42 @@ export const ProjectRow: React.FC<{
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const iconTone = active || dropTarget ? 'text-primary' : expanded ? 'text-primary/80' : 'text-muted';
+  const iconTone = dropTarget ? 'text-primary' : active ? 'text-body' : 'text-muted';
+  const FolderIcon = expanded ? FolderOpen : Folder;
+  const folderIcon = <FolderIcon aria-hidden="true" className={`h-[18px] w-[18px] shrink-0 ${iconTone}`} />;
 
   return (
     <>
-      <div className="group flex items-center justify-between gap-1 px-1.5 py-1 min-h-8 text-xs">
-        {onToggle && (
+      {/* a click anywhere on the row that is not one of its controls opens or closes it; the keyboard door is the
+          folder button (Enter/Space), so the row itself needs no key handler */}
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+      <div
+        data-testid={`chat-project-row-${id}`}
+        className={`imp-sb-host group flex items-center gap-1 h-[38px] px-1.5 rounded-lg transition-colors hover:bg-card ${
+          dropTarget ? 'bg-primary/12' : ''
+        } ${onToggle ? 'cursor-pointer' : ''}`}
+        onClick={(e) => {
+          if (!onToggle || editing) return;
+          const target = e.target as Element;
+          // a click from a menu (portal) bubbles here through React; only clicks inside the row itself count
+          if (!(e.currentTarget as Element).contains(target)) return;
+          if (target.closest('button, input, form, a, [role="menu"], [role="menuitem"]')) return;
+          onToggle();
+        }}
+      >
+        {onToggle && !editing ? (
           <button
             type="button"
             data-testid={`chat-project-toggle-${id}`}
             onClick={onToggle}
-            data-size="xs" className="icon-btn button-ghost"
+            className="shrink-0 flex items-center justify-center rounded-md"
             aria-label={expanded ? (tx('projectRow.collapse_project')) : tx('projectRow.expand_project')}
-            aria-expanded={expanded}
+            aria-expanded={!!expanded}
           >
-            {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+            {folderIcon}
           </button>
+        ) : (
+          !editing && <span className="shrink-0 flex">{folderIcon}</span>
         )}
         {editing ? (
           // the click guard only keeps a click inside the rename form from opening the row; the form's own input and
@@ -96,45 +118,27 @@ export const ProjectRow: React.FC<{
             </button>
           </form>
         ) : (
-          <div className="flex-1 min-w-0 flex items-center gap-1">
-            <button type="button" data-testid={`project-row-${id}`} onClick={onSelect} className="min-w-0 flex items-center gap-1.5 text-left">
-              {expanded ? <FolderOpen className={`h-3.5 w-3.5 shrink-0 ${iconTone}`} /> : <Folder className={`h-3.5 w-3.5 shrink-0 ${iconTone}`} />}
-              <span className="truncate font-medium text-body">{name}</span>
+          <div className="flex-1 min-w-0 flex items-center gap-1.5 ps-1">
+            <button type="button" data-testid={`project-row-${id}`} onClick={onSelect} className="min-w-0 flex items-center gap-1.5 text-left rounded-md">
+              <span className="truncate text-sm font-[550] text-body">{name}</span>
               {pendingCloud && <span className="status-dot status-dot-wait shrink-0" title={tx('projectRow.this_project_is_on_this')} />}
             </button>
-            {onRename && (
-              <button
-                type="button"
-                data-testid={`chat-project-rename-btn-${id}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setConfirmDelete(false);
-                  setDraft(name);
-                  setEditing(true);
-                }}
-                data-size="xs"
-                className="icon-btn button-ghost text-subtle"
-                title={tx('projectRow.rename_project')}
-                aria-label={tx('projectRow.rename_project')}
-              >
-                <Pencil className="h-3 w-3" />
-              </button>
-            )}
-            {/* who it is shared with: a plain mark, no frame or fill (owner 12-16) */}
+            {/* who it is shared with: a person and the count, muted, white on row hover (owner 12-16, v4 12-18) */}
             {shared && (
               <span
                 data-testid={`chat-project-shared-badge-${id}`}
-                className="inline-flex items-center gap-0.5 text-2xs text-primary shrink-0"
+                className="inline-flex items-center gap-0.5 text-2xs text-muted group-hover:text-body transition-colors shrink-0"
                 title={sharedTitle || tx('projectRow.shared_project')}
               >
-                <Users className="h-3 w-3 shrink-0" />
+                <User aria-hidden="true" className="h-[13px] w-[13px] shrink-0" />
                 {sharedCount ? <span className="tabular-nums">{sharedCount}</span> : null}
               </span>
             )}
           </div>
         )}
         {/* on the right only two doors, always in place (owner 12-16): + makes something new in the project,
-            the gear holds everything else; both open a small menu like the tray's */}
+            the gear holds everything else; both open a small menu like the tray's. v4: their space is kept, they
+            show on hover or focus (always on touch), so the name never moves */}
         {!editing && (onNewChat || onNewAgent) && (
           <Menu
             align="end"
@@ -145,7 +149,7 @@ export const ProjectRow: React.FC<{
                 type="button"
                 data-testid={`chat-project-new-menu-${id}`}
                 data-size="xs"
-                className="icon-btn button-ghost hover:text-primary"
+                className="imp-sb-reveal icon-btn button-ghost text-muted hover:text-body"
                 title={tx('projectRow.new_in_this_project')}
                 aria-label={tx('projectRow.new_in_this_project')}
               >
@@ -168,7 +172,7 @@ export const ProjectRow: React.FC<{
                 type="button"
                 data-testid={`chat-project-settings-${id}`}
                 data-size="xs"
-                className="icon-btn button-ghost"
+                className="imp-sb-reveal icon-btn button-ghost text-muted hover:text-body"
                 title={tx('projectRow.project_settings')}
                 aria-label={tx('projectRow.project_settings')}
               >

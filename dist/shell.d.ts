@@ -224,18 +224,24 @@ declare const KeyCaps: React__default.FC<{
 }>;
 
 declare function useSectionOpen(id: string): [boolean, () => void];
-/** The one action of a section header: always the kit's ghost button with "+" (owner 12-16: one create action,
- * not "📁 New" here, "+ New" there and "+ Add" elsewhere). The label says what, the title says it in full. */
+/** The one action of a section header: an icon-only "+" (owner 12-16: one create action, not "📁 New" here,
+ * "+ New" there and "+ Add" elsewhere; 12-18 v4: no text on the button). The label is its accessible name, the
+ * title says it in full. It shows on header hover or keyboard focus, always on touch. */
 interface SidebarSectionAction {
     label: string;
     title: string;
     onClick: () => void;
     testId?: string;
 }
+/**
+ * v4 (12-18): no chevron at rest - a small up chevron shows only while an open header is hovered; a muted icon,
+ * the title in body colour, no count badge (`count` is still accepted and ignored), the "+" on hover.
+ */
 declare const SidebarSectionHeader: React__default.FC<{
     icon?: React__default.ReactNode;
     title: string;
     hint?: string;
+    /** accepted for older hosts; the v4 header shows no count */
     count?: number;
     open?: boolean;
     onToggle?: () => void;
@@ -243,10 +249,17 @@ declare const SidebarSectionHeader: React__default.FC<{
     extra?: React__default.ReactNode;
     action?: SidebarSectionAction;
 }>;
-/** A divided block of a sidebar: hairline above every section but the first, even padding. */
-declare const sidebarSectionClass = "flex flex-col gap-0.5 py-2 border-t border-hair first:border-t-0 first:pt-1";
-/** One row of a sidebar list (chat, agent, room): no box, soft hover, primary tint when chosen. */
+/** A divided block of a sidebar: a hairline above every section but the first with 10 px on both sides of it;
+ * what is under the header starts 16 px in (the header itself stays at the edge). */
+declare const sidebarSectionClass = "flex flex-col gap-0.5 py-2.5 ps-4 [&>.imp-sb-head]:-ms-4 border-t border-hair first:border-t-0 first:pt-1";
+/** One row of a sidebar list (chat, agent, room): no box, radius 8, soft grey hover, a dark blue tint when chosen
+ * (its text and type icon then near white). */
 declare const sidebarRowClass: (active: boolean) => string;
+/** A group label inside a project (AGENTS / AUTOMATIONS / CHATS ...): small spaced capitals, no line. */
+declare const SidebarGroupLabel: React__default.FC<{
+    label: string;
+    title?: string;
+}>;
 /** What a sidebar section says when it is empty: quiet text, no frame. */
 declare const sidebarEmptyClass = "px-2.5 py-1.5 text-xs text-subtle leading-relaxed";
 /**
@@ -274,9 +287,11 @@ declare const PageBar: React__default.FC<{
 }>;
 
 /**
- * One project row for every list of projects (owner 12-12: "единый стиль"; 12-16: calm): folder, name, a pencil to
- * rename it, who it is shared with - and on the right only + (a new chat or agent in it) and the gear (invite, rename,
- * delete, which asks first; the chats stay). Rename and the delete question live inside the row.
+ * One project row for every list of projects (owner 12-12: "единый стиль"; 12-16: calm; 12-18: v4): folder, name,
+ * who it is shared with - and on the right only + (a new chat or agent in it) and the gear (invite, rename, delete,
+ * which asks first; the chats stay). Rename and the delete question live inside the row.
+ * v4: no chevron - a click on the row opens or closes it (the folder is its keyboard door: a button with
+ * aria-expanded), a click on the name selects it; + and the gear keep their place but show only on hover or focus.
  */
 declare const ProjectRow: React__default.FC<{
     id: string;
@@ -516,4 +531,4 @@ declare function mergeMarketplaceCatalogApps(existing: ExtensionApp[], incoming:
  */
 declare function extractDeclarativeUiNode(res: Record<string, unknown> | null | undefined): UINode | null;
 
-export { AppIcon, type AppIconSource, AppIconSourceContext, type BellNotification, type BellSource, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, NotificationBell, PAGE_BAR_H, PageBar, ProjectRow, RailTooltip, type RailTooltipProps, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherActionId, type StartLauncherHost, StartLauncherHostProvider, type StartLauncherProps, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, relativeTime, sanitizeAppIconSvg, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };
+export { AppIcon, type AppIconSource, AppIconSourceContext, type BellNotification, type BellSource, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, NotificationBell, PAGE_BAR_H, PageBar, ProjectRow, RailTooltip, type RailTooltipProps, SidebarGroupLabel, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherActionId, type StartLauncherHost, StartLauncherHostProvider, type StartLauncherProps, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, relativeTime, sanitizeAppIconSvg, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };

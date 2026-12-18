@@ -1,12 +1,10 @@
 import React, { useCallback, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
-import { DBadge } from '../../index';
-import { KitButton } from './KitButton';
+import { ChevronUp, Plus } from 'lucide-react';
 import { tx } from '../lib/i18n';
 
 /**
  * The one section of every sidebar in the app (owner 12-13: "all sidebars neatly divided, clear, with meaning").
- * Same header everywhere: collapse arrow, icon, plain title, count, one action on the right.
+ * Same header everywhere: icon, plain title, one "+" on the right (v4, 12-18: quiet at rest, the rest on hover).
  * Sections are divided by a hairline; the collapsed state is remembered per section.
  */
 
@@ -35,8 +33,9 @@ export function useSectionOpen(id: string): [boolean, () => void] {
   return [open, toggle];
 }
 
-/** The one action of a section header: always the kit's ghost button with "+" (owner 12-16: one create action,
- * not "📁 New" here, "+ New" there and "+ Add" elsewhere). The label says what, the title says it in full. */
+/** The one action of a section header: an icon-only "+" (owner 12-16: one create action, not "📁 New" here,
+ * "+ New" there and "+ Add" elsewhere; 12-18 v4: no text on the button). The label is its accessible name, the
+ * title says it in full. It shows on header hover or keyboard focus, always on touch. */
 export interface SidebarSectionAction {
   label: string;
   title: string;
@@ -44,56 +43,79 @@ export interface SidebarSectionAction {
   testId?: string;
 }
 
+/**
+ * v4 (12-18): no chevron at rest - a small up chevron shows only while an open header is hovered; a muted icon,
+ * the title in body colour, no count badge (`count` is still accepted and ignored), the "+" on hover.
+ */
 export const SidebarSectionHeader: React.FC<{
   icon?: React.ReactNode;
   title: string;
   hint?: string;
+  /** accepted for older hosts; the v4 header shows no count */
   count?: number;
   open?: boolean;
   onToggle?: () => void;
   badge?: React.ReactNode;
   extra?: React.ReactNode;
   action?: SidebarSectionAction;
-}> = ({ icon, title, hint, count, open = true, onToggle, badge, extra, action }) => (
-  <div className="group/sh flex items-center gap-1.5 h-9 px-1.5 min-w-0">
+}> = ({ icon, title, hint, open = true, onToggle, badge, extra, action }) => (
+  <div className="imp-sb-head imp-sb-host group/sh flex items-center gap-1.5 h-[38px] px-1.5 min-w-0" data-open={open ? 'true' : 'false'}>
     <button
       type="button"
       onClick={onToggle}
       disabled={!onToggle}
       aria-expanded={open}
       title={hint || (onToggle ? (open ? (tx('sidebarSection.collapse')) : tx('sidebarSection.expand')) : undefined)}
-      className="flex items-center gap-1.5 min-w-0 text-left rounded-md enabled:hover:text-body text-muted transition-colors"
+      className="flex items-center gap-2 min-w-0 text-left rounded-md text-body"
     >
-      {onToggle && (
-        <ChevronRight className={`h-3.5 w-3.5 shrink-0 text-subtle transition-transform ${open ? 'rotate-90' : ''}`} />
-      )}
-      {icon && <span className="shrink-0 text-primary [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
-      <span className="text-sm font-semibold truncate">{title}</span>
-      {typeof count === 'number' && (
-        <span className="shrink-0 tabular-nums">
-          <DBadge node={{ id: 'sidebar-section-count', type: 'Badge', props: { label: String(count), color: 'gray', size: 'sm' } }} />
-        </span>
+      {icon && <span className="shrink-0 flex text-muted [&>svg]:h-[18px] [&>svg]:w-[18px]">{icon}</span>}
+      <span className="text-base leading-6 font-semibold truncate">{title}</span>
+      {onToggle && open && (
+        <ChevronUp data-testid="sidebar-section-chevron" aria-hidden="true" className="imp-sb-chevron h-3.5 w-3.5 shrink-0 text-subtle" />
       )}
     </button>
     {badge && <span className="shrink-0 flex">{badge}</span>}
     <span className="flex-1" />
     {extra}
     {action && (
-      <span className="shrink-0" data-testid={action.testId} title={action.title}>
-        <KitButton id={action.testId || 'sidebar-section-action'} label={action.label} icon="Plus" variant="ghost" onPress={action.onClick} />
+      <span className="shrink-0 flex" data-testid={action.testId}>
+        <button
+          type="button"
+          onClick={action.onClick}
+          aria-label={action.label}
+          title={action.title}
+          data-size="xs"
+          className="imp-sb-reveal icon-btn button-ghost text-muted hover:text-body"
+        >
+          <Plus aria-hidden="true" className="h-[17px] w-[17px]" />
+        </button>
       </span>
     )}
   </div>
 );
 
-/** A divided block of a sidebar: hairline above every section but the first, even padding. */
-export const sidebarSectionClass = 'flex flex-col gap-0.5 py-2 border-t border-hair first:border-t-0 first:pt-1';
+/** A divided block of a sidebar: a hairline above every section but the first with 10 px on both sides of it;
+ * what is under the header starts 16 px in (the header itself stays at the edge). */
+export const sidebarSectionClass =
+  'flex flex-col gap-0.5 py-2.5 ps-4 [&>.imp-sb-head]:-ms-4 border-t border-hair first:border-t-0 first:pt-1';
 
-/** One row of a sidebar list (chat, agent, room): no box, soft hover, primary tint when chosen. */
+/** One row of a sidebar list (chat, agent, room): no box, radius 8, soft grey hover, a dark blue tint when chosen
+ * (its text and type icon then near white). */
 export const sidebarRowClass = (active: boolean) =>
-  `group rounded-xl border px-2.5 py-2 transition-colors ${
-    active ? 'bg-primary/12 border-primary/40' : 'border-transparent hover:bg-card/70'
+  `group rounded-lg px-2.5 py-1.5 min-h-9 text-[13px] transition-colors ${
+    active ? 'bg-primary/25 text-body [&_svg]:text-body' : 'text-muted hover:bg-card'
   }`;
+
+/** A group label inside a project (AGENTS / AUTOMATIONS / CHATS ...): small spaced capitals, no line. */
+export const SidebarGroupLabel: React.FC<{ label: string; title?: string }> = ({ label, title }) => (
+  <div
+    data-testid="sidebar-group-label"
+    title={title}
+    className="flex items-center h-[22px] px-2.5 mt-2.5 first:mt-[3px] text-[9px] leading-none font-medium uppercase tracking-[0.12em] text-muted truncate"
+  >
+    {label}
+  </div>
+);
 
 /** What a sidebar section says when it is empty: quiet text, no frame. */
 export const sidebarEmptyClass = 'px-2.5 py-1.5 text-xs text-subtle leading-relaxed';
