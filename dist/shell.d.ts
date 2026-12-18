@@ -1,7 +1,7 @@
 import * as React from 'react';
 import React__default from 'react';
-import { N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, E as ExtensionApp, I as InstalledExtensionItem, b as MarketplaceCategoryCount } from './text-BqZu7Iy_.js';
-export { T as TextProvider, c as TextSource, d as TxParams, s as setTextSource } from './text-BqZu7Iy_.js';
+import { N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, E as ExtensionApp, I as InstalledExtensionItem, b as MarketplaceCategoryCount } from './text-CPvht7vY.js';
+export { B as BellNotification, c as BellSource, d as BellTarget, e as NotificationBell, T as TextProvider, f as TextSource, g as TxParams, r as relativeTime, s as setTextSource } from './text-CPvht7vY.js';
 import { UINode } from './types-public.js';
 
 type Attrs = Record<string, string>;
@@ -330,54 +330,6 @@ declare const KitButton: React__default.FC<{
     disabled?: boolean;
 }>;
 
-/** The types the pieces share with the host's gateway client. */
-interface BellNotification {
-    message: string;
-    timestamp: string;
-    extension_id: string;
-    channel: string;
-    chips: Array<{
-        label: string;
-        kind: string;
-        value?: number;
-    }>;
-    status?: string;
-}
-
-/** "just now", "5 min ago", "2 h ago", "3 d ago", else the date (the panel's bell wording). */
-declare function relativeTime(iso: string, now?: number): string;
-/**
- * The bell, as in the panel (owner 12-12): the same records and the same "seen" mark as the panel, a badge with the
- * unseen count, polled every 30 s and on open; a new record plays the Webbee sound when sound is on. The sound
- * switch sits in the bell's own header, where notifications are (owner: "в удобном месте").
- */
-/** where the bell's records come from (the host: the desktop's gateway client, the panel's) */
-interface BellSource {
-    list: (limit: number) => Promise<{
-        available: boolean;
-        items: BellNotification[];
-        unseen: number;
-    }>;
-    markSeen: () => Promise<unknown>;
-    /** a new record arrived while the sound is on */
-    onNewArrived?: () => void;
-    /** the unseen count changed (the desktop puts it on the app's icon) */
-    onUnseenChange?: (unseen: number) => void;
-    /** false: show nothing from a server (preview) */
-    enabled?: boolean;
-    /** a live source (an event stream): call onChange when the records may have changed, the bell reloads at once;
-     * returns the cleanup the bell calls on unmount or when the source changes. Polling stays as a safety net. */
-    subscribe?: (onChange: () => void) => () => void;
-}
-declare const NotificationBell: React__default.FC<{
-    source: BellSource;
-    soundOn: boolean;
-    onToggleSound: (next: boolean) => void;
-    /** owned by the header: one card of the header is open at a time (owner 12-12) */
-    open?: boolean;
-    onOpenChange?: (open: boolean) => void;
-}>;
-
 /** the badge itself (kit-ready): the host says the state, how many messages wait, and what "check now" does */
 declare const ConnectionBadgeView: React__default.FC<{
     state: 'online' | 'offline' | string;
@@ -536,4 +488,4 @@ declare function mergeMarketplaceCatalogApps(existing: ExtensionApp[], incoming:
  */
 declare function extractDeclarativeUiNode(res: Record<string, unknown> | null | undefined): UINode | null;
 
-export { AppIcon, type AppIconSource, AppIconSourceContext, type BellNotification, type BellSource, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, NotificationBell, PAGE_BAR_H, PageBar, ProjectRow, RailTooltip, type RailTooltipProps, SidebarGroupLabel, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherActionId, type StartLauncherHost, StartLauncherHostProvider, type StartLauncherProps, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, relativeTime, sanitizeAppIconSvg, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };
+export { AppIcon, type AppIconSource, AppIconSourceContext, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, PAGE_BAR_H, PageBar, ProjectRow, RailTooltip, type RailTooltipProps, SidebarGroupLabel, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherActionId, type StartLauncherHost, StartLauncherHostProvider, type StartLauncherProps, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, sanitizeAppIconSvg, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };

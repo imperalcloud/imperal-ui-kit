@@ -44,7 +44,9 @@ const CHIP_STYLES: Record<string, string> = {
  */
 /** where the bell's records come from (the host: the desktop's gateway client, the panel's) */
 export interface BellSource {
-  list: (limit: number) => Promise<{ available: boolean; items: BellNotification[]; unseen: number }>;
+  /** the newest records first; options.before = a record's seq asks for the page older than it (the home feed's
+   * "Show more"). A source without paging ignores it: the feed then shows no more than the first page. */
+  list: (limit: number, options?: { before?: number }) => Promise<{ available: boolean; items: BellNotification[]; unseen: number }>;
   markSeen: () => Promise<unknown>;
   /** a new record arrived while the sound is on */
   onNewArrived?: () => void;

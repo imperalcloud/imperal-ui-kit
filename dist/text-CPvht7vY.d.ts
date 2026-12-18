@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ReactNode } from 'react';
+import React__default, { ReactNode } from 'react';
 
 type ThemeMode = 'dark' | 'light' | 'system';
 /** 'auto' or a language code (one file per language in src/locales, lib/i18n) */
@@ -957,6 +957,75 @@ interface FilePlace {
     branch?: string | null;
 }
 
+/** The types the pieces share with the host's gateway client. */
+interface BellNotification {
+    message: string;
+    timestamp: string;
+    extension_id: string;
+    channel: string;
+    chips: Array<{
+        label: string;
+        kind: string;
+        value?: number;
+    }>;
+    status?: string;
+    /** the record's place in the person's feed: the next page is asked with before = the last seq */
+    seq?: number;
+    id?: string;
+    /** sign_in_request | device_key | decision | automation | billing | share | app (other words: a plain notice) */
+    kind?: string;
+    title?: string;
+    body?: string;
+    /** what a tap opens */
+    target?: BellTarget;
+    seen?: boolean;
+}
+/** where a bell record leads: an app, a link, a shared item or an automation rule */
+interface BellTarget {
+    app_id?: string;
+    url?: string;
+    share?: object;
+    rule_id?: number;
+}
+
+/** "just now", "5 min ago", "2 h ago", "3 d ago", else the date (the panel's bell wording). */
+declare function relativeTime(iso: string, now?: number): string;
+/**
+ * The bell, as in the panel (owner 12-12): the same records and the same "seen" mark as the panel, a badge with the
+ * unseen count, polled every 30 s and on open; a new record plays the Webbee sound when sound is on. The sound
+ * switch sits in the bell's own header, where notifications are (owner: "в удобном месте").
+ */
+/** where the bell's records come from (the host: the desktop's gateway client, the panel's) */
+interface BellSource {
+    /** the newest records first; options.before = a record's seq asks for the page older than it (the home feed's
+     * "Show more"). A source without paging ignores it: the feed then shows no more than the first page. */
+    list: (limit: number, options?: {
+        before?: number;
+    }) => Promise<{
+        available: boolean;
+        items: BellNotification[];
+        unseen: number;
+    }>;
+    markSeen: () => Promise<unknown>;
+    /** a new record arrived while the sound is on */
+    onNewArrived?: () => void;
+    /** the unseen count changed (the desktop puts it on the app's icon) */
+    onUnseenChange?: (unseen: number) => void;
+    /** false: show nothing from a server (preview) */
+    enabled?: boolean;
+    /** a live source (an event stream): call onChange when the records may have changed, the bell reloads at once;
+     * returns the cleanup the bell calls on unmount or when the source changes. Polling stays as a safety net. */
+    subscribe?: (onChange: () => void) => () => void;
+}
+declare const NotificationBell: React__default.FC<{
+    source: BellSource;
+    soundOn: boolean;
+    onToggleSound: (next: boolean) => void;
+    /** owned by the header: one card of the header is open at a time (owner 12-12) */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+}>;
+
 /**
  * The words of the kit's shell and work pieces. The host gives its own translator once (TextProvider or
  * setTextSource), keyed as its language files are; the kit's English shows for a key the host does not know.
@@ -985,4 +1054,4 @@ declare function TextProvider({ locale, t, tCount, children }: TextSource & {
     children?: ReactNode;
 }): React.JSX.Element;
 
-export { type CloudByollmTestResponse as $, type AgentUsage as A, type ByollmSlotKey as B, type CloudByollmConfig as C, type DesktopEnabledModules as D, type ExtensionApp as E, type FilePlace as F, type AgentsRoomSnapshot as G, type AnswerCheckerMode as H, type InstalledExtensionItem as I, type AutomationItem as J, type ChatAttachment as K, type ChatAttachmentRef as L, type McpServerConfig as M, type NavSection as N, type ChatSendResponse as O, type CloudAgency as P, type CloudByollmAnswerCheckerSlot as Q, type ReasoningEffort as R, type CloudByollmModelCapabilities as S, TextProvider as T, type UserAccount as U, type CloudByollmModelPricing as V, type WorkspaceProject as W, type CloudByollmModelSlot as X, type CloudByollmModelsResponse as Y, type CloudByollmProviderState as Z, type CloudByollmTestRequest as _, type DesktopSettings as a, hasText as a$, type CloudRole as a0, type CloudShareRecord as a1, type ConversationInfo as a2, type ConversationMessage as a3, type ConversationNextStep as a4, type ConversationShareSummary as a5, type ConversationSummary as a6, type DesktopInfo as a7, type DirEntry as a8, type ExtensionPanelSlotConfig as a9, type OrchestraRole as aA, type OrchestraRoom as aB, type OrchestraRoomActOp as aC, type OrchestraRoomActPayload as aD, type OrchestraRoomMember as aE, type OrchestraRoomState as aF, type OrchestraRoomsHttpResult as aG, type OrchestraSessionRoomEntry as aH, type OrchestraSessionRoomsHttpResult as aI, type PendingConfirm as aJ, type RepoChanges as aK, type RoomGroup as aL, type RoomInfo as aM, type RoomsListResponse as aN, type RoomsSnapshot as aO, type SaveAgentsBoardsResponse as aP, type SearchMatch as aQ, type ShareDirection as aR, type ShareGranteeKind as aS, type ShareRecipientSummary as aT, type ShareResourceType as aU, type ShareRight as aV, type SystemResourcesInfo as aW, type ThemeMode as aX, type VoiceOption as aY, type VoiceReplyPref as aZ, currentLocale as a_, type ExtensionUiManifest as aa, FALLBACK_LOCALE as ab, type FileBusContentResult as ac, type FileBusDeleteResult as ad, type FileBusGetResult as ae, type FileBusListResult as af, type FileBusMode as ag, type FileBusScope as ah, type FileBusSignedUrlResult as ai, type FileBusUploadResult as aj, type FileReadResult as ak, type FileRef as al, type GitCommitItem as am, type GitStatusEntry as an, type GitStatusInfo as ao, type LanguageMode as ap, type LiveTodoItem as aq, type MarketplaceApp as ar, type MarketplaceListResponse as as, type MarketplaceReview as at, type MarketplaceToolInfo as au, type ModelTier as av, type OAuthLoopbackResult as aw, type OAuthLoopbackSession as ax, type OpenRouterOAuthExchangeResponse as ay, type OpenRouterOAuthStartResponse as az, type MarketplaceCategoryCount as b, textGroup as b0, translate as b1, tx as b2, txCount as b3, txOr as b4, type TextSource as c, type TxParams as d, type CloudByollmProviderId as e, type CloudByollmModelsConfig as f, type CloudByollmUpdatePayload as g, type CloudByollmModel as h, type FallbackMode as i, type CloudByollmModelItem as j, type UsageSplit as k, type AgentBoard as l, type AgentBoardPair as m, type AgentEventPayload as n, type AgentLink as o, type AgentMode as p, type AgentNode as q, type AgentRoomLink as r, setTextSource as s, type AgentRoomNode as t, type AgentSession as u, type AgentStreamEvent as v, type AgentTimelineItem as w, type AgentsBoardSaveResult as x, type AgentsBoardsResponse as y, type AgentsRoomResponse as z };
+export { type CloudByollmModelPricing as $, type AgentUsage as A, type BellNotification as B, type CloudByollmConfig as C, type DesktopEnabledModules as D, type ExtensionApp as E, type FilePlace as F, type AgentStreamEvent as G, type AgentTimelineItem as H, type InstalledExtensionItem as I, type AgentsBoardSaveResult as J, type AgentsBoardsResponse as K, type AgentsRoomResponse as L, type McpServerConfig as M, type NavSection as N, type AgentsRoomSnapshot as O, type AnswerCheckerMode as P, type AutomationItem as Q, type ReasoningEffort as R, type ChatAttachment as S, TextProvider as T, type UserAccount as U, type ChatAttachmentRef as V, type WorkspaceProject as W, type ChatSendResponse as X, type CloudAgency as Y, type CloudByollmAnswerCheckerSlot as Z, type CloudByollmModelCapabilities as _, type DesktopSettings as a, type SystemResourcesInfo as a$, type CloudByollmModelSlot as a0, type CloudByollmModelsResponse as a1, type CloudByollmProviderState as a2, type CloudByollmTestRequest as a3, type CloudByollmTestResponse as a4, type CloudRole as a5, type CloudShareRecord as a6, type ConversationInfo as a7, type ConversationMessage as a8, type ConversationNextStep as a9, type ModelTier as aA, type OAuthLoopbackResult as aB, type OAuthLoopbackSession as aC, type OpenRouterOAuthExchangeResponse as aD, type OpenRouterOAuthStartResponse as aE, type OrchestraRole as aF, type OrchestraRoom as aG, type OrchestraRoomActOp as aH, type OrchestraRoomActPayload as aI, type OrchestraRoomMember as aJ, type OrchestraRoomState as aK, type OrchestraRoomsHttpResult as aL, type OrchestraSessionRoomEntry as aM, type OrchestraSessionRoomsHttpResult as aN, type PendingConfirm as aO, type RepoChanges as aP, type RoomGroup as aQ, type RoomInfo as aR, type RoomsListResponse as aS, type RoomsSnapshot as aT, type SaveAgentsBoardsResponse as aU, type SearchMatch as aV, type ShareDirection as aW, type ShareGranteeKind as aX, type ShareRecipientSummary as aY, type ShareResourceType as aZ, type ShareRight as a_, type ConversationShareSummary as aa, type ConversationSummary as ab, type DesktopInfo as ac, type DirEntry as ad, type ExtensionPanelSlotConfig as ae, type ExtensionUiManifest as af, FALLBACK_LOCALE as ag, type FileBusContentResult as ah, type FileBusDeleteResult as ai, type FileBusGetResult as aj, type FileBusListResult as ak, type FileBusMode as al, type FileBusScope as am, type FileBusSignedUrlResult as an, type FileBusUploadResult as ao, type FileReadResult as ap, type FileRef as aq, type GitCommitItem as ar, type GitStatusEntry as as, type GitStatusInfo as at, type LanguageMode as au, type LiveTodoItem as av, type MarketplaceApp as aw, type MarketplaceListResponse as ax, type MarketplaceReview as ay, type MarketplaceToolInfo as az, type MarketplaceCategoryCount as b, type ThemeMode as b0, type VoiceOption as b1, type VoiceReplyPref as b2, currentLocale as b3, hasText as b4, textGroup as b5, translate as b6, tx as b7, txCount as b8, txOr as b9, type BellSource as c, type BellTarget as d, NotificationBell as e, type TextSource as f, type TxParams as g, type CloudByollmProviderId as h, type CloudByollmModelsConfig as i, type CloudByollmUpdatePayload as j, type CloudByollmModel as k, type FallbackMode as l, type ByollmSlotKey as m, type CloudByollmModelItem as n, type UsageSplit as o, type AgentBoard as p, type AgentBoardPair as q, relativeTime as r, setTextSource as s, type AgentEventPayload as t, type AgentLink as u, type AgentMode as v, type AgentNode as w, type AgentRoomLink as x, type AgentRoomNode as y, type AgentSession as z };

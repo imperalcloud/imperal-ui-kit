@@ -5,8 +5,23 @@ import { IdChip } from './IdChip';
 import { HiveCell, stateWord, type Resident } from './HiveResidents';
 import type { ConfirmationGate, DecisionRequestOptions, GateDecision } from '../features/verification/types';
 import { tx, txCount } from '../lib/i18n';
+import { CHAT_COLUMN } from './chatLayout';
+import type { BellSource } from './NotificationBell';
+import {
+  FeedSection,
+  HomeSectionLabel,
+  SpendSection,
+  countFailedAutomations,
+  homeSummaryParts,
+  useBellFeed,
+  type HomeOpenTarget,
+  type HomeSpend,
+} from './HomeFeed';
 
-function greeting(name: string, now = new Date()): string {
+export * from './HomeFeed';
+
+/** "Good morning, Ann" by the hour of the given clock */
+export function homeGreeting(name: string, now = new Date()): string {
   const h = now.getHours();
   const part = tx(
     h < 5 ? 'hiveHome.good_night' : h < 12 ? 'hiveHome.good_morning' : h < 18 ? 'hiveHome.good_afternoon' : 'hiveHome.good_evening'
@@ -34,6 +49,8 @@ export function hiveStatusLine(residents: Resident[], gates: number): string {
 /**
  * The home of the hive (owner 12-14): Webbee in the centre - a greeting and what is going on now - and right under
  * it what waits for the person's yes. The person's field to talk to her stays where it always is, at the bottom.
+ * v0.14.0 (owner 12-18) grows it into the home feed: a summary line, the spend, the live bell feed. Every new part
+ * shows only when its prop is given, so a host that passes none sees the home as before.
  */
 export const HiveHome: React.FC<{
   userName: string;
@@ -51,12 +68,30 @@ export const HiveHome: React.FC<{
   ) => Promise<{ ok: boolean; panelOnly?: boolean; alreadyResolved?: boolean; error?: string }>;
   /** inside a project: the project's own start - its name, who works in it, only its agents' questions */
   project?: { name: string; agents: number; people: number } | null;
-}> = ({ userName, residents, gates, busyGateId, onDecide, project, canReleaseHere = false, renderReplyBox }) => {
+  /** the name in the greeting ("Good morning, Ann"); default userName */
+  greetingName?: string;
+  /** the person's spend in credits; null = still loading (a quiet skeleton); absent = no spend section */
+  spend?: HomeSpend | null;
+  /** the bell's own source: the home shows its records as the live feed; absent = no feed */
+  feed?: BellSource;
+  /** a feed card was tapped: open its target (an app, a link, a share, an automation rule) */
+  onOpenTarget?: (target: HomeOpenTarget) => void;
+  /** the clock of the greeting and the relative times (tests); default the real time */
+  now?: () => Date;
+}> = ({ userName, residents, gates, busyGateId, onDecide, project, canReleaseHere = false, renderReplyBox, greetingName, spend, feed, onOpenTarget, now }) => {
   const waiting = residents.filter((r) => r.state === 'wait');
   const webbeeWorks = residents.some((r) => r.kind === 'webbee' && r.state === 'work');
   const count = gates.length + waiting.length;
+  const feedState = useBellFeed(feed);
+  const clock = now ? now() : new Date();
+  // a host that gives any home feed prop gets the home feed's line: what waits and what failed, else who works,
+  // else a calm word; a host that gives none keeps the line as before
+  const homeFeedMode = feed !== undefined || greetingName !== undefined || spend !== undefined;
+  const summary = homeFeedMode ? homeSummaryParts(count, feed ? countFailedAutomations(feedState.items, feedState.unseen) : 0) : null;
+  const working = residents.some((r) => r.state === 'work');
+  const line = summary ?? (homeFeedMode && !working ? tx('homeFeed.summary_calm') : hiveStatusLine(residents, gates.length));
   return (
-    <div data-testid="hive-home" className="mx-auto w-full max-w-2xl px-3 sm:px-4 py-6 sm:py-10 flex flex-col gap-5">
+    <div data-testid="hive-home" className={`${CHAT_COLUMN} px-3 sm:px-4 py-6 sm:py-10 flex flex-col gap-6`}>
       <div className="flex flex-col items-center text-center gap-2.5">
         <div
           className="rounded-full p-1"
@@ -65,20 +100,20 @@ export const HiveHome: React.FC<{
           <WebbeeAvatar size="lg" pulsing={webbeeWorks} />
         </div>
         <div className="text-[21px] font-semibold text-body">
-          {project ? (tx('hiveHome.where_do_we_start_in', { name: project.name })) : greeting(userName)}
+          {project ? (tx('hiveHome.where_do_we_start_in', { name: project.name })) : homeGreeting(greetingName ?? userName, clock)}
         </div>
         <div className="text-[13px] text-muted">
           {project
             ? tx('hiveHome.everyone_in_the_project_sees', { people: project.people, agents: project.agents })
-            : hiveStatusLine(residents, gates.length)}
+            : line}
         </div>
       </div>
 
       {count > 0 && (
         <div data-testid="hive-waiting" className="flex flex-col gap-2">
-          <div className="text-2xs text-subtle px-0.5">
+          <HomeSectionLabel>
             {tx('hiveHome.waiting_for_you')} · {count}
-          </div>
+          </HomeSectionLabel>
           {gates.map((g) => (
             <DecisionCard key={g.confirmation_id} gate={g} busy={busyGateId === g.confirmation_id} onDecide={onDecide} size="large" canReleaseHere={canReleaseHere} />
           ))}
@@ -125,6 +160,9 @@ export const HiveHome: React.FC<{
           ))}
         </div>
       )}
+
+      {spend !== undefined && <SpendSection spend={spend} />}
+      {feed && <FeedSection feed={feedState} now={clock} onOpenTarget={onOpenTarget} />}
     </div>
   );
 };

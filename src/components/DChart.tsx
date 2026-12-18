@@ -4,23 +4,12 @@ import React, { useId } from 'react';
 import { Bar, BarChart, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { ChartDataPoint, UIComponent } from '../types';
 import { useImperalUI } from '../ImperalUIProvider';
+import { CHART_AXIS_STYLE, CHART_SERIES, CHART_TOOLTIP_STYLE } from './chartTokens';
 
 type ChartType = 'line' | 'bar' | 'pie';
-// The categorical series of @imperal/design-tokens (>= 3:1 to the page, series 1..6 pairwise
-// distinct, per theme). The semantic fallback keeps a chart coloured on a token snapshot that
-// predates the dark-theme series.
-const PALETTE = [
-  'var(--imp-chart-series-1, var(--imp-color-primary))',
-  'var(--imp-chart-series-2, var(--imp-color-success))',
-  'var(--imp-chart-series-3, var(--imp-color-danger))',
-  'var(--imp-chart-series-4, var(--imp-color-warning))',
-  'var(--imp-chart-series-5, var(--imp-color-info))',
-  'var(--imp-chart-series-6, var(--imp-color-accent))',
-  'var(--imp-chart-series-7, var(--imp-color-danger))',
-  'var(--imp-chart-series-8, var(--imp-color-warning))',
-];
-const TOOLTIP_STYLE = { backgroundColor: 'var(--imp-color-surface-2)', border: '.0625rem solid var(--imp-color-border)', borderRadius: 'var(--imp-radius-md)', color: 'var(--imp-color-text)', fontSize: '.75rem' };
-const AXIS_STYLE = { fill: 'var(--imp-color-text-subtle)', fontSize: '.6875rem' };
+const PALETTE = CHART_SERIES;
+const TOOLTIP_STYLE = CHART_TOOLTIP_STYLE;
+const AXIS_STYLE = CHART_AXIS_STYLE;
 
 export const DChart: UIComponent = ({ node }) => {
   const ui = useImperalUI();

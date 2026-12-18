@@ -1,6 +1,6 @@
 import React__default, { RefObject } from 'react';
-import { F as FilePlace, e as CloudByollmProviderId, C as CloudByollmConfig, R as ReasoningEffort, f as CloudByollmModelsConfig, g as CloudByollmUpdatePayload, h as CloudByollmModel, i as FallbackMode, B as ByollmSlotKey, j as CloudByollmModelItem, A as AgentUsage, k as UsageSplit } from './text-BqZu7Iy_.js';
-export { l as AgentBoard, m as AgentBoardPair, n as AgentEventPayload, o as AgentLink, p as AgentMode, q as AgentNode, r as AgentRoomLink, t as AgentRoomNode, u as AgentSession, v as AgentStreamEvent, w as AgentTimelineItem, x as AgentsBoardSaveResult, y as AgentsBoardsResponse, z as AgentsRoomResponse, G as AgentsRoomSnapshot, H as AnswerCheckerMode, J as AutomationItem, K as ChatAttachment, L as ChatAttachmentRef, O as ChatSendResponse, P as CloudAgency, Q as CloudByollmAnswerCheckerSlot, S as CloudByollmModelCapabilities, V as CloudByollmModelPricing, X as CloudByollmModelSlot, Y as CloudByollmModelsResponse, Z as CloudByollmProviderState, _ as CloudByollmTestRequest, $ as CloudByollmTestResponse, a0 as CloudRole, a1 as CloudShareRecord, a2 as ConversationInfo, a3 as ConversationMessage, a4 as ConversationNextStep, a5 as ConversationShareSummary, a6 as ConversationSummary, D as DesktopEnabledModules, a7 as DesktopInfo, a as DesktopSettings, a8 as DirEntry, E as ExtensionApp, a9 as ExtensionPanelSlotConfig, aa as ExtensionUiManifest, ab as FALLBACK_LOCALE, ac as FileBusContentResult, ad as FileBusDeleteResult, ae as FileBusGetResult, af as FileBusListResult, ag as FileBusMode, ah as FileBusScope, ai as FileBusSignedUrlResult, aj as FileBusUploadResult, ak as FileReadResult, al as FileRef, am as GitCommitItem, an as GitStatusEntry, ao as GitStatusInfo, I as InstalledExtensionItem, ap as LanguageMode, aq as LiveTodoItem, ar as MarketplaceApp, b as MarketplaceCategoryCount, as as MarketplaceListResponse, at as MarketplaceReview, au as MarketplaceToolInfo, M as McpServerConfig, av as ModelTier, N as NavSection, aw as OAuthLoopbackResult, ax as OAuthLoopbackSession, ay as OpenRouterOAuthExchangeResponse, az as OpenRouterOAuthStartResponse, aA as OrchestraRole, aB as OrchestraRoom, aC as OrchestraRoomActOp, aD as OrchestraRoomActPayload, aE as OrchestraRoomMember, aF as OrchestraRoomState, aG as OrchestraRoomsHttpResult, aH as OrchestraSessionRoomEntry, aI as OrchestraSessionRoomsHttpResult, aJ as PendingConfirm, aK as RepoChanges, aL as RoomGroup, aM as RoomInfo, aN as RoomsListResponse, aO as RoomsSnapshot, aP as SaveAgentsBoardsResponse, aQ as SearchMatch, aR as ShareDirection, aS as ShareGranteeKind, aT as ShareRecipientSummary, aU as ShareResourceType, aV as ShareRight, aW as SystemResourcesInfo, T as TextProvider, c as TextSource, aX as ThemeMode, d as TxParams, U as UserAccount, aY as VoiceOption, aZ as VoiceReplyPref, W as WorkspaceProject, a_ as currentLocale, a$ as hasText, s as setTextSource, b0 as textGroup, b1 as translate, b2 as tx, b3 as txCount, b4 as txOr } from './text-BqZu7Iy_.js';
+import { F as FilePlace, h as CloudByollmProviderId, C as CloudByollmConfig, R as ReasoningEffort, i as CloudByollmModelsConfig, j as CloudByollmUpdatePayload, k as CloudByollmModel, l as FallbackMode, m as ByollmSlotKey, n as CloudByollmModelItem, B as BellNotification, d as BellTarget, c as BellSource, A as AgentUsage, o as UsageSplit } from './text-CPvht7vY.js';
+export { p as AgentBoard, q as AgentBoardPair, t as AgentEventPayload, u as AgentLink, v as AgentMode, w as AgentNode, x as AgentRoomLink, y as AgentRoomNode, z as AgentSession, G as AgentStreamEvent, H as AgentTimelineItem, J as AgentsBoardSaveResult, K as AgentsBoardsResponse, L as AgentsRoomResponse, O as AgentsRoomSnapshot, P as AnswerCheckerMode, Q as AutomationItem, S as ChatAttachment, V as ChatAttachmentRef, X as ChatSendResponse, Y as CloudAgency, Z as CloudByollmAnswerCheckerSlot, _ as CloudByollmModelCapabilities, $ as CloudByollmModelPricing, a0 as CloudByollmModelSlot, a1 as CloudByollmModelsResponse, a2 as CloudByollmProviderState, a3 as CloudByollmTestRequest, a4 as CloudByollmTestResponse, a5 as CloudRole, a6 as CloudShareRecord, a7 as ConversationInfo, a8 as ConversationMessage, a9 as ConversationNextStep, aa as ConversationShareSummary, ab as ConversationSummary, D as DesktopEnabledModules, ac as DesktopInfo, a as DesktopSettings, ad as DirEntry, E as ExtensionApp, ae as ExtensionPanelSlotConfig, af as ExtensionUiManifest, ag as FALLBACK_LOCALE, ah as FileBusContentResult, ai as FileBusDeleteResult, aj as FileBusGetResult, ak as FileBusListResult, al as FileBusMode, am as FileBusScope, an as FileBusSignedUrlResult, ao as FileBusUploadResult, ap as FileReadResult, aq as FileRef, ar as GitCommitItem, as as GitStatusEntry, at as GitStatusInfo, I as InstalledExtensionItem, au as LanguageMode, av as LiveTodoItem, aw as MarketplaceApp, b as MarketplaceCategoryCount, ax as MarketplaceListResponse, ay as MarketplaceReview, az as MarketplaceToolInfo, M as McpServerConfig, aA as ModelTier, N as NavSection, aB as OAuthLoopbackResult, aC as OAuthLoopbackSession, aD as OpenRouterOAuthExchangeResponse, aE as OpenRouterOAuthStartResponse, aF as OrchestraRole, aG as OrchestraRoom, aH as OrchestraRoomActOp, aI as OrchestraRoomActPayload, aJ as OrchestraRoomMember, aK as OrchestraRoomState, aL as OrchestraRoomsHttpResult, aM as OrchestraSessionRoomEntry, aN as OrchestraSessionRoomsHttpResult, aO as PendingConfirm, aP as RepoChanges, aQ as RoomGroup, aR as RoomInfo, aS as RoomsListResponse, aT as RoomsSnapshot, aU as SaveAgentsBoardsResponse, aV as SearchMatch, aW as ShareDirection, aX as ShareGranteeKind, aY as ShareRecipientSummary, aZ as ShareResourceType, a_ as ShareRight, a$ as SystemResourcesInfo, T as TextProvider, f as TextSource, b0 as ThemeMode, g as TxParams, U as UserAccount, b1 as VoiceOption, b2 as VoiceReplyPref, W as WorkspaceProject, b3 as currentLocale, b4 as hasText, s as setTextSource, b5 as textGroup, b6 as translate, b7 as tx, b8 as txCount, b9 as txOr } from './text-CPvht7vY.js';
 
 interface UnifiedFunctionCall {
     id: string;
@@ -1294,11 +1294,90 @@ declare const HiveResidents: React__default.FC<{
     max?: number;
 }>;
 
+/**
+ * The home feed (owner 12-18: "like a social network of our ecosystem, but insanely clear, needed and pleasant,
+ * alive, for any person"): the parts HiveHome shows under the greeting - the spend in four quiet numbers with a thin
+ * 30-day chart, and the live bell records as friendly cards. One column, the calm sidebar v4 look: small caps labels,
+ * no heavy frames, kit tokens only.
+ */
+interface HomeSpend {
+    totals: {
+        today: number;
+        yesterday: number;
+        month: number;
+        all: number | null;
+    };
+    series: {
+        day: string;
+        credits: number;
+    }[];
+}
+type HomeOpenTarget = BellTarget & {
+    kind: string;
+};
+/** the small caps label of a home section (the sidebar v4 group label's look) */
+declare const HomeSectionLabel: React__default.FC<{
+    children: React__default.ReactNode;
+}>;
+/** credits said plainly: two decimals under 100, whole numbers above */
+declare function formatCredits(n: number): string;
+/** "YYYY-MM-DD" as a short local day ("Dec 17"), the day itself, never shifted by the time zone */
+declare function formatDay(day: string): string;
+/** a record counts as unseen when the gateway says so, else when it sits inside the source's unseen count */
+declare function isUnseen(item: BellNotification, index: number, unseen: number): boolean;
+/** the unseen records of kind automation with status failed */
+declare function countFailedAutomations(items: BellNotification[], unseen: number): number;
+/**
+ * The one summary line under the greeting: what waits for the person and which automations failed, joined by " · ".
+ * Null when there is nothing to report (the home then says something calm).
+ */
+declare function homeSummaryParts(waiting: number, failedAutomations: number): string | null;
+/** the thin bars of the last 30 days; the day and its credits show on hover, focus or tap */
+declare const SpendChart: React__default.FC<{
+    series: HomeSpend['series'];
+}>;
+/** four quiet numbers (all time hides when the host does not know it) and the 30-day bars; null spend = a skeleton */
+declare const SpendSection: React__default.FC<{
+    spend: HomeSpend | null;
+}>;
+interface BellFeedState {
+    items: BellNotification[];
+    unseen: number;
+    available: boolean;
+    error: string | null;
+    loaded: boolean;
+    hasMore: boolean;
+    loadingMore: boolean;
+    loadMore: () => void;
+}
+/**
+ * The bell's records for the home: the first page on mount and again whenever the source's subscribe says the records
+ * changed; "Show more" asks the page before the last record's seq. Never marks anything seen (that is the bell's).
+ */
+declare function useBellFeed(source: BellSource | undefined): BellFeedState;
+/** one bell record as a friendly card: an icon by kind, one plain sentence, a relative time; a tap opens its target */
+declare const FeedCard: React__default.FC<{
+    item: BellNotification;
+    unseen: boolean;
+    now: Date;
+    onOpenTarget?: (target: HomeOpenTarget) => void;
+}>;
+/** the live feed section: the records, a quiet empty or error line, and "Show more" while older pages exist */
+declare const FeedSection: React__default.FC<{
+    feed: BellFeedState;
+    now: Date;
+    onOpenTarget?: (target: HomeOpenTarget) => void;
+}>;
+
+/** "Good morning, Ann" by the hour of the given clock */
+declare function homeGreeting(name: string, now?: Date): string;
 /** One line of what is going on now, said plainly (who waits first, then who works) */
 declare function hiveStatusLine(residents: Resident[], gates: number): string;
 /**
  * The home of the hive (owner 12-14): Webbee in the centre - a greeting and what is going on now - and right under
  * it what waits for the person's yes. The person's field to talk to her stays where it always is, at the bottom.
+ * v0.14.0 (owner 12-18) grows it into the home feed: a summary line, the spend, the live bell feed. Every new part
+ * shows only when its prop is given, so a host that passes none sees the home as before.
  */
 declare const HiveHome: React__default.FC<{
     userName: string;
@@ -1321,6 +1400,16 @@ declare const HiveHome: React__default.FC<{
         agents: number;
         people: number;
     } | null;
+    /** the name in the greeting ("Good morning, Ann"); default userName */
+    greetingName?: string;
+    /** the person's spend in credits; null = still loading (a quiet skeleton); absent = no spend section */
+    spend?: HomeSpend | null;
+    /** the bell's own source: the home shows its records as the live feed; absent = no feed */
+    feed?: BellSource;
+    /** a feed card was tapped: open its target (an app, a link, a share, an automation rule) */
+    onOpenTarget?: (target: HomeOpenTarget) => void;
+    /** the clock of the greeting and the relative times (tests); default the real time */
+    now?: () => Date;
 }>;
 
 /** Webbee's face next to her answers - the same in chats and in agent feeds (owner 12-12). A white-label assistant
@@ -1410,4 +1499,4 @@ declare function usageReport(u: AgentUsage, t: T): string;
  * session 48.2k tok". Null for an uncharged frame, so live step counters never add a line. */
 declare function turnFooterLine(evt: Record<string, unknown>, u: AgentUsage, t: T): string | null;
 
-export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, type ActivityGroupEntry, AgentActivityGroup, AgentMessageCard, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, CHAT_COLUMN, type CanonicalAgentState, ChangedFiles, ChatBubble, type ChatBubbleProps, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, CopyMessageButton, type CopyMessageOptions, DEFAULT_ASSISTANT_RADIUS, DEFAULT_PANEL_URL, DEFAULT_USER_RADIUS, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type FunctionCallDetails, FunctionCallRow, type GateDecision, GuideDialogueMessage, HiveCell, HiveHome, HiveResidents, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, MESSAGE_ACTION, MESSAGE_ACTION_BASE, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, OUTCOME_MS, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, type StepLike, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, type UnifiedFunctionCall, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, copyMessage, createAttachmentPreviewUrl, defaultCloudByollmConfig, extractToolPreview, fileChangesOf, formatAttachmentSize, formatContextTokens, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, messageClipboardHtml, messageClipboardText, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, shortSession, signInRequestExpiresAt, sinceWords, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageReport, useExclusivePopover, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };
+export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, type ActivityGroupEntry, AgentActivityGroup, AgentMessageCard, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type BellFeedState, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, CHAT_COLUMN, type CanonicalAgentState, ChangedFiles, ChatBubble, type ChatBubbleProps, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, CopyMessageButton, type CopyMessageOptions, DEFAULT_ASSISTANT_RADIUS, DEFAULT_PANEL_URL, DEFAULT_USER_RADIUS, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, FeedCard, FeedSection, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type FunctionCallDetails, FunctionCallRow, type GateDecision, GuideDialogueMessage, HiveCell, HiveHome, HiveResidents, type HomeOpenTarget, HomeSectionLabel, type HomeSpend, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, MESSAGE_ACTION, MESSAGE_ACTION_BASE, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, OUTCOME_MS, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, SpendChart, SpendSection, type StepLike, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, type UnifiedFunctionCall, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, copyMessage, countFailedAutomations, createAttachmentPreviewUrl, defaultCloudByollmConfig, extractToolPreview, fileChangesOf, formatAttachmentSize, formatContextTokens, formatCredits, formatDay, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, homeGreeting, homeSummaryParts, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, isUnseen, messageClipboardHtml, messageClipboardText, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, shortSession, signInRequestExpiresAt, sinceWords, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageReport, useBellFeed, useExclusivePopover, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };

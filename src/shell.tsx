@@ -16,5 +16,5 @@ export * from './parts/components/DesktopShellContext';
 export * from './parts/lib/appIconSvg';
 export * from './parts/lib/launchpadSections';
 export * from './parts/lib/marketplaceFilters';
-export type { BellNotification } from './parts/lib/api';
+export type { BellNotification, BellTarget } from './parts/lib/api';
 export { TextProvider, setTextSource, type TextSource, type TxParams } from './text';
