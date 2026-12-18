@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bot, Check, Folder, FolderOpen, MessageSquare, Pencil, Plus, Settings, Share2, Trash2, User, X } from 'lucide-react';
+import { Bot, Check, Folder, FolderOpen, Link, MessageSquare, Pencil, Plus, Settings, Share2, Trash2, User, X } from 'lucide-react';
 import { Menu } from '../../controls';
 import { tx } from '../lib/i18n';
 
@@ -24,6 +24,8 @@ export const ProjectRow: React.FC<{
   onSelect: () => void;
   onNewChat?: () => void;
   onNewAgent?: () => void;
+  /** an existing agent into this project: when given, the + menu ends with "Add existing..." after a separator */
+  onAddExisting?: () => void;
   onShare?: () => void;
   onRename?: (name: string) => void;
   onDelete?: () => void;
@@ -41,6 +43,7 @@ export const ProjectRow: React.FC<{
   onSelect,
   onNewChat,
   onNewAgent,
+  onAddExisting,
   onShare,
   onRename,
   onDelete,
@@ -136,10 +139,11 @@ export const ProjectRow: React.FC<{
             )}
           </div>
         )}
-        {/* on the right only two doors, always in place (owner 12-16): + makes something new in the project,
+        {/* on the right only two doors, always in place (owner 12-16): + makes something new in the project (12-18: a new
+            agent, a new chat, then - when the host gives onAddExisting - an existing one added),
             the gear holds everything else; both open a small menu like the tray's. v4: their space is kept, they
             show on hover or focus (always on touch), so the name never moves */}
-        {!editing && (onNewChat || onNewAgent) && (
+        {!editing && (onNewChat || onNewAgent || onAddExisting) && (
           <Menu
             align="end"
             label={tx('projectRow.new_in_this_project')}
@@ -157,8 +161,11 @@ export const ProjectRow: React.FC<{
               </button>
             )}
             items={[
+              ...(onNewAgent ? [{ label: tx('projectRow.new_agent_in_project_folder'), icon: <Bot className="h-3.5 w-3.5" />, onSelect: onNewAgent }] : []),
               ...(onNewChat ? [{ label: tx('projectRow.new_chat'), icon: <MessageSquare className="h-3.5 w-3.5" />, onSelect: onNewChat }] : []),
-              ...(onNewAgent ? [{ label: tx('projectRow.new_agent'), icon: <Bot className="h-3.5 w-3.5" />, onSelect: onNewAgent }] : []),
+              ...(onAddExisting
+                ? [...(onNewChat || onNewAgent ? ['separator' as const] : []), { label: tx('projectRow.add_existing'), icon: <Link className="h-3.5 w-3.5" />, onSelect: onAddExisting }]
+                : []),
             ]}
           />
         )}

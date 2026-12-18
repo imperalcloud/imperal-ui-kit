@@ -25,6 +25,7 @@ import {
   type VoicePlaybackSpeed,
 } from '../features/mobile/mobileVoice';
 import { tx } from '../lib/i18n';
+import { CHAT_COLUMN } from './chatLayout';
 
 export type UnifiedComposerMode = 'chat' | 'agent';
 export type UnifiedSendShortcut = 'enter' | 'mod_enter';
@@ -311,7 +312,7 @@ export const UnifiedPromptComposer: React.FC<UnifiedPromptComposerProps> = ({
  before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6
  before:bg-gradient-to-t before:from-app before:to-transparent"
     >
-      <div className="mx-auto w-full max-w-3xl min-w-0 relative">
+      <div className={`${CHAT_COLUMN} min-w-0 relative`}>
         {aboveSlot}
 
         {/* Cross-Surface Typed File Attachment Cards Strip */}

@@ -170,6 +170,52 @@
   text-decoration: underline;
 }
 
+/* The reading type of a chat message (owner 12-18: laconic and calm). Only inside UiMarkdown (.imp-ui-markdown), which
+ * only chat messages use (ChatBubble, AgentMessageCard); Markdown elsewhere keeps the rules above. The text is a soft
+ * near-white on dark (lightness about 0.91, mixed from the text tokens), headings barely larger, lists with a hanging
+ * indent, inline code a soft tint without a frame, tables with hairlines between rows only, scrolling sideways. */
+.imp-ui-markdown,
+.imp-ui-markdown .imp-markdown {
+  color: color-mix(in oklch, var(--imp-color-text) 73%, var(--imp-color-text-muted));
+  font-size: 15px;
+  line-height: 1.65;
+}
+.imp-ui-markdown .imp-markdown p { margin: 0.75em 0; }
+.imp-ui-markdown .imp-markdown h1,
+.imp-ui-markdown .imp-markdown h2,
+.imp-ui-markdown .imp-markdown h3,
+.imp-ui-markdown .imp-markdown h4 { font-weight: 600; line-height: 1.4; margin: 1.1em 0 0.4em; }
+.imp-ui-markdown .imp-markdown h1 { font-size: 1.2em; }
+.imp-ui-markdown .imp-markdown h2 { font-size: 1.12em; }
+.imp-ui-markdown .imp-markdown h3 { font-size: 1.05em; }
+.imp-ui-markdown .imp-markdown h4 { font-size: 1em; }
+.imp-ui-markdown .imp-markdown ul,
+.imp-ui-markdown .imp-markdown ol { margin: 0.75em 0; padding-left: 1.4em; list-style-position: outside; }
+.imp-ui-markdown .imp-markdown li { margin: 0.35em 0; padding-left: 0.2em; }
+.imp-ui-markdown .imp-markdown li > p { margin: 0; }
+.imp-ui-markdown .imp-markdown :not(pre) > code {
+  border: none;
+  padding: 0.1em 0.35em;
+  border-radius: 0.3rem;
+  background-color: color-mix(in oklch, var(--imp-color-text) 9%, transparent);
+  color: inherit;
+  font-size: 0.88em;
+}
+.imp-ui-markdown .imp-markdown div:has(> table) { margin: 0.75em 0; border: none; border-radius: 0; overflow-x: auto; }
+.imp-ui-markdown .imp-markdown table { display: table; width: 100%; margin: 0; font-size: 13.5px; border-collapse: collapse; }
+.imp-ui-markdown .imp-markdown thead,
+.imp-ui-markdown .imp-markdown tr { background: transparent; }
+.imp-ui-markdown .imp-markdown th,
+.imp-ui-markdown .imp-markdown td {
+  border: none;
+  border-bottom: 1px solid var(--imp-color-border-subtle);
+  padding: 0.45rem 0.9rem 0.45rem 0;
+  color: inherit;
+  background: transparent;
+}
+.imp-ui-markdown .imp-markdown th { font-weight: 600; color: var(--imp-color-text); }
+.imp-ui-markdown .imp-markdown tbody tr:last-child td { border-bottom: none; }
+
 /* Sidebar in the v4 style (12-18): quiet at rest. A header's "+" and a project row's "+" and gear stay in place
  * (their space is kept, so the name never moves) and show on hover or keyboard focus; on touch they always show.
  * The up chevron of a header shows only while an open header is hovered. */

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Check, Copy, Square, Volume2 } from 'lucide-react';
 import { UiMarkdown } from '../lib/ui-helpers';
 import { WebbeeAvatar } from './WebbeeAvatar';
-import { ANSWER_COLUMN, AVATAR_GUTTER, MESSAGE_TEXT, USER_COLUMN, USER_ROW_MEASURE } from './chatLayout';
+import { ANSWER_COLUMN, AVATAR_GUTTER, MESSAGE_TEXT, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE } from './chatLayout';
 import { tx } from '../lib/i18n';
 
 /**
@@ -14,7 +14,8 @@ export interface ChatBubbleProps {
   role: 'user' | 'assistant';
   /** the message text: plain for the person, Markdown for Webbee */
   content: string;
-  /** a bubble of a run of messages from one speaker: its corners (getBubbleRadius); a single bubble by default */
+  /** a bubble of a run of messages from one speaker: its corners (getBubbleRadius); a single bubble by default.
+   *  Since 0.13.0 only the person's bubble has corners - an answer has no frame, the prop is accepted and unused there */
   radiusClass?: string;
   /** Webbee's avatar next to this bubble (the last of a run); the place is kept for the others */
   showAvatar?: boolean;
@@ -66,7 +67,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
 }) => {
   const isUser = role === 'user';
   const [copied, setCopied] = useState(false);
-  const radius = radiusClass || (isUser ? DEFAULT_USER_RADIUS : DEFAULT_ASSISTANT_RADIUS);
+  const radius = radiusClass || DEFAULT_USER_RADIUS;
   const speakText = speaking ? (tx('chatBubble.stop_playback')) : speakLabel || (tx('chatBubble.read_aloud'));
 
   return (
@@ -85,12 +86,10 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
 
       <div className={`flex flex-col gap-1.5 ${isUser ? USER_COLUMN : ANSWER_COLUMN}`}>
         {above}
+        {/* 12-18: only the person's own line is a bubble (a quiet tint); the answer is plain text on the page */}
         <div
-          className={`group relative px-3.5 py-2.5 ${MESSAGE_TEXT} select-text ${radius} ${
- isUser
- ? 'bg-primary text-on-primary shadow-sm'
- : 'bg-panel border border-hair text-body'
- }`}
+          data-bubble={isUser ? 'user' : 'answer'}
+          className={`group relative ${MESSAGE_TEXT} select-text ${isUser ? `px-3.5 py-2.5 ${radius} ${USER_BUBBLE}` : 'text-body'}`}
         >
           <div
             className={`${

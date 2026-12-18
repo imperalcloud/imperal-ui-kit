@@ -307,6 +307,8 @@ declare const ProjectRow: React__default.FC<{
     onSelect: () => void;
     onNewChat?: () => void;
     onNewAgent?: () => void;
+    /** an existing agent into this project: when given, the + menu ends with "Add existing..." after a separator */
+    onAddExisting?: () => void;
     onShare?: () => void;
     onRename?: (name: string) => void;
     onDelete?: () => void;
