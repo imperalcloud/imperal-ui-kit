@@ -3,6 +3,7 @@ export { A as AppIconRenderProps, h as AppIconRenderer, D as DAppIcon, I as Impe
 import { UIComponent, UINode, UIAction } from './types-public.js';
 export { ChartDataPoint, Column, ListItemData } from './types-public.js';
 import React__default from 'react';
+export { H as HiveAtmosphere, a as HiveAtmosphereProps } from './HiveAtmosphere-ByOt_UPA.js';
 export { A as ActionProgress, F as Field, a as FieldProps, I as InlineError, S as Skeleton, T as ToastProvider, u as useToast } from './primitives-rDLYAT5U.js';
 
 declare function registerComponent(type: string, component: UIComponent): void;
@@ -48,15 +49,6 @@ declare const MorphingCard: React__default.FC<{
     props?: Partial<MorphingStateProps>;
     onAction?: (action: any, payload?: any) => void;
 } & Omit<Partial<MorphingStateProps>, 'onAction'>>;
-
-interface HiveAtmosphereProps {
-    className?: string;
-    /** 'fixed' covers the viewport (a page backdrop); 'absolute' fills the nearest positioned parent. */
-    position?: 'fixed' | 'absolute';
-    /** 'calm' = the imperal.io page budget (6 packets); 'rich' = all 12, for a hero or the sign-in portal. */
-    density?: 'calm' | 'rich';
-}
-declare function HiveAtmosphere({ className, position, density }: HiveAtmosphereProps): React__default.JSX.Element;
 
 declare const Stack: UIComponent;
 
@@ -585,4 +577,4 @@ declare function stripKernelOwnedFields(tree: UINode): {
     strippedFields: string[];
 };
 
-export { type AffordanceItem, type AgentPresenceProps, type BoardColor, type CanonicalAgentState, type CanvasBoardData, type CanvasEdgeData, type CanvasLinkData, type CanvasNodeData, type CanvasPairData, type CanvasProps, type CanvasState, type CognitiveContextData, type ComposerAttachment, DAccordion, DAgentPresence, DAlert, DAudio, DAvatar, DBadge, DBulkUpload, DButton, DCanvas, DCard, DChart, DCheckbox, DCode, DDataTable, DDatePicker, DDialog, DDiffView, DDivider, DEmpty, DError, DFileUpload, DForm, DGateCard, DGraph, DHeader, DHtml, DIcon, DImage, DInput, DKeyValue, DLink, DList, DLoading, DMarkdown, DMenu, DMessageComposer, DMessageFeed, DModal, DMultiSelect, DPage, DProgress, DRadioGroup, DRichEditor, DSection, DSelect, DSlideOver, DSlider, DStage, DStat, DStats, DTabs, DTagInput, DText, DTextArea, DTimeline, DToast, DToggle, DTooltip, DTree, DVideo, DWorkspaceShell, type DiffHunk, type DiffLine, type DiffViewProps, type FeedMessage, type FeedMessageKind, type GateCardProps, type GateDecision, Grid, type HeaderBadge, type HeaderStatusSummary, HiveAtmosphere, type HiveAtmosphereProps, type MessageComposerProps, type MessageFeedProps, type ModalProps, type ModalSize, MorphingCard, type MorphingStateProps, type ProcessData, Stack, type TabDef, type TaskData, type TimelineItem, type TimelineProps, type TimelineStep, type TimelineTurn, type ToastProps, type ToastVariant, UIAction, UIComponent, UINode, type ValidateUITreeOptions, type ValidateUITreeResult, type ValidationIssue, type ValidationIssueCode, type ValidationSource, type WorkspaceCommandBar, type WorkspaceCommandItem, type WorkspaceShellProps, type WorkspaceViewDef, type WorkspaceViewId, getComponent, hasComponent, listRegistered, registerAllComponents, registerComponent, stripKernelOwnedFields, validateUITree };
+export { type AffordanceItem, type AgentPresenceProps, type BoardColor, type CanonicalAgentState, type CanvasBoardData, type CanvasEdgeData, type CanvasLinkData, type CanvasNodeData, type CanvasPairData, type CanvasProps, type CanvasState, type CognitiveContextData, type ComposerAttachment, DAccordion, DAgentPresence, DAlert, DAudio, DAvatar, DBadge, DBulkUpload, DButton, DCanvas, DCard, DChart, DCheckbox, DCode, DDataTable, DDatePicker, DDialog, DDiffView, DDivider, DEmpty, DError, DFileUpload, DForm, DGateCard, DGraph, DHeader, DHtml, DIcon, DImage, DInput, DKeyValue, DLink, DList, DLoading, DMarkdown, DMenu, DMessageComposer, DMessageFeed, DModal, DMultiSelect, DPage, DProgress, DRadioGroup, DRichEditor, DSection, DSelect, DSlideOver, DSlider, DStage, DStat, DStats, DTabs, DTagInput, DText, DTextArea, DTimeline, DToast, DToggle, DTooltip, DTree, DVideo, DWorkspaceShell, type DiffHunk, type DiffLine, type DiffViewProps, type FeedMessage, type FeedMessageKind, type GateCardProps, type GateDecision, Grid, type HeaderBadge, type HeaderStatusSummary, type MessageComposerProps, type MessageFeedProps, type ModalProps, type ModalSize, MorphingCard, type MorphingStateProps, type ProcessData, Stack, type TabDef, type TaskData, type TimelineItem, type TimelineProps, type TimelineStep, type TimelineTurn, type ToastProps, type ToastVariant, UIAction, UIComponent, UINode, type ValidateUITreeOptions, type ValidateUITreeResult, type ValidationIssue, type ValidationIssueCode, type ValidationSource, type WorkspaceCommandBar, type WorkspaceCommandItem, type WorkspaceShellProps, type WorkspaceViewDef, type WorkspaceViewId, getComponent, hasComponent, listRegistered, registerAllComponents, registerComponent, stripKernelOwnedFields, validateUITree };

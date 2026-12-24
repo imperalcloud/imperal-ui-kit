@@ -2390,10 +2390,26 @@
 .imp-ws-rail-apps .imp-ws-rail-btn img {
   width: 19px;
   height: 19px;
+  display: block;
   object-fit: contain;
-  filter: grayscale(1);
-  opacity: 0.85;
-  transition: opacity 120ms ease;
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+  /* Monochrome dark/light adaptation that preserves visibility for currentColor (black),
+     white-stroke (e.g. mail), and multi-tone SVGs (e.g. tasks). */
+  filter: grayscale(1) invert(0.62) brightness(1.45);
+  opacity: 0.86;
+  transition: opacity 140ms ease, filter 140ms ease;
+}
+
+[data-theme="light"] .imp-ws-rail-apps .imp-ws-rail-btn img {
+  filter: grayscale(1) invert(0.35) brightness(0.62);
+  opacity: 0.88;
+}
+
+[data-theme="dark"] .imp-ws-rail-apps .imp-ws-rail-btn img {
+  filter: grayscale(1) invert(0.62) brightness(1.45);
+  opacity: 0.86;
 }
 
 .imp-ws-rail-apps .imp-ws-rail-btn:hover img,

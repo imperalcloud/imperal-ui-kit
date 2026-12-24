@@ -164,8 +164,20 @@ describe('theme scoping', () => {
   it.skipIf(!built)('keeps theme palettes on global :root selectors', () => {
     const css = readFileSync(dist, 'utf8');
     expect(css).toMatch(/:root\[data-theme=["']?light["']?\]/);
+    expect(css).toMatch(/(?:^|[,}])\s*\[data-theme=["']?dark["']?\]\s*\{/);
     expect(css).not.toMatch(/\.imperal-ui\[data-theme/);
     expect(css).not.toMatch(/\.imperal-ui:not\(\[data-theme\]\)/);
+  });
+
+  it('rebinds Tier-3 card/divider/label tokens inside vendored nested [data-theme="dark"] scope', () => {
+    const tokens = readFileSync(resolve(here, '../../vendor/design-tokens/tokens.css'), 'utf8');
+    expect(tokens).toMatch(/:root,\s*\n:root\[data-theme="dark"\],\s*\n\[data-theme="dark"\]\s*\{/);
+    const darkBlock = collectBlocks(tokens, /\[data-theme="dark"\]\s*\{/g);
+    expect(darkBlock).toContain('--imp-card-bg:');
+    expect(darkBlock).toContain('--imp-card-border-color:');
+    expect(darkBlock).toContain('--imp-card-border-color-hover:');
+    expect(darkBlock).toContain('--imp-label-color:');
+    expect(darkBlock).toContain('--imp-elevation-overlay:');
   });
 
   it.skipIf(!built)('defines a distinct card palette for each theme', () => {

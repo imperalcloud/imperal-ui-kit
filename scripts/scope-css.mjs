@@ -25,6 +25,9 @@ const out = postcss([
       "body",
       // :root[data-theme="light"], :root:not([data-theme]), :root[data-theme=dark] ...
       /^:root(\[[^\]]*\]|:not\([^)]*\))*$/,
+      // Standalone nested dark token scope from @imperal/design-tokens v0.11.1+
+      // (used by Lit Hive PortalStage inside a light-themed host page).
+      /^\[data-theme=["']?dark["']?\]$/,
     ],
   }),
 ]).process(css, { from: undefined });
@@ -37,5 +40,8 @@ if (/\.imperal-ui\[data-theme/.test(out.css) || /\.imperal-ui:not\(\[data-theme\
 }
 if (!/:root\[data-theme=["']?light["']?\]/.test(out.css)) {
   throw new Error("light theme palette missing from built CSS");
+}
+if (!/(?:^|[,}])\s*\[data-theme=["']?dark["']?\]\s*\{/.test(out.css)) {
+  throw new Error("nested [data-theme=\"dark\"] token scope missing or accidentally prefixed in built CSS");
 }
 console.log("scoped dist/styles.css under .imperal-ui (theme selectors kept global)");

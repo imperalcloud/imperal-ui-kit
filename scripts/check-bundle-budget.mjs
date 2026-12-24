@@ -15,7 +15,10 @@ const exact = {
   // v0.15.1 (12-24): dist/workspace.css measured 46_065 after adding canonical WorkspaceSpentControl,
   // WorkspaceSummaryMetrics, WorkspaceRailPopover, WorkspaceRail installed-apps slot/scroll guards,
   // and WorkspaceComposerIsland tier/ambient glow + textareaOverlay styles; budget = +~4%.
-  'styles.css': 199_000,
+  // v0.16.0 (12-24): dist/styles.css measured 200_050 after syncing @imperal/design-tokens v0.11.1
+  // (nested [data-theme="dark"] selector + 14 rebound Tier-3 tokens across dark/osDark) and adding
+  // canonical Lit Hive PortalStage/PortalLoader CSS (src/portal.css); budget = +~3.5%.
+  'styles.css': 207_000,
   'workspace.css': 48_000,
   'lazy.js': 8_000,
   'provider.js': 8_000,

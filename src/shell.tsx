@@ -5,6 +5,21 @@ export * from './parts/components/StartLauncher';
 export * from './parts/components/RailTooltip';
 export * from './parts/components/AppIcon';
 export * from './parts/components/BrandIcons';
+export { HiveAtmosphere, type HiveAtmosphereProps } from './components/HiveAtmosphere';
+export {
+  PortalStage,
+  PortalLoader,
+  PortalDots,
+  PortalStatus,
+  PortalCard,
+  PortalEmblem,
+  type PortalStageProps,
+  type PortalLoaderProps,
+  type PortalDotsProps,
+  type PortalStatusProps,
+  type PortalCardProps,
+  type PortalEmblemProps,
+} from './components/PortalStage';
 export * from './parts/components/KeyCaps';
 export * from './parts/components/SidebarSection';
 export * from './parts/components/ProjectRow';

@@ -1,7 +1,12 @@
 import React, { createRef } from 'react';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
+
+const here = dirname(fileURLToPath(import.meta.url));
 import {
   WorkspaceActivityPulseIcon,
   WorkspaceAddToProjectModal,
@@ -1136,5 +1141,12 @@ describe('WorkspaceSpentControl, WorkspaceSummaryMetrics & WorkspaceRailPopover'
 
     fireEvent.click(screen.getByTestId('workspace-spent-btn'));
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('keeps adaptive monochrome dark/light img filters for installed apps in src/workspace.css', () => {
+    const css = readFileSync(resolve(here, 'workspace.css'), 'utf8');
+    expect(css).toMatch(/\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*invert\(0\.62\)\s+brightness\(1\.45\)/);
+    expect(css).toMatch(/\[data-theme="light"\]\s+\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*invert\(0\.35\)\s+brightness\(0\.62\)/);
+    expect(css).toMatch(/\[data-theme="dark"\]\s+\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*invert\(0\.62\)\s+brightness\(1\.45\)/);
   });
 });

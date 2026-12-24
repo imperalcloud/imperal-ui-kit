@@ -2,6 +2,7 @@ import * as React from 'react';
 import React__default from 'react';
 import { N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, E as ExtensionApp, I as InstalledExtensionItem, b as MarketplaceCategoryCount } from './text-CPvht7vY.js';
 export { B as BellNotification, c as BellSource, d as BellTarget, e as NotificationBell, T as TextProvider, f as TextSource, g as TxParams, r as relativeTime, s as setTextSource } from './text-CPvht7vY.js';
+export { H as HiveAtmosphere, a as HiveAtmosphereProps } from './HiveAtmosphere-ByOt_UPA.js';
 import { UINode } from './types-public.js';
 
 type Attrs = Record<string, string>;
@@ -211,6 +212,92 @@ interface WebbeeLogoProps {
  * Official Webbee Desktop app icon (from public/icons/webbee.png).
  */
 declare const WebbeeLogo: React__default.FC<WebbeeLogoProps>;
+
+interface PortalStageProps {
+    /** 'splash' = full-height centered loading/welcome entrance; 'auth' = scrollable centered sign-in card stage. */
+    variant?: 'splash' | 'auth';
+    /** Passed to HiveAtmosphere; defaults to 'rich' for 'splash' and 'calm' for 'auth'. */
+    density?: 'calm' | 'rich';
+    /** 'fixed' fills the viewport; 'absolute' fills the nearest positioned container (useful for previews/embeds). */
+    position?: 'fixed' | 'absolute';
+    /** Soft radial focus veil behind auth cards; defaults to true for 'auth' and false for 'splash'. */
+    veil?: boolean;
+    /** Optional top bar slot (e.g. desktop frameless drag region / macOS titlebar spacer). */
+    header?: React__default.ReactNode;
+    /** Quiet brand footnote at the bottom of the stage. Defaults to "© Imperal, Inc."; pass null or false to omit. */
+    footnote?: React__default.ReactNode;
+    children?: React__default.ReactNode;
+    className?: string;
+    bodyClassName?: string;
+    'data-testid'?: string;
+}
+/**
+ * Canonical Lit Hive entrance stage (Loading / Welcome / Login) shared across imperal.io,
+ * Web Panel, Webbee Desktop, and Mobile.
+ *
+ * Always establishes a self-contained dark obsidian scope (`data-theme="dark"`) backed by
+ * `@imperal/design-tokens` v0.11.1+ nested-dark rules so host light themes never leak into
+ * Lit Hive screens, cards, inputs, or hairlines.
+ */
+declare const PortalStage: React__default.FC<PortalStageProps>;
+interface PortalLoaderProps {
+    /** Outer diameter of the hexagonal loader in px (default: 168). */
+    size?: number;
+    /** Imperal mark size in px (default: scaled proportionally from 72px at size=168). */
+    logoSize?: number;
+    /** Accessible title for the Imperal mark (default: "Imperal"). */
+    title?: string;
+    className?: string;
+    'data-testid'?: string;
+}
+/**
+ * Canonical Lit Hive hexagonal entrance loader: the Imperal mark inside a flat-top hexagon
+ * with dual counter-orbiting blue->honey light beams and a breathing core glow.
+ * Pure SVG + CSS (compositor only), respects `prefers-reduced-motion`.
+ */
+declare const PortalLoader: React__default.FC<PortalLoaderProps>;
+interface PortalDotsProps {
+    className?: string;
+    'data-testid'?: string;
+}
+/** Three-dot pulsing activity indicator paired with PortalStatus (replaces generic spinners). */
+declare const PortalDots: React__default.FC<PortalDotsProps>;
+interface PortalStatusProps {
+    children: React__default.ReactNode;
+    /** Append animated PortalDots after the status copy. */
+    dots?: boolean;
+    /** Secondary / lower-emphasis status styling. */
+    muted?: boolean;
+    className?: string;
+    'data-testid'?: string;
+}
+/** Single-line Lit Hive status row rendered beneath PortalLoader. */
+declare const PortalStatus: React__default.FC<PortalStatusProps>;
+interface PortalCardProps {
+    children: React__default.ReactNode;
+    /** Render the 1px hive-blue -> honey top rim accent (default: true). */
+    showRim?: boolean;
+    /** Suppress HiveAtmosphere global pointer glow while hovering the card (default: true). */
+    suppressGlobalGlow?: boolean;
+    className?: string;
+    'data-testid'?: string;
+}
+/** Frosted obsidian glass card for Lit Hive welcome/login screens, self-scoped to dark tokens. */
+declare const PortalCard: React__default.FC<PortalCardProps>;
+interface PortalEmblemProps {
+    /** Outer container size in px (default: 72). */
+    size?: number;
+    /** Imperal mark size in px (default: 52). */
+    logoSize?: number;
+    /** Accessible title for the default Imperal mark. */
+    title?: string;
+    /** Optional custom emblem content replacing the default ImperalLogo. */
+    children?: React__default.ReactNode;
+    className?: string;
+    'data-testid'?: string;
+}
+/** Glowing Imperal emblem header used at the top of PortalCard auth screens. */
+declare const PortalEmblem: React__default.FC<PortalEmblemProps>;
 
 /** "⌘K", "Ctrl+K", "⌘,", "Shift+Tab" -> the keys one by one. */
 declare function splitShortcut(shortcut: string): string[];
@@ -488,4 +575,4 @@ declare function mergeMarketplaceCatalogApps(existing: ExtensionApp[], incoming:
  */
 declare function extractDeclarativeUiNode(res: Record<string, unknown> | null | undefined): UINode | null;
 
-export { AppIcon, type AppIconSource, AppIconSourceContext, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, PAGE_BAR_H, PageBar, ProjectRow, RailTooltip, type RailTooltipProps, SidebarGroupLabel, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherActionId, type StartLauncherHost, StartLauncherHostProvider, type StartLauncherProps, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, sanitizeAppIconSvg, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };
+export { AppIcon, type AppIconSource, AppIconSourceContext, CloudSyncBadge, type CloudSyncState, ConnectionBadgeView, DESKTOP_NAV_ITEMS, type DesktopNavItem, type DesktopShellContextValue, DesktopShellProvider, type DesktopWalletSummary, HeaderBar, type HeaderBarProps, type IconState, ImperalLogo, KeyCaps, KitButton, type LaunchpadCategoryPill, type LaunchpadDesktopAction, type LaunchpadItem, type LaunchpadSection, type LaunchpadTab, NavRail, type NavRailProps, PAGE_BAR_H, PageBar, PortalCard, type PortalCardProps, PortalDots, type PortalDotsProps, PortalEmblem, type PortalEmblemProps, PortalLoader, type PortalLoaderProps, PortalStage, type PortalStageProps, PortalStatus, type PortalStatusProps, ProjectRow, RailTooltip, type RailTooltipProps, SidebarGroupLabel, type SidebarSectionAction, SidebarSectionHeader, SidebarTop, StartLauncher, type StartLauncherActionId, type StartLauncherHost, StartLauncherHostProvider, type StartLauncherProps, type StartLauncherSource, WebbeeLogo, buildLaunchpadSections, buildMyAppsCategoryPills, buildStoreCategoryPills, combineSync, extractDeclarativeUiNode, filterMarketplaceCatalogApps, filterMarketplaceCategories, flattenLaunchpadSections, formatLaunchpadCategoryLabel, isHiddenMarketplaceCategory, isSystemOrHiddenMarketplaceApp, mergeMarketplaceCatalogApps, normalizeLaunchpadCategory, reconcileInstalledExtensions, sanitizeAppIconSvg, sidebarEmptyClass, sidebarIconButtonClass, sidebarRowClass, sidebarSectionClass, splitShortcut, useAppIconSvg, useDesktopShell, useOptionalDesktopShell, useSectionOpen };

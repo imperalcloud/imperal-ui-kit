@@ -52,6 +52,10 @@ const ALLOWED = {
     rawColorFn: 35,
     why: 'the Imperal hive backdrop is a fixed brand scene identical on imperal.io, the panel and Webbee Desktop (obsidian, hive blue, honey, ultra, mint); it must not follow a theme',
   },
+  'src/portal.css': {
+    rawColorFn: 28,
+    why: 'the Lit Hive portal stage (Loading / Welcome / Login) is a fixed dark obsidian brand scene paired with HiveAtmosphere across imperal.io, Web Panel, Desktop and Mobile; its lighting, beams and glass rim must stay constant across host themes',
+  },
   'src/components/DGraphView.tsx': {
     hex: 23,
     rawColorFn: 1,

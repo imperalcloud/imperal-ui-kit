@@ -7,6 +7,14 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DeclarativeRenderer, ImperalUIProvider } from '../dist/index.js';
 import {
+  PortalCard,
+  PortalEmblem,
+  PortalLoader,
+  PortalStage,
+  PortalStatus,
+} from '../dist/shell.js';
+import { Button } from '../dist/controls.js';
+import {
   WorkspaceActivityPulseIcon,
   WorkspaceAgentIcon,
   WorkspaceAutomationIcon,
@@ -357,12 +365,20 @@ function renderWorkspaceHtml(theme, url) {
       React.Fragment,
       null,
       React.createElement(WorkspaceRailButton, {
-        icon: React.createElement(WorkspaceChatIcon, { size: 19 }),
-        label: 'Mail',
+        icon: React.createElement('img', {
+          src: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'),
+          alt: '',
+          'aria-hidden': 'true',
+        }),
+        label: 'Mail (white-stroke img)',
       }),
       React.createElement(WorkspaceRailButton, {
-        icon: React.createElement(WorkspaceAgentIcon, { size: 19 }),
-        label: 'Notes',
+        icon: React.createElement('img', {
+          src: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'),
+          alt: '',
+          'aria-hidden': 'true',
+        }),
+        label: 'Tasks (black-stroke img)',
       }),
       React.createElement(WorkspaceRailButton, {
         icon: React.createElement(WorkspaceAutomationIcon, { size: 19 }),
@@ -651,8 +667,116 @@ html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden;
 </html>`;
 }
 
+function renderPortalHtml(theme, view) {
+  const isAuth = view === 'portal-auth';
+  const stage = isAuth
+    ? React.createElement(
+        PortalStage,
+        { variant: 'auth' },
+        React.createElement(
+          PortalCard,
+          null,
+          React.createElement(
+            'div',
+            { style: { padding: '28px 32px' } },
+            React.createElement(
+              'div',
+              {
+                style: {
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  textAlign: 'center',
+                  marginBottom: '24px',
+                },
+              },
+              React.createElement(PortalEmblem, { className: 'mb-4' }),
+              React.createElement(
+                'h1',
+                {
+                  style: {
+                    fontSize: '1.25rem',
+                    fontWeight: 600,
+                    letterSpacing: '-0.02em',
+                    color: 'var(--imp-color-text)',
+                    margin: 0,
+                  },
+                },
+                'Sign in to Imperal',
+              ),
+              React.createElement(
+                'p',
+                {
+                  style: {
+                    marginTop: '6px',
+                    fontSize: '0.75rem',
+                    color: 'var(--imp-color-text-muted)',
+                  },
+                },
+                'One account across Web Panel, Desktop, and Mobile',
+              ),
+            ),
+            React.createElement(
+              'div',
+              {
+                style: {
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                  paddingTop: '16px',
+                  borderTop: '1px solid var(--imp-card-border-color)',
+                },
+              },
+              React.createElement('input', {
+                type: 'email',
+                readOnly: true,
+                value: 'admin@imperal.io',
+                'aria-label': 'Email address',
+                style: {
+                  width: '100%',
+                  height: '38px',
+                  padding: '0 12px',
+                  borderRadius: '0.625rem',
+                  border: '1px solid var(--imp-color-border-input)',
+                  background: 'var(--imp-color-surface-input)',
+                  color: 'var(--imp-color-text)',
+                  fontSize: '0.875rem',
+                },
+              }),
+              React.createElement(
+                Button,
+                { variant: 'primary', size: 'md', className: 'w-full' },
+                'Continue',
+              ),
+            ),
+          ),
+        ),
+      )
+    : React.createElement(
+        PortalStage,
+        { variant: 'splash' },
+        React.createElement(PortalLoader, null),
+        React.createElement(PortalStatus, { dots: true }, 'Connecting your account'),
+      );
+
+  const body = renderToStaticMarkup(stage);
+  return `<!doctype html>
+<html lang="en" data-theme="${theme}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Imperal Portal Preview (host=${theme} / ${view})</title>
+<style>${css}
+html, body { height: 100%; width: 100%; margin: 0; padding: 0; background: var(--imp-color-surface-0); color: var(--imp-color-text); font-family: var(--imp-font-sans, system-ui, -apple-system, sans-serif); }
+</style>
+</head>
+<body>${body}</body>
+</html>`;
+}
+
 function renderHtml(theme, view, url) {
   if (view === 'workspace') return renderWorkspaceHtml(theme, url);
+  if (view === 'portal-splash' || view === 'portal-auth') return renderPortalHtml(theme, view);
   const tree = view === 'modal' ? modalTree : showcaseTree;
   const body = renderToStaticMarkup(
     React.createElement(
