@@ -1,0 +1,188 @@
+import type { ReactNode } from 'react';
+
+/** Five canonical sidebar sections (Files intentionally excluded per Variant A + Sidebar Vlad v4). */
+export type WorkspaceSectionId = 'chats' | 'agents' | 'projects' | 'automations' | 'orchestra';
+
+/** Item types rendered inside global sections and project subgroups (4 non-project kinds). */
+export type WorkspaceItemKind = 'chat' | 'agent' | 'automation' | 'orchestra';
+
+/** Canonical subgroup order inside an expanded project. */
+export const WORKSPACE_PROJECT_SUBGROUP_ORDER: readonly WorkspaceItemKind[] = [
+  'agent',
+  'automation',
+  'chat',
+  'orchestra',
+] as const;
+
+/** Canonical top-level sidebar section order (5 sections, no Files). */
+export const WORKSPACE_SECTION_ORDER: readonly WorkspaceSectionId[] = [
+  'chats',
+  'agents',
+  'projects',
+  'automations',
+  'orchestra',
+] as const;
+
+/**
+ * Live status for sidebar items.
+ * Priority rule: `error` overrides `unseen` and `working`.
+ */
+export type WorkspaceItemStatus = 'idle' | 'working' | 'unseen' | 'error';
+
+/** Project execution environment icon slot (optional). */
+export type WorkspaceProjectEnvironment = 'cloud' | 'local';
+
+/** Drag-and-drop drop indicator position relative to a row or folder target. */
+export type WorkspaceDropPosition = 'before' | 'after' | 'inside' | null;
+
+/** Badge tone on left rail buttons. */
+export type WorkspaceRailBadgeTone = 'activity' | 'notifications' | 'neutral';
+
+/** Motion preset for left rail buttons. */
+export type WorkspaceRailMotion = 'none' | 'ecg' | 'bell-rattle';
+
+/** Breadcrumb segment in the floating topbar. */
+export interface WorkspaceBreadcrumbItem {
+  id?: string;
+  label: string;
+  icon?: ReactNode;
+  onClick?: () => void;
+  current?: boolean;
+}
+
+/** Rich option for the Composer `mode:` selector. */
+export interface WorkspaceModeOption {
+  id: string;
+  label: string;
+  description?: string;
+  /** Highlights option badge & active button in --imp-ws-danger-mode (e.g. "No Asking"). */
+  danger?: boolean;
+}
+
+/** Option for the Composer `model:` selector. */
+export interface WorkspaceModelOption {
+  id: string;
+  label: string;
+  description?: string;
+}
+
+/** Default canonical modes from Variant A / Webbee-UX-Principles.md. */
+export const DEFAULT_WORKSPACE_MODES: readonly WorkspaceModeOption[] = [
+  {
+    id: 'default',
+    label: 'Default',
+    description: 'Balanced mix of clarifying questions and direct execution.',
+  },
+  {
+    id: 'plan',
+    label: 'Plan',
+    description: 'Proposes a step-by-step plan and waits for approval before acting.',
+  },
+  {
+    id: 'autopilot',
+    label: 'Autopilot',
+    description: 'Works autonomously while still confirming critical actions.',
+  },
+  {
+    id: 'no-asking',
+    label: 'No Asking',
+    description: 'Executes every action immediately without confirmation prompts.',
+    danger: true,
+  },
+] as const;
+
+/** Default canonical model tiers from Variant A / Webbee-UX-Principles.md. */
+export const DEFAULT_WORKSPACE_MODELS: readonly WorkspaceModelOption[] = [
+  { id: 'auto', label: 'Auto' },
+  { id: 'smart', label: 'Smart' },
+  { id: 'super', label: 'Super' },
+  { id: 'ultra', label: 'Ultra' },
+] as const;
+
+/** Member row inside WorkspaceProjectAccessPopover. */
+export interface WorkspaceAccessMember {
+  id: string;
+  name: string;
+  role?: string;
+  email?: string;
+  avatar?: ReactNode;
+  avatarUrl?: string;
+  initials?: string;
+}
+
+/** Existing item candidate in WorkspaceAddToProjectModal. */
+export interface WorkspaceAddExistingItem {
+  id: string;
+  name: string;
+  kind: WorkspaceItemKind;
+  /** Null/undefined means unassigned; string is the current project's display name. */
+  sourceProjectName?: string | null;
+  sourceProjectId?: string | null;
+  icon?: ReactNode;
+}
+
+export type WorkspaceExistingItem = WorkspaceAddExistingItem;
+
+/** Search result row in WorkspaceSearchModal. */
+export interface WorkspaceSearchItem {
+  id: string;
+  name: string;
+  kind: WorkspaceItemKind | 'project';
+  source?: string;
+  subtitle?: string;
+  icon?: ReactNode;
+}
+
+export type WorkspaceSearchResult = WorkspaceSearchItem;
+
+/** Canonical icon kind for session usage metrics in Topbar Spent & Summary Drawer. */
+export type WorkspaceMetricIconKind =
+  | 'clock'
+  | 'steps'
+  | 'tokens-in'
+  | 'cache'
+  | 'tokens-out'
+  | 'credits';
+
+/** Single metric row rendered in WorkspaceSpentControl popover and WorkspaceSummaryMetrics grid. */
+export interface WorkspaceMetricRow {
+  key: string;
+  label: string;
+  value: string;
+  /** Built-in canonical icon kind or custom ReactNode icon. */
+  icon?: WorkspaceMetricIconKind | ReactNode;
+  /** Highlights the icon in semantic gold (--imp-ws-gold). */
+  isCredits?: boolean;
+}
+
+/** Structured session usage metrics (convenience alternative to building `rows` manually). */
+export interface WorkspaceUsageMetrics {
+  worked?: string;
+  steps?: string | number;
+  tokensIn?: string;
+  cache?: string;
+  tokensOut?: string;
+  credits?: string;
+}
+
+/** Customizable i18n labels for canonical structured usage metrics. */
+export interface WorkspaceUsageMetricLabels {
+  worked?: string;
+  steps?: string;
+  tokensIn?: string;
+  cache?: string;
+  tokensOut?: string;
+  credits?: string;
+}
+
+/** Canonical vertical anchor alignment for WorkspaceRailPopover. */
+export type WorkspaceRailPopoverPosition = 'top' | 'bottom';
+
+/** Canonical width preset for WorkspaceRailPopover. */
+export type WorkspaceRailPopoverSize = 'sm' | 'md' | 'lg';
+
+/** Canonical glow color palette for WorkspaceComposerIsland. */
+export type WorkspaceComposerGlowVariant = 'default' | 'tier';
+
+/** Canonical activation behavior for WorkspaceComposerIsland focus/hover/ambient glow. */
+export type WorkspaceComposerGlowBehavior = 'focus' | 'hover-focus' | 'ambient';

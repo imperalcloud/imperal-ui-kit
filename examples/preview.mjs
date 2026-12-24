@@ -6,9 +6,44 @@ import fs from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DeclarativeRenderer, ImperalUIProvider } from '../dist/index.js';
+import {
+  WorkspaceActivityPulseIcon,
+  WorkspaceAgentIcon,
+  WorkspaceAutomationIcon,
+  WorkspaceBellIcon,
+  WorkspaceChatIcon,
+  WorkspaceChatThread,
+  WorkspaceComposerIsland,
+  WorkspaceHomeIcon,
+  WorkspaceItemRow,
+  WorkspaceMarketplaceIcon,
+  WorkspaceMessage,
+  WorkspaceProjectRow,
+  WorkspaceRail,
+  WorkspaceRailAvatar,
+  WorkspaceRailButton,
+  WorkspaceRailByoButton,
+  WorkspaceRailCredits,
+  WorkspaceRailPopover,
+  WorkspaceRightDrawer,
+  WorkspaceSettingsIcon,
+  WorkspaceShell,
+  WorkspaceShieldIcon,
+  WorkspaceSidebarHeader,
+  WorkspaceSidebarScroll,
+  WorkspaceSidebarSection,
+  WorkspaceSpentControl,
+  WorkspaceStageBody,
+  WorkspaceSubgroupHeader,
+  WorkspaceSummaryCard,
+  WorkspaceSummaryMetrics,
+  WorkspaceSummarySection,
+  WorkspaceTopbar,
+} from '../dist/workspace.js';
 
 const port = Number(process.argv[2] || 4199);
 const css = fs.readFileSync(new URL('../dist/styles.css', import.meta.url), 'utf8');
+const workspaceCss = fs.readFileSync(new URL('../dist/workspace.css', import.meta.url), 'utf8');
 const T = (content) => ({ type: 'Text', props: { content } });
 
 const showcaseTree = {
@@ -264,7 +299,360 @@ const modalTree = {
   },
 };
 
-function renderHtml(theme, view) {
+function renderWorkspaceHtml(theme, url) {
+  const sidebarCollapsed = url.searchParams.get('sidebar') === 'collapsed';
+  const rightCollapsed = url.searchParams.get('right') !== 'open';
+  const spentOpen = url.searchParams.get('spent') === 'open';
+  const railPopoverOpen = url.searchParams.get('railPopover') === 'open';
+  const glowVariant = url.searchParams.get('glow') === 'tier' ? 'tier' : 'default';
+  const glowBehaviorParam = url.searchParams.get('glowBehavior');
+  const glowBehavior =
+    glowBehaviorParam === 'ambient' || glowBehaviorParam === 'hover-focus'
+      ? glowBehaviorParam
+      : 'focus';
+  const minimalComposer = url.searchParams.get('minimalComposer') === '1';
+  const noop = () => {};
+
+  const sampleMetrics = {
+    worked: '3h 56m',
+    steps: 48,
+    tokensIn: '142.8k',
+    cache: '98.4k',
+    tokensOut: '31.6k',
+    credits: '184.6',
+  };
+
+  const rail = React.createElement(WorkspaceRail, {
+    top: React.createElement(
+      React.Fragment,
+      null,
+      React.createElement(WorkspaceRailButton, {
+        icon: React.createElement(WorkspaceHomeIcon),
+        label: 'Home',
+        active: true,
+      }),
+      React.createElement(WorkspaceRailButton, {
+        icon: React.createElement(WorkspaceActivityPulseIcon, { active: true }),
+        label: 'Activity',
+        badgeCount: 2,
+        badgeTone: 'activity',
+      }),
+      React.createElement(WorkspaceRailButton, {
+        icon: React.createElement(WorkspaceBellIcon),
+        label: 'Notifications',
+        badgeCount: 5,
+        badgeTone: 'notifications',
+        motion: 'bell-rattle',
+      }),
+      React.createElement(WorkspaceRailButton, {
+        icon: React.createElement(WorkspaceShieldIcon),
+        label: 'Security Center',
+      }),
+      React.createElement(WorkspaceRailButton, {
+        icon: React.createElement(WorkspaceMarketplaceIcon),
+        label: 'Marketplace',
+      }),
+    ),
+    apps: React.createElement(
+      React.Fragment,
+      null,
+      React.createElement(WorkspaceRailButton, {
+        icon: React.createElement(WorkspaceChatIcon, { size: 19 }),
+        label: 'Mail',
+      }),
+      React.createElement(WorkspaceRailButton, {
+        icon: React.createElement(WorkspaceAgentIcon, { size: 19 }),
+        label: 'Notes',
+      }),
+      React.createElement(WorkspaceRailButton, {
+        icon: React.createElement(WorkspaceAutomationIcon, { size: 19 }),
+        label: 'Automations Hub',
+      }),
+    ),
+    bottom: React.createElement(
+      React.Fragment,
+      null,
+      React.createElement(WorkspaceRailCredits, { amount: '4.2k', onClick: noop }),
+      React.createElement(WorkspaceRailByoButton, { onClick: noop }),
+      React.createElement(WorkspaceRailButton, {
+        icon: React.createElement(WorkspaceSettingsIcon, { size: 19 }),
+        label: 'Settings',
+      }),
+      React.createElement(WorkspaceRailAvatar, { initials: 'VR', label: 'Valentin' }),
+    ),
+  });
+
+  const sidebar = React.createElement(
+    React.Fragment,
+    null,
+    React.createElement(WorkspaceSidebarHeader, { onStartNew: noop, onSearch: noop }),
+    React.createElement(
+      WorkspaceSidebarScroll,
+      null,
+      React.createElement(
+        WorkspaceSidebarSection,
+        { id: 'chats', title: 'Chats', open: true, onToggle: noop, onAdd: noop },
+        React.createElement(WorkspaceItemRow, {
+          id: 'c-top',
+          kind: 'chat',
+          name: 'Quick launch checklist',
+          status: 'unseen',
+          onSelect: noop,
+          onOpenSettings: noop,
+        }),
+      ),
+      React.createElement(
+        WorkspaceSidebarSection,
+        { id: 'agents', title: 'Agents', open: true, divider: true, onToggle: noop, onAdd: noop },
+        React.createElement(WorkspaceItemRow, {
+          id: 'a-top',
+          kind: 'agent',
+          name: 'Design System Auditor',
+          status: 'working',
+          working: true,
+          onSelect: noop,
+          onOpenSettings: noop,
+        }),
+      ),
+      React.createElement(
+        WorkspaceSidebarSection,
+        { id: 'projects', title: 'Projects', open: true, divider: true, onToggle: noop, onAdd: noop },
+        React.createElement(
+          WorkspaceProjectRow,
+          {
+            id: 'p-ks',
+            name: 'KS Renovation Group',
+            open: true,
+            onToggle: noop,
+            environment: 'cloud',
+            accessCount: 2,
+            onOpenAccess: noop,
+            onOpenBoard: noop,
+            onOpenSettings: noop,
+            onAdd: noop,
+          },
+          React.createElement(WorkspaceSubgroupHeader, { label: 'Agents', open: true, onClick: noop }),
+          React.createElement(WorkspaceItemRow, {
+            id: 'p-agent-1',
+            kind: 'agent',
+            name: 'Estimator Bot',
+            onSelect: noop,
+            onOpenSettings: noop,
+          }),
+          React.createElement(WorkspaceSubgroupHeader, { label: 'Chats', open: true, onClick: noop }),
+          React.createElement(WorkspaceItemRow, {
+            id: 'p-chat-1',
+            kind: 'chat',
+            name: 'Estimate Review Q4',
+            active: true,
+            status: 'working',
+            working: true,
+            onSelect: noop,
+            onOpenSettings: noop,
+          }),
+        ),
+        React.createElement(WorkspaceProjectRow, {
+          id: 'p-local',
+          name: 'Imperal Desktop Local',
+          open: false,
+          onToggle: noop,
+          environment: 'local',
+          onOpenBoard: noop,
+          onOpenSettings: noop,
+          onAdd: noop,
+        }),
+      ),
+      React.createElement(
+        WorkspaceSidebarSection,
+        { id: 'automations', title: 'Automations', open: false, divider: true, onToggle: noop, onAdd: noop },
+      ),
+      React.createElement(
+        WorkspaceSidebarSection,
+        { id: 'orchestra', title: 'Orchestra', open: true, divider: true, onToggle: noop, onAdd: noop },
+        React.createElement(WorkspaceItemRow, {
+          id: 'o-err',
+          kind: 'orchestra',
+          name: 'Meeting Protocol Pipeline',
+          status: 'error',
+          onSelect: noop,
+          onOpenSettings: noop,
+        }),
+      ),
+    ),
+  );
+
+  const stage = React.createElement(
+    React.Fragment,
+    null,
+    React.createElement(WorkspaceTopbar, {
+      sidebarCollapsed,
+      rightCollapsed,
+      onToggleSidebar: noop,
+      onToggleRight: noop,
+      breadcrumbs: [
+        { id: 'p-ks', label: 'KS Renovation Group', onClick: noop },
+        { id: 'p-chat-1', label: 'Estimate Review Q4' },
+      ],
+      rightSlot: React.createElement(WorkspaceSpentControl, {
+        creditsShort: '184.6',
+        metrics: sampleMetrics,
+        defaultOpen: spentOpen,
+        footer: React.createElement(
+          'button',
+          { type: 'button', className: 'imp-ws-btn', onClick: noop },
+          'Share session',
+        ),
+      }),
+    }),
+    React.createElement(
+      WorkspaceStageBody,
+      null,
+      React.createElement(
+        WorkspaceChatThread,
+        null,
+        React.createElement(
+          WorkspaceMessage,
+          { role: 'user', footer: React.createElement('span', null, '18:30') },
+          'Audit the Q4 renovation estimate and highlight any line items above our approved threshold.',
+        ),
+        React.createElement(
+          WorkspaceMessage,
+          {
+            role: 'assistant',
+            alwaysShowFooter: true,
+            footer: React.createElement('span', null, '18:31 · 0.04 credits'),
+          },
+          React.createElement(
+            'div',
+            null,
+            React.createElement(
+              'p',
+              { style: { margin: '0 0 10px' } },
+              'Reviewed all 18 line items across materials and labor. Two items exceed the Q4 threshold and need sign-off before invoicing:',
+            ),
+            React.createElement(
+              'ul',
+              { style: { margin: 0, paddingLeft: '20px' } },
+              React.createElement('li', null, 'Electrical panel upgrade: +12.4% vs baseline ($4,820)'),
+              React.createElement('li', null, 'Acoustic glazing package: +8.1% vs baseline ($6,150)'),
+            ),
+          ),
+        ),
+      ),
+    ),
+    React.createElement(WorkspaceComposerIsland, {
+      value: '',
+      onChange: noop,
+      onSubmit: noop,
+      glowVariant,
+      glowBehavior,
+      ...(minimalComposer
+        ? {
+            placeholder: '',
+            textareaOverlay: React.createElement('span', null, 'Ask Webbee to audit this project…'),
+          }
+        : {
+            onAttach: noop,
+            onVoice: noop,
+            onOpenSettings: noop,
+            modes: [
+              { id: 'default', label: 'Default', description: 'Balanced questions and actions.' },
+              { id: 'plan', label: 'Plan', description: 'Plan first, then execute.' },
+              { id: 'autopilot', label: 'Autopilot', description: 'Autonomous execution with critical gates.' },
+              { id: 'no-asking', label: 'No Asking', description: 'Executes every action immediately.', danger: true },
+            ],
+            mode: 'autopilot',
+            onModeChange: noop,
+            models: [
+              { id: 'auto', label: 'Auto' },
+              { id: 'smart', label: 'Smart' },
+              { id: 'super', label: 'Super' },
+              { id: 'ultra', label: 'Ultra' },
+            ],
+            model: 'auto',
+            onModelChange: noop,
+          }),
+    }),
+  );
+
+  const rightDrawer = React.createElement(
+    WorkspaceRightDrawer,
+    { title: 'Summary', onClose: noop },
+    React.createElement(
+      WorkspaceSummarySection,
+      { heading: 'Usage' },
+      React.createElement(WorkspaceSummaryMetrics, { metrics: sampleMetrics }),
+    ),
+    React.createElement(
+      WorkspaceSummarySection,
+      { heading: 'Active Session' },
+      React.createElement(WorkspaceSummaryCard, null, 'KS Renovation Group · Cloud project'),
+      React.createElement(WorkspaceSummaryCard, null, 'Mode: Autopilot · Model: Auto'),
+    ),
+  );
+
+  const railPopover = railPopoverOpen
+    ? React.createElement(
+        WorkspaceRailPopover,
+        {
+          open: true,
+          floating: true,
+          position: 'top',
+          size: 'md',
+          title: 'Activity',
+          showCloseButton: true,
+          onClose: noop,
+          footer: React.createElement('span', null, '2 active runs'),
+        },
+        React.createElement(
+          WorkspaceSummaryCard,
+          null,
+          'Design System Auditor · Running step 14 of 18',
+        ),
+        React.createElement(
+          WorkspaceSummaryCard,
+          null,
+          'Estimate Review Q4 · Waiting for approval',
+        ),
+      )
+    : null;
+
+  const body = renderToStaticMarkup(
+    React.createElement(
+      React.Fragment,
+      null,
+      React.createElement(
+        WorkspaceShell,
+        {
+          rail,
+          sidebar,
+          rightDrawer,
+          sidebarCollapsed,
+          rightCollapsed,
+        },
+        stage,
+      ),
+      railPopover,
+    ),
+  );
+
+  return `<!doctype html>
+<html lang="en" data-theme="${theme}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Imperal Workspace Preview (${theme})</title>
+<style>${css}
+${workspaceCss}
+html, body { height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden; background: var(--imp-ws-bg-canvas); color: var(--imp-ws-text-primary); }
+</style>
+</head>
+<body>${body}</body>
+</html>`;
+}
+
+function renderHtml(theme, view, url) {
+  if (view === 'workspace') return renderWorkspaceHtml(theme, url);
   const tree = view === 'modal' ? modalTree : showcaseTree;
   const body = renderToStaticMarkup(
     React.createElement(
@@ -293,7 +681,7 @@ const server = http.createServer((req, res) => {
   const theme = url.searchParams.get('theme') === 'light' ? 'light' : 'dark';
   const view = url.searchParams.get('view') || 'showcase';
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-  res.end(renderHtml(theme, view));
+  res.end(renderHtml(theme, view, url));
 });
 
 server.listen(port, '127.0.0.1', () => {

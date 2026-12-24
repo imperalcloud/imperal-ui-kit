@@ -1,0 +1,18 @@
+/**
+ * @imperal/ui-kit/workspace — Canonical 4-Zone Webbee Workspace Shell & Sidebar Vlad v4.
+ *
+ * Strictly headless/presentational primitives driven by --imp-ws-* design tokens.
+ * Pair with `@imperal/ui-kit/workspace.css` (and `@imperal/ui-kit/styles.css` or `@imperal/design-tokens`).
+ */
+export * from './workspace/types';
+export * from './workspace/icons';
+export * from './workspace/WorkspaceShell';
+export * from './workspace/WorkspaceRail';
+export * from './workspace/WorkspaceSidebar';
+export * from './workspace/WorkspaceStage';
+export * from './workspace/WorkspaceComposerIsland';
+export * from './workspace/WorkspaceRightDrawer';
+export * from './workspace/WorkspaceOverlays';
+export * from './workspace/WorkspaceMetrics';
+export * from './workspace/WorkspaceRailPopover';
+export { useExclusivePopover } from './parts/lib/popover';

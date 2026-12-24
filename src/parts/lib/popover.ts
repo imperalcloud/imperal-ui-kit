@@ -6,11 +6,26 @@ import { useEffect, useRef, type RefObject } from 'react';
  * Every popover calls useExclusivePopover; nothing else keeps its own outside-click code.
  */
 type Listener = (openedId: string) => void;
-const listeners = new Set<Listener>();
-let seq = 0;
+
+interface ExclusivePopoverBus {
+  listeners: Set<Listener>;
+  seq: number;
+}
+
+const BUS_KEY = Symbol.for('imperal.uiKit.exclusivePopoverBus.v1');
+
+function getBus(): ExclusivePopoverBus {
+  const g = globalThis as Record<symbol, ExclusivePopoverBus | undefined>;
+  let bus = g[BUS_KEY];
+  if (!bus) {
+    bus = { listeners: new Set<Listener>(), seq: 0 };
+    g[BUS_KEY] = bus;
+  }
+  return bus;
+}
 
 function announce(id: string) {
-  for (const l of [...listeners]) l(id);
+  for (const l of [...getBus().listeners]) l(id);
 }
 
 export function useExclusivePopover(
@@ -24,7 +39,7 @@ export function useExclusivePopover(
   const outside = opts.outside !== false;
   // a unique id per mounted popover, so two copies of one component do not see each other as "the same"
   const idRef = useRef<string>('');
-  if (!idRef.current) idRef.current = `${name}#${++seq}`;
+  if (!idRef.current) idRef.current = `${name}#${++getBus().seq}`;
   const closeRef = useRef(close);
   closeRef.current = close;
   // only an open popover is told to close: a closed one must not touch state (owner 12-13: telling the closed Start
@@ -35,12 +50,13 @@ export function useExclusivePopover(
   // another popover opened -> close this one
   useEffect(() => {
     const me = idRef.current;
+    const bus = getBus();
     const l: Listener = (openedId) => {
       if (openedId !== me && openRef.current) closeRef.current();
     };
-    listeners.add(l);
+    bus.listeners.add(l);
     return () => {
-      listeners.delete(l);
+      bus.listeners.delete(l);
     };
   }, []);
 

@@ -1,0 +1,1140 @@
+import React, { createRef } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { axe } from 'jest-axe';
+import {
+  WorkspaceActivityPulseIcon,
+  WorkspaceAddToProjectModal,
+  WorkspaceAgentIcon,
+  WorkspaceAutomationIcon,
+  WorkspaceBellIcon,
+  WorkspaceChatThread,
+  WorkspaceComposerIsland,
+  WorkspaceHomeIcon,
+  WorkspaceItemRow,
+  WorkspaceMessage,
+  WorkspaceModal,
+  WorkspaceProjectAccessPopover,
+  WorkspaceProjectRow,
+  WorkspaceRail,
+  WorkspaceRailAvatar,
+  WorkspaceRailButton,
+  WorkspaceRailByoButton,
+  WorkspaceRailCredits,
+  WorkspaceRailPopover,
+  WorkspaceRightDrawer,
+  WorkspaceSearchModal,
+  WorkspaceShell,
+  WorkspaceSidebarHeader,
+  WorkspaceSidebarScroll,
+  WorkspaceSidebarSection,
+  WorkspaceSpentControl,
+  WorkspaceStageBody,
+  WorkspaceSubgroupHeader,
+  WorkspaceSummaryCard,
+  WorkspaceSummaryMetrics,
+  WorkspaceSummarySection,
+  WorkspaceTopbar,
+  WorkspaceTopbarSpent,
+  buildWorkspaceMetricRows,
+  useExclusivePopover,
+  type WorkspaceAddExistingItem,
+  type WorkspaceModeOption,
+  type WorkspaceModelOption,
+} from './workspace';
+
+expect.extend({
+  toHaveNoViolations(results: { violations: unknown[] }) {
+    return {
+      pass: results.violations.length === 0,
+      message: () => JSON.stringify(results.violations, null, 2),
+    };
+  },
+});
+
+declare module 'vitest' {
+  interface Assertion<T = any> {
+    toHaveNoViolations(): T;
+  }
+}
+
+afterEach(cleanup);
+
+describe('WorkspaceShell (4-zone layout & canonical 50/346/312 geometry)', () => {
+  it('uses canonical defaults (346px, min 240px, max 480px), supports keyboard resize and dblclick reset', () => {
+    const onWidthChange = vi.fn();
+    render(
+      <WorkspaceShell
+        rail={<WorkspaceRail top={<WorkspaceRailButton icon={<WorkspaceHomeIcon />} label="Home" />} />}
+        sidebar={<div>Sidebar</div>}
+        rightDrawer={<WorkspaceRightDrawer title="Summary">Body</WorkspaceRightDrawer>}
+        onSidebarWidthChange={onWidthChange}
+      >
+        <div>Stage</div>
+      </WorkspaceShell>,
+    );
+
+    const root = screen.getByTestId('workspace-shell');
+    expect(root.style.getPropertyValue('--ws-sidebar-w')).toBe('346px');
+    expect(root.className).toContain('is-right-collapsed');
+
+    const resizer = screen.getByTestId('workspace-shell-resizer');
+    expect(resizer.getAttribute('aria-valuemin')).toBe('240');
+    expect(resizer.getAttribute('aria-valuemax')).toBe('480');
+    expect(resizer.getAttribute('aria-valuenow')).toBe('346');
+
+    fireEvent.keyDown(resizer, { key: 'ArrowRight' });
+    expect(onWidthChange).toHaveBeenLastCalledWith(358);
+    expect(root.style.getPropertyValue('--ws-sidebar-w')).toBe('358px');
+
+    fireEvent.keyDown(resizer, { key: 'End' });
+    expect(onWidthChange).toHaveBeenLastCalledWith(480);
+
+    fireEvent.keyDown(resizer, { key: 'Home' });
+    expect(onWidthChange).toHaveBeenLastCalledWith(240);
+
+    fireEvent.doubleClick(resizer);
+    expect(onWidthChange).toHaveBeenLastCalledWith(346);
+    expect(root.style.getPropertyValue('--ws-sidebar-w')).toBe('346px');
+  });
+
+  it('closes open sidebar and right drawer when clicking the mobile scrim', () => {
+    const onSidebarCollapsed = vi.fn();
+    const onRightCollapsed = vi.fn();
+    render(
+      <WorkspaceShell
+        rail={<WorkspaceRail />}
+        sidebar={<div>Sidebar</div>}
+        rightDrawer={<div>Summary</div>}
+        sidebarCollapsed={false}
+        rightCollapsed={false}
+        onSidebarCollapsedChange={onSidebarCollapsed}
+        onRightCollapsedChange={onRightCollapsed}
+      >
+        <div>Stage</div>
+      </WorkspaceShell>,
+    );
+
+    fireEvent.click(screen.getByTestId('workspace-shell-scrim'));
+    expect(onSidebarCollapsed).toHaveBeenCalledWith(true);
+    expect(onRightCollapsed).toHaveBeenCalledWith(true);
+  });
+});
+
+describe('WorkspaceRail', () => {
+  it('renders top controls, pulsing badges, gold credits with active state, BYO LLM, and avatar', () => {
+    const onCredits = vi.fn();
+    const onByo = vi.fn();
+    render(
+      <WorkspaceRail
+        top={
+          <>
+            <WorkspaceRailButton icon={<WorkspaceHomeIcon />} label="Home" active data-testid="rail-home" />
+            <WorkspaceRailButton
+              icon={<WorkspaceActivityPulseIcon active />}
+              label="Activity"
+              badgeCount={120}
+              badgeVariant="activity"
+              data-testid="rail-activity"
+            />
+            <WorkspaceRailButton
+              icon={<WorkspaceBellIcon />}
+              label="Notifications"
+              badgeCount={3}
+              badgeVariant="notifications"
+              bellRattle
+              data-testid="rail-notif"
+            />
+          </>
+        }
+        apps={<WorkspaceRailButton icon={<WorkspaceHomeIcon />} label="Pinned App" data-testid="rail-app" />}
+        bottom={
+          <>
+            <WorkspaceRailCredits amount="4.2k" active onClick={onCredits} />
+            <WorkspaceRailByoButton onClick={onByo} />
+            <WorkspaceRailAvatar initials="VP" label="Valentin" />
+          </>
+        }
+      />,
+    );
+
+    expect(screen.getByTestId('rail-home').getAttribute('aria-current')).toBe('page');
+    expect(screen.getByTestId('rail-activity').textContent).toContain('99+');
+    expect(screen.getByTestId('rail-notif').querySelector('.imp-ws-bell-rattle')).toBeTruthy();
+    expect(screen.getByTestId('workspace-rail-apps')).toBeTruthy();
+
+    const credits = screen.getByTestId('workspace-rail-credits');
+    expect(credits.className).toContain('is-active');
+    expect(credits.getAttribute('aria-current')).toBe('page');
+    fireEvent.click(credits);
+    expect(onCredits).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByTestId('workspace-rail-byo'));
+    expect(onByo).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('workspace-rail-avatar').textContent).toContain('VP');
+  });
+});
+
+describe('WorkspaceSidebar (Vlad v4 — 5 sections without Files)', () => {
+  it('renders header Start new + Search and section toggle without toggling on + click', () => {
+    const onStartNew = vi.fn();
+    const onSearch = vi.fn();
+    const onToggle = vi.fn();
+    const onAdd = vi.fn();
+
+    render(
+      <>
+        <WorkspaceSidebarHeader
+          onStartNew={onStartNew}
+          onSearch={onSearch}
+          startLabel="Начать новый"
+          searchLabel="Поиск по рабочему пространству"
+        />
+        <WorkspaceSidebarScroll>
+          <WorkspaceSidebarSection id="chats" title="Chats" open onToggle={onToggle} onAdd={onAdd} divider>
+            <div>Chat item</div>
+          </WorkspaceSidebarSection>
+        </WorkspaceSidebarScroll>
+      </>,
+    );
+
+    fireEvent.click(screen.getByTestId('workspace-sidebar-header-start'));
+    fireEvent.click(screen.getByTestId('workspace-sidebar-header-search'));
+    expect(onStartNew).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByTestId('workspace-section-chats-add'));
+    expect(onAdd).toHaveBeenCalledTimes(1);
+    expect(onToggle).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('workspace-section-chats-toggle'));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders WorkspaceProjectRow actions strictly in Board/Settings/+ order, passes MouseEvent, and handles F2 rename', () => {
+    const onToggle = vi.fn();
+    const onAccess = vi.fn();
+    const onBoard = vi.fn();
+    const onSettings = vi.fn();
+    const onAdd = vi.fn();
+    const onStartRename = vi.fn();
+    const onCommitRename = vi.fn();
+    const onCancelRename = vi.fn();
+
+    const { rerender } = render(
+      <WorkspaceProjectRow
+        id="p1"
+        name="KS Renovation Group"
+        open
+        onToggle={onToggle}
+        environment="cloud"
+        accessCount={2}
+        onOpenAccess={onAccess}
+        onOpenBoard={onBoard}
+        onOpenSettings={onSettings}
+        onAdd={onAdd}
+        onStartRename={onStartRename}
+        boardLabel="Доска"
+        settingsLabel="Настройки проекта"
+        addLabel="Добавить в проект"
+      >
+        <WorkspaceSubgroupHeader label="Agents" open tooltip="Agents in project" />
+      </WorkspaceProjectRow>,
+    );
+
+    const row = screen.getByTestId('workspace-project-p1-row');
+    const actionButtons = Array.from(row.querySelectorAll('.imp-ws-row-actions button')).map((btn) =>
+      btn.getAttribute('aria-label'),
+    );
+    expect(actionButtons).toEqual(['Доска', 'Настройки проекта', 'Добавить в проект']);
+
+    fireEvent.click(screen.getByTestId('workspace-project-p1-access'));
+    fireEvent.click(screen.getByTestId('workspace-project-p1-board'));
+    fireEvent.click(screen.getByTestId('workspace-project-p1-settings'));
+    fireEvent.click(screen.getByTestId('workspace-project-p1-add'));
+    expect(onAccess).toHaveBeenCalledTimes(1);
+    expect(onBoard).toHaveBeenCalledTimes(1);
+    expect(onSettings).toHaveBeenCalledTimes(1);
+    expect(onAdd).toHaveBeenCalledTimes(1);
+    expect(onToggle).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(screen.getByTestId('workspace-project-p1-title'), { key: 'F2' });
+    expect(onStartRename).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <WorkspaceProjectRow
+        id="p1"
+        name="KS Renovation Group"
+        open
+        onToggle={onToggle}
+        editing
+        onCommitRename={onCommitRename}
+        onCancelRename={onCancelRename}
+      />,
+    );
+
+    const input = screen.getByTestId('workspace-project-p1-rename-input') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '   ' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onCommitRename).not.toHaveBeenCalled();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+
+    fireEvent.change(input, { target: { value: '  Studio North  ' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    fireEvent.blur(input);
+    expect(onCommitRename).toHaveBeenCalledTimes(1);
+    expect(onCommitRename).toHaveBeenCalledWith('Studio North');
+    expect(onCancelRename).not.toHaveBeenCalled();
+  });
+
+  it('switches WorkspaceProjectRow folder icon on open/closed and supports canonical drop-inside on project rows and sidebar sections', () => {
+    const onSectionDragOver = vi.fn();
+    const onSectionDragLeave = vi.fn();
+    const onSectionDrop = vi.fn();
+
+    const { rerender } = render(
+      <WorkspaceSidebarSection
+        id="projects"
+        title="Projects"
+        open
+        onToggle={() => {}}
+        dropActive
+        onDragOver={onSectionDragOver}
+        onDragLeave={onSectionDragLeave}
+        onDrop={onSectionDrop}
+      >
+        <WorkspaceProjectRow
+          id="p-dnd"
+          name="Alpha Project"
+          open={false}
+          onToggle={() => {}}
+          dropPosition="inside"
+        />
+      </WorkspaceSidebarSection>,
+    );
+
+    const section = screen.getByTestId('workspace-section-projects');
+    expect(section.className).toContain('drop-inside');
+    const openSectionIcon = screen.getByTestId('workspace-section-projects-icon');
+    expect(openSectionIcon.getAttribute('data-folder-state')).toBe('open');
+    expect(openSectionIcon.querySelectorAll('path')).toHaveLength(2);
+    fireEvent.dragOver(section);
+    fireEvent.dragLeave(section);
+    fireEvent.drop(section);
+    expect(onSectionDragOver).toHaveBeenCalledTimes(1);
+    expect(onSectionDragLeave).toHaveBeenCalledTimes(1);
+    expect(onSectionDrop).toHaveBeenCalledTimes(1);
+
+    const closedRow = screen.getByTestId('workspace-project-p-dnd-row');
+    expect(closedRow.className).toContain('drop-inside');
+    const closedFolder = screen.getByTestId('workspace-project-p-dnd-folder');
+    expect(closedFolder.getAttribute('data-folder-state')).toBe('closed');
+    expect(closedFolder.querySelectorAll('path')).toHaveLength(1);
+
+    rerender(
+      <WorkspaceSidebarSection id="projects" title="Projects" open onToggle={() => {}} dropActive={false}>
+        <WorkspaceProjectRow
+          id="p-dnd"
+          name="Alpha Project"
+          open
+          onToggle={() => {}}
+          dropPosition="before"
+        />
+      </WorkspaceSidebarSection>,
+    );
+
+    expect(screen.getByTestId('workspace-section-projects').className).not.toContain('drop-inside');
+    const openRow = screen.getByTestId('workspace-project-p-dnd-row');
+    expect(openRow.className).toContain('drop-before');
+    expect(openRow.className).not.toContain('drop-inside');
+    const openFolder = screen.getByTestId('workspace-project-p-dnd-folder');
+    expect(openFolder.getAttribute('data-folder-state')).toBe('open');
+    expect(openFolder.querySelectorAll('path')).toHaveLength(2);
+
+    rerender(
+      <WorkspaceSidebarSection id="projects" title="Projects" open={false} onToggle={() => {}} />,
+    );
+    const closedSectionIcon = screen.getByTestId('workspace-section-projects-icon');
+    expect(closedSectionIcon.getAttribute('data-folder-state')).toBe('closed');
+    expect(closedSectionIcon.querySelectorAll('path')).toHaveLength(1);
+  });
+
+  it('enforces error > unseen/working priority and inline dblclick rename on WorkspaceItemRow', () => {
+    const onSelect = vi.fn();
+    const onOpenSettings = vi.fn();
+    const onStartRename = vi.fn();
+
+    const { rerender } = render(
+      <WorkspaceItemRow
+        id="i1"
+        kind="orchestra"
+        name="Meeting Protocol"
+        status="error"
+        working
+        onSelect={onSelect}
+        onOpenSettings={onOpenSettings}
+        onStartRename={onStartRename}
+      />,
+    );
+
+    expect(screen.getByTestId('workspace-item-i1-signal-error')).toBeTruthy();
+    expect(screen.queryByTestId('workspace-item-i1-signal-unseen')).toBeNull();
+    expect(screen.queryByTestId('workspace-item-i1-working')).toBeNull();
+
+    rerender(
+      <WorkspaceItemRow
+        id="i1"
+        kind="chat"
+        name="Estimate Review"
+        status="unseen"
+        working
+        active
+        onSelect={onSelect}
+        onOpenSettings={onOpenSettings}
+        onStartRename={onStartRename}
+      />,
+    );
+
+    expect(screen.getByTestId('workspace-item-i1-signal-unseen')).toBeTruthy();
+    expect(screen.getByTestId('workspace-item-i1-working')).toBeTruthy();
+    expect(screen.getByTestId('workspace-item-i1').className).toContain('is-active');
+
+    fireEvent.click(screen.getByTestId('workspace-item-i1-settings'));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+
+    fireEvent.doubleClick(screen.getByTestId('workspace-item-i1-title'));
+    expect(onStartRename).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('WorkspaceStage (Topbar, ChatThread, Editorial Message Asymmetry)', () => {
+  it('renders floating topbar toggles, clickable breadcrumbs, and user/assistant message asymmetry', () => {
+    const onToggleSidebar = vi.fn();
+    const onToggleRight = vi.fn();
+    const onCrumbClick = vi.fn();
+
+    render(
+      <>
+        <WorkspaceTopbar
+          sidebarCollapsed={false}
+          rightCollapsed={true}
+          onToggleSidebar={onToggleSidebar}
+          onToggleRight={onToggleRight}
+          toggleSidebarLabel="Свернуть панель"
+          toggleRightLabel="Открыть сводку"
+          breadcrumbs={[
+            { id: 'proj', label: 'KS Renovation Group', onClick: onCrumbClick },
+            { id: 'chat', label: 'Estimate Review' },
+          ]}
+        />
+        <WorkspaceStageBody>
+          <WorkspaceChatThread>
+            <WorkspaceMessage sender="user" footer={<span>12:04</span>}>
+              Check the latest estimate.
+            </WorkspaceMessage>
+            <WorkspaceMessage sender="assistant" alwaysShowFooter footer={<span>0.02 credits</span>}>
+              All line items match the approved budget.
+            </WorkspaceMessage>
+          </WorkspaceChatThread>
+        </WorkspaceStageBody>
+      </>,
+    );
+
+    fireEvent.click(screen.getByTestId('workspace-topbar-toggle-sidebar'));
+    expect(onToggleSidebar).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('workspace-topbar-toggle-sidebar').getAttribute('aria-label')).toBe('Свернуть панель');
+
+    fireEvent.click(screen.getByTestId('workspace-topbar-toggle-right'));
+    expect(onToggleRight).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('workspace-topbar-toggle-right').getAttribute('aria-label')).toBe('Открыть сводку');
+
+    fireEvent.click(screen.getByTestId('workspace-topbar-crumb-proj'));
+    expect(onCrumbClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('workspace-topbar-crumb-chat').getAttribute('aria-current')).toBe('page');
+
+    const userMsg = screen.getByTestId('workspace-msg-user');
+    const assistantMsg = screen.getByTestId('workspace-msg-assistant');
+    expect(userMsg.className).toContain('is-user');
+    expect(assistantMsg.className).toContain('is-assistant');
+    expect(assistantMsg.className).toContain('show-footer');
+  });
+});
+
+describe('WorkspaceComposerIsland (autofocus, paste, streaming, mode/model menus)', () => {
+  const modes: WorkspaceModeOption[] = [
+    { id: 'default', label: 'Default', description: 'Balanced questions and actions.' },
+    { id: 'no-asking', label: 'No Asking', description: 'Executes immediately without confirmation.', danger: true },
+  ];
+  const models: WorkspaceModelOption[] = [
+    { id: 'auto', label: 'Auto' },
+    { id: 'ultra', label: 'Ultra' },
+  ];
+
+  it('supports autoFocus, textareaRef, paste/keydown forwarding, submit on Enter, and mode/model popovers', () => {
+    const textareaRef = createRef<HTMLTextAreaElement>();
+    const onChange = vi.fn();
+    const onSubmit = vi.fn();
+    const onPaste = vi.fn();
+    const onKeyDown = vi.fn();
+    const onModeChange = vi.fn();
+    const onModelChange = vi.fn();
+    const onOpenSettings = vi.fn();
+
+    render(
+      <WorkspaceComposerIsland
+        value="Ship workspace primitives"
+        onChange={onChange}
+        onSubmit={onSubmit}
+        textareaRef={textareaRef}
+        autoFocus
+        onPaste={onPaste}
+        onKeyDown={onKeyDown}
+        modes={modes}
+        mode="no-asking"
+        onModeChange={onModeChange}
+        modePrefix="режим:"
+        models={models}
+        model="auto"
+        onModelChange={onModelChange}
+        modelPrefix="модель:"
+        onOpenSettings={onOpenSettings}
+        settingsLabel="Настройки чата"
+        sendLabel="Отправить"
+      />,
+    );
+
+    const textarea = textareaRef.current!;
+    expect(textarea).toBeTruthy();
+    expect(document.activeElement).toBe(textarea);
+
+    fireEvent.paste(textarea);
+    expect(onPaste).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: true });
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(textarea, { key: 'Enter' });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+
+    const modeBtn = screen.getByRole('button', { name: /режим:/i });
+    expect(modeBtn.className).toContain('is-danger');
+    fireEvent.click(modeBtn);
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Default/i }));
+    expect(onModeChange).toHaveBeenCalledWith('default');
+
+    const modelBtn = screen.getByRole('button', { name: /модель:/i });
+    fireEvent.click(modelBtn);
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /Ultra/i }));
+    expect(onModelChange).toHaveBeenCalledWith('ultra');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки чата' }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports glowVariant="tier", glowBehavior="ambient"|"hover-focus", textareaOverlay, and hides bottom bar when empty', () => {
+    const { rerender } = render(
+      <WorkspaceComposerIsland
+        value=""
+        onChange={() => {}}
+        onSubmit={() => {}}
+        glowVariant="tier"
+        glowBehavior="ambient"
+        textareaOverlay={<span>Typewriter prompt…</span>}
+      />,
+    );
+
+    const shell = screen.getByTestId('workspace-composer-shell');
+    expect(shell.className).toContain('imp-ws-composer-shell--tier');
+    expect(shell.className).toContain('imp-ws-composer-shell--glow-ambient');
+    expect(shell.getAttribute('data-glow-variant')).toBe('tier');
+    expect(shell.getAttribute('data-glow-behavior')).toBe('ambient');
+    expect(screen.getByTestId('workspace-composer-textarea-overlay').textContent).toBe('Typewriter prompt…');
+    expect(screen.queryByTestId('workspace-composer-bottom')).toBeNull();
+
+    rerender(
+      <WorkspaceComposerIsland
+        value=""
+        onChange={() => {}}
+        onSubmit={() => {}}
+        glowVariant="default"
+        glowBehavior="hover-focus"
+        leftExtras={<span>Extra</span>}
+      />,
+    );
+
+    const updatedShell = screen.getByTestId('workspace-composer-shell');
+    expect(updatedShell.className).not.toContain('imp-ws-composer-shell--tier');
+    expect(updatedShell.className).toContain('imp-ws-composer-shell--glow-hover-focus');
+    expect(screen.queryByTestId('workspace-composer-textarea-overlay')).toBeNull();
+    expect(screen.getByTestId('workspace-composer-bottom')).toBeTruthy();
+  });
+
+  it('omits mode button when modes is empty and renders Stop button when streaming', () => {
+    const onStop = vi.fn();
+    render(
+      <WorkspaceComposerIsland
+        value=""
+        onChange={() => {}}
+        onSubmit={() => {}}
+        onStop={onStop}
+        isStreaming
+        stopLabel="Остановить"
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: /mode:/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Остановить' }));
+    expect(onStop).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('WorkspaceRightDrawer & WorkspaceOverlays (Search, AddToProject, ProjectAccess)', () => {
+  it('renders right drawer sections and triggers close handler', () => {
+    const onClose = vi.fn();
+    render(
+      <WorkspaceRightDrawer title="Context" closeLabel="Закрыть" onClose={onClose}>
+        <WorkspaceSummarySection heading="Active Run">
+          <WorkspaceSummaryCard>Running checks</WorkspaceSummaryCard>
+        </WorkspaceSummarySection>
+      </WorkspaceRightDrawer>,
+    );
+
+    expect(screen.getByText('Context')).toBeTruthy();
+    expect(screen.getByText('Running checks')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('workspace-right-drawer-close'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('filters and selects items in WorkspaceSearchModal and closes on Escape', () => {
+    const onClose = vi.fn();
+    const onSelect = vi.fn();
+    render(
+      <WorkspaceSearchModal
+        open
+        onClose={onClose}
+        onSelectItem={onSelect}
+        items={[
+          { id: 'c1', kind: 'chat', name: 'Release Checklist', source: 'Core' },
+          { id: 'a1', kind: 'agent', name: 'Deploy Agent', source: 'Unassigned' },
+        ]}
+      />,
+    );
+
+    const input = screen.getByTestId('workspace-search-modal-input');
+    fireEvent.change(input, { target: { value: 'deploy' } });
+    expect(screen.queryByTestId('workspace-search-modal-item-c1')).toBeNull();
+    fireEvent.click(screen.getByTestId('workspace-search-modal-item-a1'));
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'a1' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('enforces Orchestra agent prerequisite and cross-project Move confirmation in WorkspaceAddToProjectModal', () => {
+    const onClose = vi.fn();
+    const onCreateNew = vi.fn();
+    const onAssignExisting = vi.fn();
+    const existing: WorkspaceAddExistingItem[] = [
+      { id: 'u1', kind: 'chat', name: 'Draft chat' },
+      { id: 'o1', kind: 'orchestra', name: 'Nightly Orchestra' },
+      { id: 'p2c', kind: 'agent', name: 'QA Agent', sourceProjectName: 'Studio North' },
+    ];
+
+    const { rerender } = render(
+      <WorkspaceAddToProjectModal
+        open
+        onClose={onClose}
+        projectName="KS Renovation"
+        canAddOrchestra={false}
+        orchestraDisabledReason="Сначала добавьте агента в проект."
+        onCreateNew={onCreateNew}
+        existingItems={existing}
+        onAssignExisting={onAssignExisting}
+      />,
+    );
+
+    const orchBtn = screen.getByTestId('workspace-add-to-project-modal-new-orchestra') as HTMLButtonElement;
+    expect(orchBtn.disabled).toBe(true);
+    expect(screen.getByTestId('workspace-add-to-project-modal-orchestra-hint').textContent).toBe(
+      'Сначала добавьте агента в проект.',
+    );
+    expect(screen.queryByTestId('workspace-add-to-project-modal-existing-o1')).toBeNull();
+
+    // Unassigned item assigns immediately
+    fireEvent.click(screen.getByTestId('workspace-add-to-project-modal-existing-u1'));
+    expect(onAssignExisting).toHaveBeenCalledWith(existing[0]);
+
+    // Cross-project item requires Move / Back confirmation
+    rerender(
+      <WorkspaceAddToProjectModal
+        open
+        onClose={onClose}
+        projectName="KS Renovation"
+        canAddOrchestra={true}
+        onCreateNew={onCreateNew}
+        existingItems={existing}
+        onAssignExisting={onAssignExisting}
+      />,
+    );
+
+    expect((screen.getByTestId('workspace-add-to-project-modal-new-orchestra') as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByTestId('workspace-add-to-project-modal-existing-o1')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('workspace-add-to-project-modal-existing-p2c'));
+    expect(screen.getByTestId('workspace-add-to-project-modal-confirm')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('workspace-add-to-project-modal-back'));
+    expect(screen.queryByTestId('workspace-add-to-project-modal-confirm')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('workspace-add-to-project-modal-existing-p2c'));
+    fireEvent.click(screen.getByTestId('workspace-add-to-project-modal-confirm-move'));
+    expect(onAssignExisting).toHaveBeenCalledWith(existing[2]);
+  });
+
+  it('renders WorkspaceProjectAccessPopover members and closes WorkspaceModal on Escape', () => {
+    const onClose = vi.fn();
+    render(
+      <WorkspaceProjectAccessPopover
+        open
+        onClose={onClose}
+        projectName="Studio North"
+        members={[
+          { id: 'm1', name: 'Alice Smith', email: 'alice@example.com', role: 'Owner' },
+          { id: 'm2', name: 'Bob Jones', role: 'Editor' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId('workspace-project-access-member-m1')).toBeTruthy();
+    expect(screen.getByText('AS')).toBeTruthy();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes automated jest-axe accessibility checks for full 4-zone WorkspaceShell + Sidebar Vlad v4 + Stage + Composer', async () => {
+    const { container } = render(
+      <WorkspaceShell
+        rightCollapsed={false}
+        rail={
+          <WorkspaceRail
+            top={
+              <>
+                <WorkspaceRailButton icon={<WorkspaceHomeIcon />} label="Home" active />
+                <WorkspaceRailButton
+                  icon={<WorkspaceActivityPulseIcon />}
+                  label="Activity"
+                  badgeCount={3}
+                  badgeVariant="activity"
+                />
+                <WorkspaceRailButton
+                  icon={<WorkspaceBellIcon />}
+                  label="Notifications"
+                  badgeCount={2}
+                  badgeVariant="notifications"
+                  bellRattle
+                />
+              </>
+            }
+            bottom={
+              <>
+                <WorkspaceRailCredits amount="120" />
+                <WorkspaceRailByoButton />
+                <WorkspaceRailAvatar initials="VL" />
+              </>
+            }
+          />
+        }
+        sidebar={
+          <>
+            <WorkspaceSidebarHeader onStartNew={() => {}} onSearch={() => {}} />
+            <WorkspaceSidebarScroll>
+              <WorkspaceSidebarSection id="projects" title="Projects" open onToggle={() => {}} onAdd={() => {}}>
+                <WorkspaceProjectRow
+                  id="p1"
+                  name="Studio North"
+                  open
+                  onToggle={() => {}}
+                  environment="cloud"
+                  accessCount={2}
+                  onOpenAccess={() => {}}
+                  onOpenBoard={() => {}}
+                  onOpenSettings={() => {}}
+                  onAdd={() => {}}
+                >
+                  <WorkspaceSubgroupHeader label="Chats" open onClick={() => {}} />
+                  <WorkspaceItemRow
+                    id="c1"
+                    kind="chat"
+                    name="Estimate Review"
+                    active
+                    status="unseen"
+                    working
+                    onSelect={() => {}}
+                    onOpenSettings={() => {}}
+                  />
+                </WorkspaceProjectRow>
+              </WorkspaceSidebarSection>
+            </WorkspaceSidebarScroll>
+          </>
+        }
+        rightDrawer={
+          <WorkspaceRightDrawer title="Summary" onClose={() => {}}>
+            <WorkspaceSummarySection heading="Details">
+              <WorkspaceSummaryCard>All tokens synced.</WorkspaceSummaryCard>
+            </WorkspaceSummarySection>
+          </WorkspaceRightDrawer>
+        }
+      >
+        <WorkspaceTopbar
+          breadcrumbs={[{ id: 'b1', label: 'Studio North' }, { id: 'b2', label: 'Estimate Review' }]}
+          onToggleSidebar={() => {}}
+          onToggleRight={() => {}}
+        />
+        <WorkspaceStageBody>
+          <WorkspaceChatThread>
+            <WorkspaceMessage sender="user">Hello Webbee</WorkspaceMessage>
+            <WorkspaceMessage sender="assistant">Ready to build.</WorkspaceMessage>
+          </WorkspaceChatThread>
+        </WorkspaceStageBody>
+        <WorkspaceComposerIsland
+          value=""
+          onChange={() => {}}
+          onSubmit={() => {}}
+          modes={[{ id: 'default', label: 'Default' }]}
+          mode="default"
+          onModeChange={() => {}}
+          models={[{ id: 'auto', label: 'Auto' }]}
+          model="auto"
+          onModelChange={() => {}}
+          onAttach={() => {}}
+          onVoice={() => {}}
+          onOpenSettings={() => {}}
+        />
+      </WorkspaceShell>,
+    );
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('passes automated jest-axe accessibility checks for WorkspaceModal', async () => {
+    const { container } = render(
+      <WorkspaceModal open onClose={() => {}} title="Create project" description="Name your new workspace project.">
+        <p>Dialog body</p>
+      </WorkspaceModal>,
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('WorkspaceComposerIsland exclusive popover contract (strictly 1 active popover)', () => {
+  const modes: WorkspaceModeOption[] = [
+    { id: 'default', label: 'Default', description: 'Balanced questions and actions.' },
+    { id: 'autopilot', label: 'Autopilot', description: 'Autonomous execution.' },
+  ];
+  const models: WorkspaceModelOption[] = [
+    { id: 'auto', label: 'Auto' },
+    { id: 'ultra', label: 'Ultra' },
+  ];
+
+  it('closes mode/model popover when clicking Settings, Attach, textarea, or opening an external exclusive popover', () => {
+    const onOpenSettings = vi.fn();
+    const onAttach = vi.fn();
+
+    const Harness: React.FC = () => {
+      const [railOpen, setRailOpen] = React.useState(false);
+      return (
+        <div>
+          <button type="button" onClick={() => setRailOpen((v) => !v)} data-testid="toggle-rail-pop">
+            Toggle rail popover
+          </button>
+          <WorkspaceRailPopover
+            open={railOpen}
+            onClose={() => setRailOpen(false)}
+            title="Activity"
+            position="top"
+            size="md"
+            data-testid="test-rail-pop"
+          >
+            <div>Live runs</div>
+          </WorkspaceRailPopover>
+          <WorkspaceComposerIsland
+            value="hello"
+            onChange={() => {}}
+            onSubmit={() => {}}
+            onAttach={onAttach}
+            onOpenSettings={onOpenSettings}
+            modes={modes}
+            mode="default"
+            onModeChange={() => {}}
+            models={models}
+            model="auto"
+            onModelChange={() => {}}
+          />
+        </div>
+      );
+    };
+
+    render(<Harness />);
+
+    // Open model menu, then click Settings inside composer -> model menu closes immediately
+    fireEvent.click(screen.getByTestId('workspace-composer-model-btn'));
+    expect(screen.getByTestId('workspace-composer-model-menu')).toBeTruthy();
+
+    fireEvent.mouseDown(screen.getByTestId('workspace-composer-settings'));
+    fireEvent.click(screen.getByTestId('workspace-composer-settings'));
+    expect(screen.queryByTestId('workspace-composer-model-menu')).toBeNull();
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+
+    // Open mode menu, then mousedown on textarea inside shellRef -> mode menu closes immediately
+    fireEvent.click(screen.getByTestId('workspace-composer-mode-btn'));
+    expect(screen.getByTestId('workspace-composer-mode-menu')).toBeTruthy();
+    fireEvent.mouseDown(screen.getByTestId('workspace-composer-textarea'));
+    expect(screen.queryByTestId('workspace-composer-mode-menu')).toBeNull();
+
+    // Open mode menu, then mousedown on Attach inside shellRef -> mode menu closes immediately
+    fireEvent.click(screen.getByTestId('workspace-composer-mode-btn'));
+    expect(screen.getByTestId('workspace-composer-mode-menu')).toBeTruthy();
+    fireEvent.mouseDown(screen.getByTestId('workspace-composer-attach'));
+    expect(screen.queryByTestId('workspace-composer-mode-menu')).toBeNull();
+
+    // Mutual exclusion with WorkspaceRailPopover via global useExclusivePopover bus
+    fireEvent.click(screen.getByTestId('workspace-composer-model-btn'));
+    expect(screen.getByTestId('workspace-composer-model-menu')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('toggle-rail-pop'));
+    expect(screen.getByTestId('test-rail-pop')).toBeTruthy();
+    expect(screen.queryByTestId('workspace-composer-model-menu')).toBeNull();
+
+    // Opening composer mode menu closes the open rail popover
+    fireEvent.click(screen.getByTestId('workspace-composer-mode-btn'));
+    expect(screen.getByTestId('workspace-composer-mode-menu')).toBeTruthy();
+    expect(screen.queryByTestId('test-rail-pop')).toBeNull();
+  });
+
+  it('closes composer popover when a custom external useExclusivePopover consumer opens', () => {
+    const ExternalPopover: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
+      const ref = React.useRef<HTMLDivElement>(null);
+      useExclusivePopover('external-settings', open, onClose, ref);
+      return open ? (
+        <div ref={ref} data-testid="external-settings-popover">
+          Settings body
+        </div>
+      ) : null;
+    };
+
+    const Harness: React.FC = () => {
+      const [settingsOpen, setSettingsOpen] = React.useState(false);
+      return (
+        <div>
+          <WorkspaceComposerIsland
+            value=""
+            onChange={() => {}}
+            onSubmit={() => {}}
+            models={models}
+            model="auto"
+            onModelChange={() => {}}
+            settingsOpen={settingsOpen}
+            onOpenSettings={() => setSettingsOpen((v) => !v)}
+          />
+          <ExternalPopover open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+        </div>
+      );
+    };
+
+    render(<Harness />);
+    fireEvent.click(screen.getByTestId('workspace-composer-model-btn'));
+    expect(screen.getByTestId('workspace-composer-model-menu')).toBeTruthy();
+
+    // Clicking Settings opens ExternalPopover and closes model menu simultaneously
+    fireEvent.click(screen.getByTestId('workspace-composer-settings'));
+    expect(screen.getByTestId('external-settings-popover')).toBeTruthy();
+    expect(screen.queryByTestId('workspace-composer-model-menu')).toBeNull();
+
+    // Clicking model menu closes ExternalPopover
+    fireEvent.click(screen.getByTestId('workspace-composer-model-btn'));
+    expect(screen.getByTestId('workspace-composer-model-menu')).toBeTruthy();
+    expect(screen.queryByTestId('external-settings-popover')).toBeNull();
+  });
+});
+
+describe('WorkspaceSpentControl, WorkspaceSummaryMetrics & WorkspaceRailPopover', () => {
+  const sampleMetrics = {
+    worked: '3h 56m',
+    steps: 48,
+    tokensIn: '142.8k',
+    cache: '98.4k',
+    tokensOut: '31.6k',
+    credits: '184.6',
+  };
+
+  it('exports WorkspaceTopbarSpent alias and renders canonical 6 metric rows + footer in click-pinned popover', () => {
+    expect(WorkspaceTopbarSpent).toBe(WorkspaceSpentControl);
+    const onShare = vi.fn();
+
+    render(
+      <WorkspaceSpentControl
+        creditsShort="184.6"
+        label="потрачено"
+        metrics={sampleMetrics}
+        metricLabels={{
+          worked: 'Время',
+          steps: 'Шаги',
+          tokensIn: 'Вход',
+          cache: 'Кэш',
+          tokensOut: 'Выход',
+          credits: 'Кредиты',
+        }}
+        footer={
+          <button type="button" onClick={onShare} data-testid="spent-share-btn">
+            Share
+          </button>
+        }
+      />,
+    );
+
+    const trigger = screen.getByTestId('workspace-spent-btn');
+    expect(trigger.className).toContain('imp-ws-spent-btn');
+    expect(trigger.textContent).toContain('184.6');
+    expect(trigger.textContent).toContain('потрачено');
+    expect(screen.queryByTestId('workspace-spent-popover')).toBeNull();
+
+    // Click pins popover open
+    fireEvent.click(trigger);
+    const popover = screen.getByTestId('workspace-spent-popover');
+    expect(popover).toBeTruthy();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+
+    expect(screen.getByTestId('workspace-spent-row-worked').textContent).toContain('3h 56m');
+    expect(screen.getByTestId('workspace-spent-row-steps').textContent).toContain('48');
+    expect(screen.getByTestId('workspace-spent-row-in').textContent).toContain('142.8k');
+    expect(screen.getByTestId('workspace-spent-row-cache').textContent).toContain('98.4k');
+    expect(screen.getByTestId('workspace-spent-row-out').textContent).toContain('31.6k');
+    const creditsRow = screen.getByTestId('workspace-spent-row-credits');
+    expect(creditsRow.className).toContain('is-credits');
+    expect(creditsRow.textContent).toContain('184.6');
+
+    fireEvent.click(screen.getByTestId('spent-share-btn'));
+    expect(onShare).toHaveBeenCalledTimes(1);
+
+    // Escape closes popover
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByTestId('workspace-spent-popover')).toBeNull();
+  });
+
+  it('renders WorkspaceSummaryMetrics 2-col and 1-col grids with canonical buildWorkspaceMetricRows', () => {
+    const rows = buildWorkspaceMetricRows(sampleMetrics);
+    expect(rows.map((r) => r.key)).toEqual(['worked', 'steps', 'in', 'cache', 'out', 'credits']);
+
+    const { rerender } = render(<WorkspaceSummaryMetrics metrics={sampleMetrics} />);
+    const grid = screen.getByTestId('workspace-summary-metrics');
+    expect(grid.className).toContain('imp-ws-summary-metrics');
+    expect(screen.getByTestId('workspace-summary-metrics-card-steps').textContent).toContain('48');
+    expect(screen.getByTestId('workspace-summary-metrics-card-credits').className).toContain('is-credits');
+
+    rerender(<WorkspaceSummaryMetrics rows={rows} columns={1} />);
+    expect(screen.getByTestId('workspace-summary-metrics').className).toContain('imp-ws-summary-metrics--single');
+  });
+
+  it('renders WorkspaceRailPopover with position/size classes, header/footer, close button, and outside click', () => {
+    const onClose = vi.fn();
+    render(
+      <div>
+        <button type="button" data-testid="outside-el">
+          Outside
+        </button>
+        <WorkspaceRailPopover
+          open
+          floating
+          onClose={onClose}
+          title="Account"
+          position="bottom"
+          size="sm"
+          showCloseButton
+          closeLabel="Закрыть"
+          footer={<span>Signed in</span>}
+        >
+          <div>Profile options</div>
+        </WorkspaceRailPopover>
+      </div>,
+    );
+
+    const pop = screen.getByTestId('workspace-rail-popover');
+    expect(pop.className).toContain('imp-ws-rail-popover');
+    expect(pop.className).toContain('imp-ws-rail-popover--bottom');
+    expect(pop.className).toContain('imp-ws-rail-popover--sm');
+    expect(pop.className).toContain('is-floating');
+    expect(screen.getByTestId('workspace-rail-popover-footer').textContent).toContain('Signed in');
+
+    fireEvent.click(screen.getByTestId('workspace-rail-popover-close'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    fireEvent.mouseDown(screen.getByTestId('outside-el'));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('renders WorkspaceRail apps slot with divider and scrollable group only when apps are provided', () => {
+    const { rerender } = render(
+      <WorkspaceRail
+        top={<WorkspaceRailButton icon={<WorkspaceHomeIcon />} label="Home" />}
+        bottom={<WorkspaceRailAvatar initials="VR" label="Valentin" />}
+      />,
+    );
+    expect(screen.queryByTestId('workspace-rail-apps')).toBeNull();
+
+    // Empty Fragment or empty array must not render a stray divider or scroll group
+    rerender(
+      <WorkspaceRail
+        top={<WorkspaceRailButton icon={<WorkspaceHomeIcon />} label="Home" />}
+        apps={<>{[]}</>}
+        bottom={<WorkspaceRailAvatar initials="VR" label="Valentin" />}
+      />,
+    );
+    expect(screen.queryByTestId('workspace-rail-apps')).toBeNull();
+    expect(screen.queryByRole('separator')).toBeNull();
+
+    rerender(
+      <WorkspaceRail
+        top={<WorkspaceRailButton icon={<WorkspaceHomeIcon />} label="Home" />}
+        apps={
+          <>
+            <WorkspaceRailButton icon={<WorkspaceAgentIcon />} label="Mail" active data-testid="rail-app-mail" />
+            <WorkspaceRailButton icon={<WorkspaceAutomationIcon />} label="Notes" data-testid="rail-app-notes" />
+          </>
+        }
+        appsAriaLabel="Установленные приложения"
+        bottom={<WorkspaceRailAvatar initials="VR" label="Valentin" />}
+      />,
+    );
+
+    const appsGroup = screen.getByTestId('workspace-rail-apps');
+    expect(appsGroup.className).toContain('imp-ws-rail-scroll');
+    expect(appsGroup.className).toContain('imp-ws-rail-apps');
+    expect(appsGroup.getAttribute('aria-label')).toBe('Установленные приложения');
+    expect(screen.getByTestId('rail-app-mail').className).toContain('is-active');
+    expect(screen.getByTestId('rail-app-notes').getAttribute('title')).toBe('Notes');
+    expect(screen.getByTestId('rail-app-notes').getAttribute('data-tip')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Home' }).getAttribute('data-tip')).toBe('Home');
+  });
+
+  it('passes automated jest-axe accessibility checks for SpentControl, SummaryMetrics, RailPopover, and Rail apps', async () => {
+    const { container } = render(
+      <div>
+        <WorkspaceRail
+          top={<WorkspaceRailButton icon={<WorkspaceHomeIcon />} label="Home" active />}
+          apps={
+            <>
+              <WorkspaceRailButton icon={<WorkspaceAgentIcon />} label="Mail" />
+              <WorkspaceRailButton icon={<WorkspaceAutomationIcon />} label="Notes" active />
+            </>
+          }
+          bottom={<WorkspaceRailAvatar initials="VR" label="Valentin" />}
+        />
+        <WorkspaceSpentControl creditsShort="12.4" metrics={sampleMetrics} />
+        <WorkspaceSummaryMetrics metrics={sampleMetrics} />
+        <WorkspaceRailPopover open onClose={() => {}} title="Activity" position="top" size="md" showCloseButton>
+          <div>2 active runs</div>
+        </WorkspaceRailPopover>
+      </div>,
+    );
+
+    fireEvent.click(screen.getByTestId('workspace-spent-btn'));
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

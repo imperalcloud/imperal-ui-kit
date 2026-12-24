@@ -1,6 +1,6 @@
 {
   "name": "@imperal/ui-kit",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "description": "Imperal declarative UINode -> React renderer — the same UI components the Imperal Panel uses.",
   "type": "module",
   "bin": {
@@ -38,6 +38,14 @@
     "./work": {
       "import": "./dist/work.js",
       "types": "./dist/work.d.ts"
+    },
+    "./workspace": {
+      "import": "./dist/workspace.js",
+      "types": "./dist/workspace.d.ts"
+    },
+    "./workspace.css": {
+      "types": "./styles.d.ts",
+      "default": "./dist/workspace.css"
     }
   },
   "files": [
@@ -52,8 +60,8 @@
     "styles.d.ts"
   ],
   "scripts": {
-    "build": "npm run tokens:check && tsup && npx @tailwindcss/cli -i src/styles.css -o dist/styles.css --content './src/**/*.{ts,tsx}' --minify && node scripts/scope-css.mjs && node scripts/mark-client-entries.mjs",
-    "build:css": "npx @tailwindcss/cli -i src/styles.css -o dist/styles.css --content './src/**/*.{ts,tsx}' --minify",
+    "build": "npm run tokens:check && tsup && npx @tailwindcss/cli -i src/styles.css -o dist/styles.css --content './src/**/*.{ts,tsx}' --minify && npx @tailwindcss/cli -i src/workspace.css -o dist/workspace.css --minify && node scripts/scope-css.mjs && node scripts/mark-client-entries.mjs",
+    "build:css": "npx @tailwindcss/cli -i src/styles.css -o dist/styles.css --content './src/**/*.{ts,tsx}' --minify && npx @tailwindcss/cli -i src/workspace.css -o dist/workspace.css --minify",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm run lint && npm run typecheck && npm run contract:check && npm run coverage && npm run build && npm run check:css && npm run check:bundle && node examples/render-check.mjs --strict && npm audit --audit-level=critical && npm run check:packed",
@@ -142,6 +150,7 @@
     "esbuild": "0.28.1"
   },
   "sideEffects": [
-    "./dist/styles.css"
+    "./dist/styles.css",
+    "./dist/workspace.css"
   ]
 }

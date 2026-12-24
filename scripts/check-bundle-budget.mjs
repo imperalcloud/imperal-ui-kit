@@ -10,7 +10,13 @@ const exact = {
   // Popover, Menu, Tooltip, Toolbar, EmptyState and CountBadge; budget = that + ~3.5%.
   // v0.9.0 (12-17): 175_184 with notice/badge/scrim/pane/icon-tile/swatch/disclosure/drop-target (tokens v0.9.0) -
   // the desktop's last hand-written looks; budget = that + ~3.5%.
-  'styles.css': 181_000,
+  // v0.15.0 (12-23): 192_157 after syncing the 99 canonical --imp-ws-* workspace tokens (+12.6 KB across themes)
+  // from @imperal/design-tokens; workspace component CSS lives in separate entrypoint dist/workspace.css.
+  // v0.15.1 (12-24): dist/workspace.css measured 46_065 after adding canonical WorkspaceSpentControl,
+  // WorkspaceSummaryMetrics, WorkspaceRailPopover, WorkspaceRail installed-apps slot/scroll guards,
+  // and WorkspaceComposerIsland tier/ambient glow + textareaOverlay styles; budget = +~4%.
+  'styles.css': 199_000,
+  'workspace.css': 48_000,
   'lazy.js': 8_000,
   'provider.js': 8_000,
 };
