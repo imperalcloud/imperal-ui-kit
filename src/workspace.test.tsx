@@ -15,6 +15,7 @@ import {
   WorkspaceBellIcon,
   WorkspaceChatThread,
   WorkspaceComposerIsland,
+  WorkspaceComposerSettingsPopover,
   WorkspaceHomeIcon,
   WorkspaceItemRow,
   WorkspaceMessage,
@@ -41,7 +42,9 @@ import {
   WorkspaceSummarySection,
   WorkspaceTopbar,
   WorkspaceTopbarSpent,
+  WorkspaceVoiceEqualizer,
   buildWorkspaceMetricRows,
+  resampleVoiceBands,
   useExclusivePopover,
   type WorkspaceAddExistingItem,
   type WorkspaceModeOption,
@@ -1148,5 +1151,190 @@ describe('WorkspaceSpentControl, WorkspaceSummaryMetrics & WorkspaceRailPopover'
     expect(css).toMatch(/\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*invert\(0\.62\)\s+brightness\(1\.45\)/);
     expect(css).toMatch(/\[data-theme="light"\]\s+\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*invert\(0\.35\)\s+brightness\(0\.62\)/);
     expect(css).toMatch(/\[data-theme="dark"\]\s+\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*invert\(0\.62\)\s+brightness\(1\.45\)/);
+  });
+});
+
+describe('WorkspaceComposerIsland scroll clamping, VoiceEqualizer takeover, and SettingsPopover', () => {
+  it('enforces soft wrap and clamps horizontal and non-overflowing vertical scroll on the composer textarea', () => {
+    const textareaRef = createRef<HTMLTextAreaElement>();
+    render(
+      <WorkspaceComposerIsland
+        value="A very long unbroken token https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        onChange={() => {}}
+        onSubmit={() => {}}
+        textareaRef={textareaRef}
+      />,
+    );
+
+    const textarea = textareaRef.current!;
+    expect(textarea.getAttribute('wrap')).toBe('soft');
+    expect(textarea.style.overflowX).toBe('hidden');
+    expect(textarea.style.overflowY).toBe('hidden');
+
+    // Simulate spurious browser horizontal and vertical scroll offsets when not overflowing
+    textarea.scrollLeft = 42;
+    textarea.scrollTop = 18;
+    fireEvent.scroll(textarea);
+    expect(textarea.scrollLeft).toBe(0);
+    expect(textarea.scrollTop).toBe(0);
+
+    const css = readFileSync(resolve(here, 'workspace.css'), 'utf8');
+    expect(css).toMatch(/\.imp-ws-composer-textarea\s*\{[^}]*overflow-x:\s*hidden/);
+    expect(css).toMatch(/\.imp-ws-composer-textarea\s*\{[^}]*overflow-wrap:\s*anywhere/);
+  });
+
+  it('resamples live WebAudio bands and falls back to ambient pulse when silent or all-zero', () => {
+    const silent = resampleVoiceBands([0, 0, 0, 0, 0, 0, 0, 0], 24);
+    expect(silent.hasLiveSignal).toBe(false);
+    expect(silent.values).toHaveLength(24);
+    expect(Math.max(...silent.values)).toBeGreaterThan(0.5);
+
+    const live = resampleVoiceBands([0.1, 0.4, 0.85, 0.3], 16);
+    expect(live.hasLiveSignal).toBe(true);
+    expect(live.values).toHaveLength(16);
+    expect(Math.max(...live.values)).toBeGreaterThan(0.75);
+
+    const { rerender } = render(<WorkspaceVoiceEqualizer bands={[0, 0, 0, 0]} mode="recording" />);
+    const eq = screen.getByTestId('workspace-voice-equalizer');
+    expect(eq.getAttribute('data-eq-live')).toBe('false');
+    expect(eq.className).toContain('is-ambient');
+    expect(eq.querySelectorAll('.imp-ws-voice-eq-bar')).toHaveLength(28);
+
+    rerender(<WorkspaceVoiceEqualizer bands={[0.1, 0.5, 0.9, 0.4]} mode="recording" barCount={20} />);
+    expect(eq.getAttribute('data-eq-live')).toBe('true');
+    expect(eq.className).not.toContain('is-ambient');
+    expect(eq.querySelectorAll('.imp-ws-voice-eq-bar')).toHaveLength(20);
+  });
+
+  it('switches into studio voice takeover bar with reactive equalizer, timer, and cancel/stop/send controls', async () => {
+    const onCancel = vi.fn();
+    const onStop = vi.fn();
+    const onFinishAndSend = vi.fn();
+    const onToggleAutoSend = vi.fn();
+
+    const { container, rerender } = render(
+      <WorkspaceComposerIsland
+        value=""
+        onChange={() => {}}
+        onSubmit={() => {}}
+        voice={{
+          recording: true,
+          elapsedSec: 65,
+          bands: [0.2, 0.5, 0.85, 0.7, 0.4, 0.9],
+          autoSend: false,
+          onCancel,
+          onStop,
+          onFinishAndSend,
+          onToggleAutoSend,
+        }}
+      />,
+    );
+
+    expect(screen.getByTestId('workspace-composer-voice-bar')).toBeTruthy();
+    expect(screen.getByTestId('workspace-composer-voice-timer').textContent).toBe('1:05');
+    expect(screen.getByTestId('workspace-composer-voice-equalizer').getAttribute('data-eq-live')).toBe('true');
+    expect(screen.queryByTestId('workspace-composer-textarea')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('workspace-composer-voice-cancel'));
+    fireEvent.click(screen.getByTestId('workspace-composer-voice-stop-draft'));
+    fireEvent.click(screen.getByTestId('workspace-composer-voice-send'));
+    fireEvent.click(screen.getByTestId('workspace-composer-voice-autosend'));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onStop).toHaveBeenCalledTimes(1);
+    expect(onFinishAndSend).toHaveBeenCalledTimes(1);
+    expect(onToggleAutoSend).toHaveBeenCalledTimes(1);
+
+    expect(await axe(container)).toHaveNoViolations();
+
+    rerender(
+      <WorkspaceComposerIsland
+        value=""
+        onChange={() => {}}
+        onSubmit={() => {}}
+        voice={{
+          recording: false,
+          transcribing: true,
+          statusText: 'Recognizing speech…',
+        }}
+      />,
+    );
+    expect(screen.getByTestId('workspace-composer-voice-status').textContent).toBe('Recognizing speech…');
+    expect(screen.getByTestId('workspace-composer-voice-equalizer').getAttribute('data-eq-mode')).toBe('transcribing');
+  });
+
+  it('opens canonical responsive WorkspaceComposerSettingsPopover from gear button and updates all preferences', async () => {
+    const onChangeSendShortcut = vi.fn();
+    const onChangeVoiceAutoSend = vi.fn();
+    const onChangeTtsMode = vi.fn();
+    const onChangeTtsSpeed = vi.fn();
+
+    const { container } = render(
+      <WorkspaceComposerIsland
+        value=""
+        onChange={() => {}}
+        onSubmit={() => {}}
+        settingsModeBadge="Chat"
+        settingsPreferences={{
+          sendShortcut: 'enter',
+          onChangeSendShortcut,
+          voiceAutoSend: false,
+          onChangeVoiceAutoSend,
+          ttsMode: 'auto',
+          onChangeTtsMode,
+          ttsSpeed: 1,
+          onChangeTtsSpeed,
+        }}
+        settingsExtraSlot={<button type="button">Clear chat</button>}
+      />,
+    );
+
+    const gearBtn = screen.getByTestId('workspace-composer-settings');
+    expect(gearBtn.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(gearBtn);
+    expect(gearBtn.getAttribute('aria-expanded')).toBe('true');
+
+    const popover = screen.getByTestId('workspace-composer-settings-popover');
+    expect(popover).toBeTruthy();
+    expect(screen.getByText('Chat')).toBeTruthy();
+    expect(screen.getByText('Clear chat')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('workspace-composer-settings-popover-shortcut-mod_enter'));
+    expect(onChangeSendShortcut).toHaveBeenCalledWith('mod_enter');
+
+    fireEvent.click(screen.getByTestId('workspace-composer-settings-popover-voice-auto-send'));
+    expect(onChangeVoiceAutoSend).toHaveBeenCalledWith(true);
+
+    // Preserves 'auto' wire alias when clicking On voice while current wire value is 'auto'
+    fireEvent.click(screen.getByTestId('workspace-composer-settings-popover-tts-mode-when_spoken'));
+    expect(onChangeTtsMode).toHaveBeenCalledWith('auto');
+
+    fireEvent.click(screen.getByTestId('workspace-composer-settings-popover-tts-mode-always'));
+    expect(onChangeTtsMode).toHaveBeenCalledWith('always');
+
+    fireEvent.click(screen.getByTestId('workspace-composer-settings-popover-tts-speed-1.5'));
+    expect(onChangeTtsSpeed).toHaveBeenCalledWith(1.5);
+
+    expect(await axe(container)).toHaveNoViolations();
+
+    fireEvent.click(screen.getByTestId('workspace-composer-settings-popover-close'));
+    expect(screen.queryByTestId('workspace-composer-settings-popover')).toBeNull();
+  });
+
+  it('renders WorkspaceComposerSettingsPopover standalone cleanly', () => {
+    const onClose = vi.fn();
+    render(
+      <WorkspaceComposerSettingsPopover
+        modeBadge="Agent"
+        onClose={onClose}
+        preferences={{
+          sendShortcut: 'mod_enter',
+          onChangeSendShortcut: () => {},
+        }}
+      />,
+    );
+    expect(screen.getByTestId('workspace-composer-settings-popover')).toBeTruthy();
+    expect(screen.getByText('Agent')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('workspace-composer-settings-popover-close'));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

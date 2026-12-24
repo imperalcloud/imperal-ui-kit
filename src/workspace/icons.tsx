@@ -297,6 +297,45 @@ export const WorkspaceShareIcon: React.FC<WorkspaceIconProps> = ({ size = 14, ..
   </svg>
 );
 
+export const WorkspaceTrashIcon: React.FC<WorkspaceIconProps> = ({ size = 16, ...props }) => (
+  <svg {...baseProps(size, props)}>
+    <path d="M4.5 7h15" />
+    <path d="M9.5 7V4.75a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7" />
+    <path d="M6.5 7 7.4 19a1.5 1.5 0 0 0 1.5 1.4h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7" />
+    <path d="M10 11v5.5" />
+    <path d="M14 11v5.5" />
+  </svg>
+);
+
+export const WorkspaceLoaderIcon: React.FC<WorkspaceIconProps> = ({ size = 16, ...props }) => (
+  <svg {...baseProps(size, props)}>
+    <path d="M12 3a9 9 0 1 0 9 9" />
+  </svg>
+);
+
+export const WorkspaceReturnIcon: React.FC<WorkspaceIconProps> = ({ size = 13, ...props }) => (
+  <svg {...baseProps(size, props)}>
+    <polyline points="9 10 4 15 9 20" />
+    <path d="M20 4v7a4 4 0 0 1-4 4H4" />
+  </svg>
+);
+
+export const WorkspaceVolumeIcon: React.FC<WorkspaceIconProps> = ({ size = 13, ...props }) => (
+  <svg {...baseProps(size, props)}>
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+    <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+  </svg>
+);
+
+export const WorkspaceVolumeOffIcon: React.FC<WorkspaceIconProps> = ({ size = 13, ...props }) => (
+  <svg {...baseProps(size, props)}>
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+    <line x1="22" y1="9" x2="16" y2="15" />
+    <line x1="16" y1="9" x2="22" y2="15" />
+  </svg>
+);
+
 export function renderMetricIcon(kind: WorkspaceMetricIconKind, size = 14): React.ReactNode {
   switch (kind) {
     case 'clock':

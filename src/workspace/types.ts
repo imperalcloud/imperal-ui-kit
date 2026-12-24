@@ -186,3 +186,71 @@ export type WorkspaceComposerGlowVariant = 'default' | 'tier';
 
 /** Canonical activation behavior for WorkspaceComposerIsland focus/hover/ambient glow. */
 export type WorkspaceComposerGlowBehavior = 'focus' | 'hover-focus' | 'ambient';
+
+/** Send shortcut preference for WorkspaceComposerIsland settings popover. */
+export type WorkspaceComposerSendShortcut = 'enter' | 'mod_enter';
+
+/** Voice reply (TTS) mode for WorkspaceComposerIsland settings popover (`auto` is accepted as an alias for `when_spoken`). */
+export type WorkspaceComposerTtsMode = 'off' | 'when_spoken' | 'auto' | 'always';
+
+/** i18n labels for the canonical WorkspaceComposerIsland voice recording bar. */
+export interface WorkspaceComposerVoiceLabels {
+  cancel?: string;
+  stopToDraft?: string;
+  finishAndSend?: string;
+  transcribing?: string;
+  recording?: string;
+  autoSend?: string;
+  toDraft?: string;
+  equalizerAriaLabel?: string;
+}
+
+/** Canonical inline voice dictation & equalizer state for WorkspaceComposerIsland. */
+export interface WorkspaceComposerVoiceState {
+  recording: boolean;
+  transcribing?: boolean;
+  elapsedSec?: number;
+  /** Normalized 0..1 frequency band amplitudes from WebAudio AnalyserNode (any length; auto-resampled). */
+  bands?: readonly number[];
+  autoSend?: boolean;
+  onCancel?: () => void;
+  /** Stops recording and inserts transcribed text into the draft. */
+  onStop?: () => void;
+  /** Stops recording and immediately sends the recognized message. */
+  onFinishAndSend?: () => void;
+  onToggleAutoSend?: () => void;
+  /** Optional custom status text shown while transcribing. */
+  statusText?: string;
+  labels?: WorkspaceComposerVoiceLabels;
+}
+
+/** i18n labels for the canonical WorkspaceComposerSettingsPopover. */
+export interface WorkspaceComposerSettingsLabels {
+  title?: string;
+  close?: string;
+  sendShortcut?: string;
+  enterSub?: string;
+  modEnterSub?: string;
+  voiceDictation?: string;
+  insertToDraft?: string;
+  sendImmediately?: string;
+  voiceReplies?: string;
+  ttsOff?: string;
+  ttsOnVoice?: string;
+  ttsAlways?: string;
+  voiceSpeed?: string;
+}
+
+/** Structured composer preferences rendered inside WorkspaceComposerSettingsPopover. */
+export interface WorkspaceComposerSettingsPreferences {
+  sendShortcut?: WorkspaceComposerSendShortcut;
+  onChangeSendShortcut?: (mode: WorkspaceComposerSendShortcut) => void;
+  voiceAutoSend?: boolean;
+  onChangeVoiceAutoSend?: (autoSend: boolean) => void;
+  ttsMode?: WorkspaceComposerTtsMode;
+  onChangeTtsMode?: (mode: WorkspaceComposerTtsMode) => void;
+  ttsSpeed?: number;
+  onChangeTtsSpeed?: (speed: number) => void;
+  speedOptions?: readonly number[];
+  labels?: WorkspaceComposerSettingsLabels;
+}

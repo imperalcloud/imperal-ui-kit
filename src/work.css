@@ -42,9 +42,13 @@
 }
 .imp-voice-eq--overlay .imp-voice-eq-bar { width: 4px; }
 .imp-voice-eq--recording .imp-voice-eq-bar { background: linear-gradient(180deg, var(--imp-color-danger) 0%, var(--imp-color-primary) 100%); }
-.imp-voice-eq--speaking .imp-voice-eq-bar { background: var(--imp-color-primary); animation: imp-voice-eq-wave 900ms ease-in-out infinite alternate; }
-.imp-voice-eq--speaking .imp-voice-eq-bar:nth-child(2n) { animation-delay: 140ms; }
-.imp-voice-eq--speaking .imp-voice-eq-bar:nth-child(3n) { animation-delay: 280ms; }
+.imp-voice-eq--speaking .imp-voice-eq-bar,
+.imp-voice-eq--ambient .imp-voice-eq-bar { animation: imp-voice-eq-wave 900ms ease-in-out infinite alternate; }
+.imp-voice-eq--speaking .imp-voice-eq-bar { background: var(--imp-color-primary); }
+.imp-voice-eq--speaking .imp-voice-eq-bar:nth-child(2n),
+.imp-voice-eq--ambient .imp-voice-eq-bar:nth-child(2n) { animation-delay: 140ms; }
+.imp-voice-eq--speaking .imp-voice-eq-bar:nth-child(3n),
+.imp-voice-eq--ambient .imp-voice-eq-bar:nth-child(3n) { animation-delay: 280ms; }
 @keyframes imp-voice-eq-wave {
   from { transform: scaleY(0.45); }
   to { transform: scaleY(1); }
@@ -52,7 +56,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .imp-top-progress-shimmer { animation: none; display: none; }
-  .imp-voice-eq-bar, .imp-voice-eq--speaking .imp-voice-eq-bar { transition: none; animation: none; }
+  .imp-voice-eq-bar, .imp-voice-eq--speaking .imp-voice-eq-bar, .imp-voice-eq--ambient .imp-voice-eq-bar { transition: none; animation: none; }
 }
 
 /* Markdown text inside answers (.imp-markdown, from the desktop 12-16): one reading style on every surface */

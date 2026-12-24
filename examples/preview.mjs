@@ -319,6 +319,12 @@ function renderWorkspaceHtml(theme, url) {
       ? glowBehaviorParam
       : 'focus';
   const minimalComposer = url.searchParams.get('minimalComposer') === '1';
+  const composerSettingsOpen = url.searchParams.get('composerSettings') === 'open';
+  const composerVoice = url.searchParams.get('composerVoice'); // 'recording' | 'transcribing'
+  const composerText =
+    url.searchParams.get('composerText') === 'long'
+      ? 'Check https://api.imperal.io/v1/workspaces/super-long-unbroken-identifier-token-without-spaces-1234567890 and verify wrapping inside the desktop composer field with multiple sentences that wrap smoothly onto new lines.'
+      : '';
   const noop = () => {};
 
   const sampleMetrics = {
@@ -557,7 +563,7 @@ function renderWorkspaceHtml(theme, url) {
       ),
     ),
     React.createElement(WorkspaceComposerIsland, {
-      value: '',
+      value: composerText,
       onChange: noop,
       onSubmit: noop,
       glowVariant,
@@ -570,7 +576,37 @@ function renderWorkspaceHtml(theme, url) {
         : {
             onAttach: noop,
             onVoice: noop,
-            onOpenSettings: noop,
+            voiceActive: composerVoice === 'recording',
+            ...(composerVoice === 'recording' || composerVoice === 'transcribing'
+              ? {
+                  voice: {
+                    recording: composerVoice === 'recording',
+                    transcribing: composerVoice === 'transcribing',
+                    elapsedSec: 18,
+                    bands:
+                      composerVoice === 'recording'
+                        ? [0.18, 0.34, 0.62, 0.85, 0.72, 0.94, 0.68, 0.52, 0.78, 0.88, 0.64, 0.42, 0.28, 0.16]
+                        : undefined,
+                    autoSend: false,
+                    onCancel: noop,
+                    onStop: noop,
+                    onFinishAndSend: noop,
+                    onToggleAutoSend: noop,
+                  },
+                }
+              : {}),
+            defaultSettingsOpen: composerSettingsOpen,
+            settingsModeBadge: 'Chat',
+            settingsPreferences: {
+              sendShortcut: 'enter',
+              onChangeSendShortcut: noop,
+              voiceAutoSend: false,
+              onChangeVoiceAutoSend: noop,
+              ttsMode: 'when_spoken',
+              onChangeTtsMode: noop,
+              ttsSpeed: 1,
+              onChangeTtsSpeed: noop,
+            },
             modes: [
               { id: 'default', label: 'Default', description: 'Balanced questions and actions.' },
               { id: 'plan', label: 'Plan', description: 'Plan first, then execute.' },

@@ -1340,15 +1340,20 @@
   flex: 1;
   min-width: 0;
   display: flex;
+  overflow: hidden;
 }
 
 .imp-ws-composer-textarea {
+  box-sizing: border-box;
   flex: 1;
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   min-height: 34px;
   max-height: 160px;
+  field-sizing: content;
   padding: 6px 2px;
+  margin: 0;
   resize: none;
   border: 0;
   outline: none;
@@ -1357,6 +1362,28 @@
   font-size: 14px;
   line-height: 1.45;
   font-family: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+
+.imp-ws-composer-textarea::-webkit-scrollbar {
+  width: 5px;
+  height: 0;
+}
+
+.imp-ws-composer-textarea::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--imp-ws-divider);
+}
+
+.imp-ws-composer-textarea::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .imp-ws-composer-textarea-overlay {
@@ -1396,6 +1423,12 @@
 .imp-ws-composer-icon-btn:hover {
   background: var(--imp-ws-bg-hover-deep);
   color: var(--imp-ws-text-primary);
+}
+
+.imp-ws-composer-icon-btn.is-active,
+.imp-ws-composer-icon-btn[aria-expanded="true"] {
+  background: var(--imp-ws-bg-selected);
+  color: var(--imp-ws-accent-focus);
 }
 
 .imp-ws-composer-icon-btn svg {
@@ -1763,7 +1796,10 @@
   .imp-ws-wave i,
   .imp-ws-composer-box,
   .imp-ws-composer-box::after,
-  .imp-ws-composer-glow {
+  .imp-ws-composer-glow,
+  .imp-ws-voice-rec-dot,
+  .imp-ws-voice-spinner,
+  .imp-ws-voice-eq-bar {
     animation: none !important;
     transition: none !important;
   }
@@ -2717,5 +2753,540 @@
   }
   .imp-ws-rail-popover.is-floating {
     left: calc(var(--imp-ws-rail-w-compact, 44px) + 8px);
+  }
+}
+
+/* ─── Canonical Composer Voice Takeover Bar & Reactive Equalizer ─────────── */
+
+.imp-ws-composer-shell.is-recording .imp-ws-composer-box {
+  border-color: var(--imp-ws-status-err-border);
+  box-shadow: var(--imp-ws-shadow-composer-focus);
+}
+
+.imp-ws-composer-shell.is-transcribing .imp-ws-composer-box {
+  border-color: var(--imp-ws-accent-line);
+}
+
+.imp-ws-voice-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 2px 0;
+  width: 100%;
+  min-width: 0;
+}
+
+.imp-ws-voice-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.imp-ws-voice-rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--imp-ws-status-err);
+  box-shadow: 0 0 0 3px var(--imp-ws-status-err-bg), 0 0 10px var(--imp-ws-status-err-glow);
+  flex: none;
+  animation: impWsVoiceRecPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes impWsVoiceRecPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
+.imp-ws-voice-timer {
+  font-family: var(--imp-font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--imp-ws-text-primary);
+  min-width: 34px;
+}
+
+.imp-ws-voice-spinner {
+  color: var(--imp-ws-accent-focus);
+  flex: none;
+  animation: impWsVoiceSpin 0.9s linear infinite;
+}
+
+@keyframes impWsVoiceSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.imp-ws-voice-status-text {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--imp-ws-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+.imp-ws-voice-eq-track {
+  flex: 1 1 80px;
+  min-width: 64px;
+  height: 34px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--imp-ws-bg-input);
+  border: 1px solid var(--imp-ws-divider-subtle);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.imp-ws-voice-eq {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+}
+
+.imp-ws-voice-eq-bar {
+  flex: 1 1 0;
+  min-width: 2px;
+  max-width: 3.5px;
+  min-height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to top, var(--imp-ws-accent), var(--imp-ws-accent-focus));
+  transform-origin: center;
+  will-change: height, transform, opacity;
+  transition: height 75ms cubic-bezier(0.22, 1, 0.36, 1), opacity 90ms ease;
+}
+
+.imp-ws-voice-eq--recording.is-ambient .imp-ws-voice-eq-bar,
+.imp-ws-voice-eq--speaking.is-ambient .imp-ws-voice-eq-bar {
+  animation: impWsVoiceEqBreathe 1.15s ease-in-out infinite;
+  animation-delay: var(--imp-ws-eq-delay, 0ms);
+}
+
+.imp-ws-voice-eq--transcribing .imp-ws-voice-eq-bar {
+  background: var(--imp-ws-accent-line);
+  animation: impWsVoiceEqWave 1.25s ease-in-out infinite;
+  animation-delay: var(--imp-ws-eq-delay, 0ms);
+}
+
+.imp-ws-voice-eq--idle .imp-ws-voice-eq-bar {
+  background: var(--imp-ws-divider-strong);
+}
+
+@keyframes impWsVoiceEqBreathe {
+  0%, 100% {
+    transform: scaleY(0.32);
+    opacity: 0.46;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 0.96;
+  }
+}
+
+@keyframes impWsVoiceEqWave {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.38;
+  }
+  45% {
+    transform: scaleY(0.95);
+    opacity: 0.92;
+  }
+}
+
+.imp-ws-voice-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.imp-ws-voice-cancel-btn:hover {
+  background: var(--imp-ws-status-err-bg);
+  color: var(--imp-ws-status-err);
+}
+
+.imp-ws-voice-stop-btn {
+  background: var(--imp-ws-bg-control);
+  color: var(--imp-ws-text-primary);
+}
+
+.imp-ws-voice-stop-btn:hover {
+  background: var(--imp-ws-bg-control-hover);
+  color: var(--imp-ws-text-primary);
+}
+
+.imp-ws-voice-mode-pill {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--imp-ws-divider);
+  background: var(--imp-ws-bg-surface);
+  color: var(--imp-ws-text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.imp-ws-voice-mode-pill:hover {
+  background: var(--imp-ws-bg-hover);
+  color: var(--imp-ws-text-primary);
+}
+
+.imp-ws-voice-mode-pill.is-active {
+  background: var(--imp-ws-bg-selected);
+  border-color: var(--imp-ws-accent-line);
+  color: var(--imp-ws-text-active);
+}
+
+/* ─── Canonical Responsive Composer Settings Popover ─────────────────────── */
+
+.imp-ws-settings-popover-anchor {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  z-index: 55;
+  width: min(320px, 100%);
+  max-width: calc(100vw - 24px);
+}
+
+.imp-ws-settings-popover {
+  width: 100%;
+  max-height: min(70vh, 420px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--imp-ws-radius-lg, 14px);
+  background: var(--imp-ws-bg-elevated);
+  border: 1px solid var(--imp-ws-border-dialog, var(--imp-ws-divider));
+  box-shadow: var(--imp-ws-shadow-popover);
+  color: var(--imp-ws-text-primary);
+}
+
+.imp-ws-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px 9px;
+  border-bottom: 1px solid var(--imp-ws-divider-subtle);
+  flex: none;
+}
+
+.imp-ws-settings-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.imp-ws-settings-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--imp-ws-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.imp-ws-settings-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: var(--imp-ws-radius-sm, 6px);
+  background: var(--imp-ws-bg-control);
+  color: var(--imp-ws-text-secondary);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex: none;
+}
+
+.imp-ws-settings-close {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--imp-ws-radius-sm, 6px);
+  background: transparent;
+  color: var(--imp-ws-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.imp-ws-settings-close:hover {
+  background: var(--imp-ws-bg-hover);
+  color: var(--imp-ws-text-primary);
+}
+
+.imp-ws-settings-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+}
+
+.imp-ws-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.imp-ws-settings-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.imp-ws-settings-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--imp-ws-text-muted);
+  min-width: 0;
+}
+
+.imp-ws-settings-label svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  opacity: 0.85;
+}
+
+.imp-ws-settings-value {
+  font-family: var(--imp-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--imp-ws-accent-focus);
+  flex: none;
+}
+
+.imp-ws-seg {
+  display: grid;
+  gap: 3px;
+  padding: 3px;
+  width: 100%;
+  border-radius: var(--imp-ws-radius-md, 10px);
+  background: var(--imp-ws-bg-input);
+  border: 1px solid var(--imp-ws-divider-subtle);
+}
+
+.imp-ws-seg--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.imp-ws-seg--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.imp-ws-seg--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.imp-ws-seg-btn {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--imp-ws-radius-md, 10px) - 3px);
+  background: transparent;
+  color: var(--imp-ws-text-item);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.imp-ws-seg-btn:hover {
+  background: var(--imp-ws-bg-hover);
+  color: var(--imp-ws-text-primary);
+}
+
+.imp-ws-seg-btn.is-active {
+  background: var(--imp-ws-bg-selected);
+  border-color: var(--imp-ws-accent-line);
+  color: var(--imp-ws-text-active);
+  font-weight: 600;
+}
+
+.imp-ws-seg-btn--stacked {
+  min-height: 40px;
+  padding: 6px 6px;
+}
+
+.imp-ws-seg-btn--mono {
+  font-family: var(--imp-font-mono);
+  font-variant-numeric: tabular-nums;
+  padding: 5px 2px;
+  font-size: 11px;
+}
+
+.imp-ws-seg-main {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imp-ws-seg-sub {
+  display: block;
+  width: 100%;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--imp-ws-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imp-ws-seg-btn.is-active .imp-ws-seg-sub {
+  color: var(--imp-ws-text-secondary);
+}
+
+.imp-ws-settings-extra {
+  padding-top: 9px;
+  border-top: 1px solid var(--imp-ws-divider-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.imp-ws-seg-btn:focus-visible,
+.imp-ws-settings-close:focus-visible,
+.imp-ws-voice-mode-pill:focus-visible {
+  outline: 2px solid var(--imp-ws-accent-ring);
+  outline-offset: 1px;
+}
+
+@media (max-width: 520px) {
+  .imp-ws-composer-wrap {
+    padding: 0 10px 12px;
+  }
+
+  .imp-ws-composer-box {
+    padding: 10px 10px 8px;
+    gap: 6px;
+  }
+
+  .imp-ws-composer-top {
+    gap: 6px;
+  }
+
+  .imp-ws-composer-bottom {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .imp-ws-composer-controls {
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .imp-ws-composer-controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .imp-ws-select-btn {
+    padding: 0 6px;
+    font-size: 12px;
+    gap: 4px;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  .imp-ws-voice-bar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    justify-content: space-between;
+  }
+
+  .imp-ws-voice-eq-track {
+    order: -1;
+    flex: 1 0 100%;
+    height: 32px;
+  }
+
+  .imp-ws-settings-popover-anchor {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .imp-ws-seg-btn {
+    min-height: 34px;
+    font-size: 11px;
+  }
+
+  .imp-ws-seg-btn--stacked {
+    min-height: 44px;
+  }
+
+  .imp-ws-settings-close {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (hover: none) {
+  .imp-ws-seg-btn {
+    min-height: 36px;
+  }
+  .imp-ws-seg-btn--stacked {
+    min-height: 44px;
   }
 }

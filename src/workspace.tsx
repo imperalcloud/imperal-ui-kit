@@ -11,6 +11,8 @@ export * from './workspace/WorkspaceRail';
 export * from './workspace/WorkspaceSidebar';
 export * from './workspace/WorkspaceStage';
 export * from './workspace/WorkspaceComposerIsland';
+export * from './workspace/WorkspaceVoiceEqualizer';
+export * from './workspace/WorkspaceComposerSettingsPopover';
 export * from './workspace/WorkspaceRightDrawer';
 export * from './workspace/WorkspaceOverlays';
 export * from './workspace/WorkspaceMetrics';

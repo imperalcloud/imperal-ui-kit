@@ -18,8 +18,11 @@ const exact = {
   // v0.16.0 (12-24): dist/styles.css measured 200_050 after syncing @imperal/design-tokens v0.11.1
   // (nested [data-theme="dark"] selector + 14 rebound Tier-3 tokens across dark/osDark) and adding
   // canonical Lit Hive PortalStage/PortalLoader CSS (src/portal.css); budget = +~3.5%.
+  // v0.17.0 (12-24): dist/workspace.css measured 55_334 after adding canonical WorkspaceVoiceEqualizer
+  // & voice takeover bar, responsive WorkspaceComposerSettingsPopover (375px+ viewport-safe grid),
+  // and strict textarea scroll/wrap clamping; budget = +~4.8%.
   'styles.css': 207_000,
-  'workspace.css': 48_000,
+  'workspace.css': 58_000,
   'lazy.js': 8_000,
   'provider.js': 8_000,
 };
