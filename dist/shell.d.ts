@@ -1,8 +1,8 @@
 import * as React from 'react';
 import React__default from 'react';
-import { N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, E as ExtensionApp, I as InstalledExtensionItem, b as MarketplaceCategoryCount } from './text-CPvht7vY.js';
-export { B as BellNotification, c as BellSource, d as BellTarget, e as NotificationBell, T as TextProvider, f as TextSource, g as TxParams, r as relativeTime, s as setTextSource } from './text-CPvht7vY.js';
+import { N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, E as ExtensionApp, I as InstalledExtensionItem, b as MarketplaceCategoryCount } from './index-Bzuu4Obf.js';
 export { H as HiveAtmosphere, a as HiveAtmosphereProps } from './HiveAtmosphere-ByOt_UPA.js';
+export { B as BellNotification, a as BellSource, b as BellTarget, N as NotificationBell, T as TextProvider, c as TextSource, d as TxParams, r as relativeTime, s as setTextSource } from './text-CXujCZn_.js';
 import { UINode } from './types-public.js';
 
 type Attrs = Record<string, string>;

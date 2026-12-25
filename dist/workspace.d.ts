@@ -1,5 +1,6 @@
 import React__default, { ReactNode } from 'react';
-export { u as useExclusivePopover } from './popover-ZZI_kpNM.js';
+export { C as ChatAttachmentChipItem, a as ChatAttachmentChips, b as ChatAttachmentChipsProps, c as ChatAutomationCard, d as ChatAutomationCardProps, e as ChatAutomationStatus, f as ChatFeed, g as ChatFeedDensity, h as ChatFeedItem, i as ChatFeedItemWrapper, j as ChatFeedItemWrapperProps, k as ChatFeedLayout, l as ChatFeedProps, m as ChatFeedSkeleton, n as ChatFeedSkeletonProps, o as ChatMessageMetaBar, p as ChatMessageMetaBarProps, q as ChatMessageSurface, r as ChatStreamingIndicator, s as ChatStreamingIndicatorProps, t as ChatSystemMessage, u as ChatSystemMessageProps, v as formatChatSurfaceLabel, w as useExclusivePopover } from './popover-C79vKE6O.js';
+import './index-Bzuu4Obf.js';
 
 /** Five canonical sidebar sections (Files intentionally excluded per Variant A + Sidebar Vlad v4). */
 type WorkspaceSectionId = 'chats' | 'agents' | 'projects' | 'automations' | 'orchestra';

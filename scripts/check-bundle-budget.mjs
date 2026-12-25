@@ -21,7 +21,10 @@ const exact = {
   // v0.17.0 (12-24): dist/workspace.css measured 55_334 after adding canonical WorkspaceVoiceEqualizer
   // & voice takeover bar, responsive WorkspaceComposerSettingsPopover (375px+ viewport-safe grid),
   // and strict textarea scroll/wrap clamping; budget = +~4.8%.
-  'styles.css': 207_000,
+  // v0.19.0 (12-25): dist/styles.css measured 215_006 after adding canonical adaptive ChatFeed,
+  // ChatMessageMetaBar (Coworking v2), ChatAutomationCard, ChatAttachmentChips, and 375px anti-overflow
+  // CSS (src/chat-feed.css); budget = +~3.7%. workspace.css stays deduped under 58_000.
+  'styles.css': 223_000,
   'workspace.css': 58_000,
   'lazy.js': 8_000,
   'provider.js': 8_000,

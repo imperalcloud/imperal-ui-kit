@@ -30,22 +30,22 @@ export const AgentMessageCard: React.FC<{
   const long = (m.body || '').length > 700;
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex justify-start">
+    <div className="flex w-full min-w-0 max-w-full justify-start">
       <div className={AVATAR_GUTTER} aria-hidden="true" />
       <div
         data-testid={out ? 'agent-message-out' : 'agent-message-card'}
-        className={`group ${ANSWER_COLUMN} rounded-2xl rounded-bl-sm border border-hair bg-panel/70 px-3.5 py-2.5 select-text`}
+        className={`group ${ANSWER_COLUMN} max-w-full overflow-hidden rounded-2xl rounded-bl-sm border border-hair bg-panel/70 px-3.5 py-2.5 select-text`}
       >
-        <div className="flex items-center gap-1.5 text-2xs min-w-0 text-muted">
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-2xs min-w-0 max-w-full text-muted">
           <Icon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
           <span className="font-semibold text-body shrink-0">{label}</span>
-          {(isJob || m.who) && <span className="truncate">· {isJob ? (tx('agentMessageCard.kernel')) : m.who}</span>}
+          {(isJob || m.who) && <span className="min-w-0 max-w-full truncate">· {isJob ? (tx('agentMessageCard.kernel')) : m.who}</span>}
           {/* the agent's id in plain sight, copied in one click - to paste into a share (owner 12-12, 12-14) */}
-          {m.session && <IdChip id={m.session} className="shrink-0" />}
+          {m.session && <IdChip id={m.session} className="shrink-0 max-w-full" />}
           {time && <span className="text-subtle shrink-0 ml-auto">{time}</span>}
         </div>
-        {m.about && <div className="mt-0.5 text-2xs text-subtle truncate" title={m.about}>{m.about}</div>}
-        <div className={`mt-1 ${MESSAGE_TEXT} text-body ${long && !open ? 'max-h-40 overflow-hidden [mask-image:linear-gradient(to_bottom,black_70%,transparent)]' : ''}`}>
+        {m.about && <div className="mt-0.5 text-2xs text-subtle truncate max-w-full" title={m.about}>{m.about}</div>}
+        <div className={`mt-1 min-w-0 max-w-full overflow-x-hidden ${MESSAGE_TEXT} text-body ${long && !open ? 'max-h-40 overflow-hidden [mask-image:linear-gradient(to_bottom,black_70%,transparent)]' : ''}`}>
           {m.body ? (
             <UiMarkdown content={m.body} />
           ) : (

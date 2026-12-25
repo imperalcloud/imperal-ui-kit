@@ -20,6 +20,8 @@ export * from './parts/features/verification/types';
 // the shared data types of the surfaces (apps, accounts, sessions, settings...): types only
 export * from './parts/types/index';
 export * from './parts/components/ChatBubble';
+export * from './parts/components/ChatMessageMetaBar';
+export * from './parts/components/ChatFeed';
 export * from './parts/components/CopyMessageButton';
 export { copyMessage, messageClipboardHtml, messageClipboardText, type CopyMessageOptions } from './parts/lib/copyMessage';
 export * from './parts/components/chatLayout';

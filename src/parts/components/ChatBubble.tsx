@@ -6,6 +6,7 @@ import { ANSWER_COLUMN, AVATAR_GUTTER, MESSAGE_TEXT, USER_BUBBLE, USER_COLUMN, U
 import { tx } from '../lib/i18n';
 import { CopyMessageButton, MESSAGE_ACTION, MESSAGE_ACTION_BASE } from './CopyMessageButton';
 import { withoutClaimMarks } from '../lib/copyMessage';
+import { ChatMessageMetaBar, type ChatMessageSurface } from './ChatMessageMetaBar';
 
 export { withoutClaimMarks };
 
@@ -33,6 +34,12 @@ export interface ChatBubbleProps {
   speakLabel?: string;
   /** what sits above the bubble in the answer column (the kind of message, the steps of the work) */
   above?: React.ReactNode;
+  /** Coworking v2: author display label shown above the bubble in shared threads */
+  authorLabel?: string;
+  /** Coworking v2: origin surface badge (web, desktop, ios, terminal, telegram, automation, mcp) */
+  surfaceBadge?: ChatMessageSurface;
+  /** Coworking v2: optional custom metadata slot rendered alongside authorLabel and surfaceBadge */
+  metaSlot?: React.ReactNode;
   /** what sits inside the bubble after the text (attachments) */
   extra?: React.ReactNode;
   /** a person's message: replaces the plain text (e.g. the folder note) */
@@ -60,6 +67,9 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
   onSpeak,
   speakLabel,
   above,
+  authorLabel,
+  surfaceBadge,
+  metaSlot,
   extra,
   userContent,
   footer,
@@ -71,11 +81,12 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
   const alwaysShown = speaking || (isLast && !isUser);
   const radius = radiusClass || DEFAULT_USER_RADIUS;
   const speakText = speaking ? (tx('chatBubble.stop_playback')) : speakLabel || (tx('chatBubble.read_aloud'));
+  const hasMeta = Boolean(authorLabel || surfaceBadge || metaSlot);
 
   return (
     <div
       data-testid={testId}
-      className={`group group/msg flex ${isUser ? `justify-end ${USER_ROW_MEASURE}` : 'justify-start'} ${gapClass}`}
+      className={`group group/msg flex w-full min-w-0 max-w-full ${isUser ? `justify-end ${USER_ROW_MEASURE}` : 'justify-start'} ${gapClass}`}
       onMouseEnter={() => onHoverChange?.(true)}
       onMouseLeave={() => onHoverChange?.(false)}
     >
@@ -86,19 +97,31 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
         </div>
       )}
 
-      <div className={`flex flex-col gap-1.5 ${isUser ? USER_COLUMN : ANSWER_COLUMN}`}>
+      <div className={`flex flex-col gap-1.5 min-w-0 max-w-full ${isUser ? USER_COLUMN : ANSWER_COLUMN}`}>
+        {hasMeta ? (
+          <ChatMessageMetaBar
+            authorLabel={authorLabel}
+            surfaceBadge={surfaceBadge}
+            metaSlot={metaSlot}
+            align={isUser ? 'end' : 'start'}
+          />
+        ) : null}
         {above}
         {/* 12-18: only the person's own line is a bubble (a quiet tint); the answer is plain text on the page */}
         <div
           data-bubble={isUser ? 'user' : 'answer'}
-          className={`${MESSAGE_TEXT} select-text ${isUser ? `px-3.5 py-2.5 ${radius} ${USER_BUBBLE}` : 'text-body'}`}
+          className={`${MESSAGE_TEXT} min-w-0 max-w-full overflow-x-hidden select-text ${isUser ? `px-3.5 py-2.5 ${radius} ${USER_BUBBLE}` : 'text-body'}`}
         >
-          {isUser ? userContent ?? <div className="whitespace-pre-wrap break-words">{content}</div> : <UiMarkdown content={withoutClaimMarks(content || '')} />}
+          {isUser ? (
+            userContent ?? <div className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{content}</div>
+          ) : (
+            <UiMarkdown content={withoutClaimMarks(content || '')} />
+          )}
           {extra}
         </div>
         {/* 12-18: the actions sit under the message in one quiet row with the line under it - never over the text or the
             attachment chip. The row keeps its height and hides by opacity, so nothing moves when it shows. */}
-        <div data-message-actions="" className={`flex min-h-6 items-start gap-2 ${isUser ? 'justify-end' : ''}`}>
+        <div data-message-actions="" className={`flex min-h-6 min-w-0 max-w-full flex-wrap items-start gap-2 ${isUser ? 'justify-end' : ''}`}>
           <div
             className={`flex h-6 shrink-0 items-center gap-0.5 select-none transition-opacity ${
  alwaysShown ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100'
@@ -120,7 +143,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
             )}
           </div>
           {footer != null && footer !== false && (
-            <div className={`flex min-h-6 min-w-0 flex-col justify-center ${isUser ? '' : 'flex-1'}`}>{footer}</div>
+            <div className={`flex min-h-6 min-w-0 flex-col justify-center text-xs text-muted ${isUser ? '' : 'flex-1'}`}>{footer}</div>
           )}
         </div>
       </div>

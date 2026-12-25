@@ -17,4 +17,5 @@ export * from './workspace/WorkspaceRightDrawer';
 export * from './workspace/WorkspaceOverlays';
 export * from './workspace/WorkspaceMetrics';
 export * from './workspace/WorkspaceRailPopover';
+export * from './parts/components/ChatFeed';
 export { useExclusivePopover } from './parts/lib/popover';

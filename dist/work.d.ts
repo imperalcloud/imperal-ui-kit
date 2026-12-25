@@ -1,83 +1,9 @@
+export { A as ActivityGroupEntry, x as AgentActivityGroup, C as ChatAttachmentChipItem, a as ChatAttachmentChips, b as ChatAttachmentChipsProps, c as ChatAutomationCard, d as ChatAutomationCardProps, e as ChatAutomationStatus, y as ChatBubble, z as ChatBubbleProps, f as ChatFeed, g as ChatFeedDensity, h as ChatFeedItem, i as ChatFeedItemWrapper, j as ChatFeedItemWrapperProps, k as ChatFeedLayout, l as ChatFeedProps, m as ChatFeedSkeleton, n as ChatFeedSkeletonProps, o as ChatMessageMetaBar, p as ChatMessageMetaBarProps, q as ChatMessageSurface, r as ChatStreamingIndicator, s as ChatStreamingIndicatorProps, t as ChatSystemMessage, u as ChatSystemMessageProps, D as DEFAULT_ASSISTANT_RADIUS, B as DEFAULT_USER_RADIUS, F as FunctionCallDetails, E as FunctionCallRow, G as GuideDialogueMessage, U as UnifiedFunctionCall, H as extractToolPreview, v as formatChatSurfaceLabel, w as useExclusivePopover } from './popover-C79vKE6O.js';
 import React__default, { RefObject } from 'react';
-import { F as FilePlace, h as CloudByollmProviderId, C as CloudByollmConfig, R as ReasoningEffort, i as CloudByollmModelsConfig, j as CloudByollmUpdatePayload, k as CloudByollmModel, l as FallbackMode, m as ByollmSlotKey, n as CloudByollmModelItem, B as BellNotification, d as BellTarget, c as BellSource, A as AgentUsage, o as UsageSplit } from './text-CPvht7vY.js';
-export { p as AgentBoard, q as AgentBoardPair, t as AgentEventPayload, u as AgentLink, v as AgentMode, w as AgentNode, x as AgentRoomLink, y as AgentRoomNode, z as AgentSession, G as AgentStreamEvent, H as AgentTimelineItem, J as AgentsBoardSaveResult, K as AgentsBoardsResponse, L as AgentsRoomResponse, O as AgentsRoomSnapshot, P as AnswerCheckerMode, Q as AutomationItem, S as ChatAttachment, V as ChatAttachmentRef, X as ChatSendResponse, Y as CloudAgency, Z as CloudByollmAnswerCheckerSlot, _ as CloudByollmModelCapabilities, $ as CloudByollmModelPricing, a0 as CloudByollmModelSlot, a1 as CloudByollmModelsResponse, a2 as CloudByollmProviderState, a3 as CloudByollmTestRequest, a4 as CloudByollmTestResponse, a5 as CloudRole, a6 as CloudShareRecord, a7 as ConversationInfo, a8 as ConversationMessage, a9 as ConversationNextStep, aa as ConversationShareSummary, ab as ConversationSummary, D as DesktopEnabledModules, ac as DesktopInfo, a as DesktopSettings, ad as DirEntry, E as ExtensionApp, ae as ExtensionPanelSlotConfig, af as ExtensionUiManifest, ag as FALLBACK_LOCALE, ah as FileBusContentResult, ai as FileBusDeleteResult, aj as FileBusGetResult, ak as FileBusListResult, al as FileBusMode, am as FileBusScope, an as FileBusSignedUrlResult, ao as FileBusUploadResult, ap as FileReadResult, aq as FileRef, ar as GitCommitItem, as as GitStatusEntry, at as GitStatusInfo, I as InstalledExtensionItem, au as LanguageMode, av as LiveTodoItem, aw as MarketplaceApp, b as MarketplaceCategoryCount, ax as MarketplaceListResponse, ay as MarketplaceReview, az as MarketplaceToolInfo, M as McpServerConfig, aA as ModelTier, N as NavSection, aB as OAuthLoopbackResult, aC as OAuthLoopbackSession, aD as OpenRouterOAuthExchangeResponse, aE as OpenRouterOAuthStartResponse, aF as OrchestraRole, aG as OrchestraRoom, aH as OrchestraRoomActOp, aI as OrchestraRoomActPayload, aJ as OrchestraRoomMember, aK as OrchestraRoomState, aL as OrchestraRoomsHttpResult, aM as OrchestraSessionRoomEntry, aN as OrchestraSessionRoomsHttpResult, aO as PendingConfirm, aP as RepoChanges, aQ as RoomGroup, aR as RoomInfo, aS as RoomsListResponse, aT as RoomsSnapshot, aU as SaveAgentsBoardsResponse, aV as SearchMatch, aW as ShareDirection, aX as ShareGranteeKind, aY as ShareRecipientSummary, aZ as ShareResourceType, a_ as ShareRight, a$ as SystemResourcesInfo, T as TextProvider, f as TextSource, b0 as ThemeMode, g as TxParams, U as UserAccount, b1 as VoiceOption, b2 as VoiceReplyPref, W as WorkspaceProject, b3 as currentLocale, b4 as hasText, s as setTextSource, b5 as textGroup, b6 as translate, b7 as tx, b8 as txCount, b9 as txOr } from './text-CPvht7vY.js';
-export { u as useExclusivePopover } from './popover-ZZI_kpNM.js';
-
-interface UnifiedFunctionCall {
-    id: string;
-    tool: string;
-    args?: Record<string, unknown>;
-    ok?: boolean;
-    summary?: string;
-    output?: string;
-    diff?: string;
-    reasoning?: string;
-    durationMs?: number;
-    /** fetches the call's arguments and output when they were not sent with the step; called once, on the first open */
-    loadDetails?: () => Promise<FunctionCallDetails>;
-}
-/** what loadDetails gives back; a missing field keeps what the call already carries */
-interface FunctionCallDetails {
-    args?: Record<string, unknown>;
-    output?: string;
-}
-interface ActivityGroupEntry {
-    /** the gateway's two ids of one call (v1 call_id, v2 step_id): events of one call meet by them, never by tool name */
-    callId?: string;
-    stepId?: string;
-    id: string;
-    kind: 'thinking' | 'tool' | 'guide' | 'status' | 'plan';
-    text?: string;
-    phase?: string;
-    tool?: string;
-    args?: Record<string, unknown>;
-    ok?: boolean;
-    summary?: string;
-    output?: string;
-    diff?: string;
-    place?: FilePlace;
-    places?: FilePlace[];
-    reasoning?: string;
-    durationMs?: number;
-    timestamp?: number;
-    /** passed to the step's row as is: see UnifiedFunctionCall.loadDetails */
-    loadDetails?: () => Promise<FunctionCallDetails>;
-}
-declare function extractToolPreview(tool: string, args?: Record<string, unknown>, summary?: string): string;
-/**
- * Panel-identical Function Call expandable card shared across Chats & Agents (Webbee Code).
- */
-declare const FunctionCallRow: React__default.FC<{
-    call: UnifiedFunctionCall;
-    defaultOpen?: boolean;
-    terminal?: boolean;
-    stepIndex?: number;
-}>;
-/**
- * Conversational Guide dialogue bubble rendered directly in the main chat/agent flow
- * (outside the collapsible actions/thoughts trace) so the user feels a live interactive
- * conversation while tools and reasoning run alongside it.
- */
-declare const GuideDialogueMessage: React__default.FC<{
-    text: string;
-    phase?: string;
-    live?: boolean;
-    compact?: boolean;
-}>;
-/**
- * Codex-style / compact terminal-style collapsible activity group for all live steps:
- * status phases, thoughts, plan updates, and Function Calls.
- * Guide dialogue beats are rendered separately in the main conversation flow via GuideDialogueMessage.
- * Automatically stays open while running so the user sees every step live in real time,
- * while honoring explicit manual collapse/expand.
- */
-declare const AgentActivityGroup: React__default.FC<{
-    entries: ActivityGroupEntry[];
-    running?: boolean;
-    defaultOpen?: boolean;
-    compact?: boolean;
-    variant?: 'cards' | 'terminal';
-}>;
+import { F as FilePlace, c as CloudByollmProviderId, C as CloudByollmConfig, R as ReasoningEffort, d as CloudByollmModelsConfig, e as CloudByollmUpdatePayload, f as CloudByollmModel, g as FallbackMode, B as ByollmSlotKey, h as CloudByollmModelItem, A as AgentUsage, i as UsageSplit } from './index-Bzuu4Obf.js';
+export { j as AgentBoard, k as AgentBoardPair, l as AgentEventPayload, m as AgentLink, n as AgentMode, o as AgentNode, p as AgentRoomLink, q as AgentRoomNode, r as AgentSession, s as AgentStreamEvent, t as AgentTimelineItem, u as AgentsBoardSaveResult, v as AgentsBoardsResponse, w as AgentsRoomResponse, x as AgentsRoomSnapshot, y as AnswerCheckerMode, z as AutomationItem, G as ChatAttachment, H as ChatAttachmentRef, J as ChatSendResponse, K as CloudAgency, L as CloudByollmAnswerCheckerSlot, O as CloudByollmModelCapabilities, P as CloudByollmModelPricing, Q as CloudByollmModelSlot, S as CloudByollmModelsResponse, T as CloudByollmProviderState, V as CloudByollmTestRequest, X as CloudByollmTestResponse, Y as CloudRole, Z as CloudShareRecord, _ as ConversationInfo, $ as ConversationMessage, a0 as ConversationNextStep, a1 as ConversationShareSummary, a2 as ConversationSummary, D as DesktopEnabledModules, a3 as DesktopInfo, a as DesktopSettings, a4 as DirEntry, E as ExtensionApp, a5 as ExtensionPanelSlotConfig, a6 as ExtensionUiManifest, a7 as FileBusContentResult, a8 as FileBusDeleteResult, a9 as FileBusGetResult, aa as FileBusListResult, ab as FileBusMode, ac as FileBusScope, ad as FileBusSignedUrlResult, ae as FileBusUploadResult, af as FileReadResult, ag as FileRef, ah as GitCommitItem, ai as GitStatusEntry, aj as GitStatusInfo, I as InstalledExtensionItem, ak as LanguageMode, al as LiveTodoItem, am as MarketplaceApp, b as MarketplaceCategoryCount, an as MarketplaceListResponse, ao as MarketplaceReview, ap as MarketplaceToolInfo, M as McpServerConfig, aq as ModelTier, N as NavSection, ar as OAuthLoopbackResult, as as OAuthLoopbackSession, at as OpenRouterOAuthExchangeResponse, au as OpenRouterOAuthStartResponse, av as OrchestraRole, aw as OrchestraRoom, ax as OrchestraRoomActOp, ay as OrchestraRoomActPayload, az as OrchestraRoomMember, aA as OrchestraRoomState, aB as OrchestraRoomsHttpResult, aC as OrchestraSessionRoomEntry, aD as OrchestraSessionRoomsHttpResult, aE as PendingConfirm, aF as RepoChanges, aG as RoomGroup, aH as RoomInfo, aI as RoomsListResponse, aJ as RoomsSnapshot, aK as SaveAgentsBoardsResponse, aL as SearchMatch, aM as ShareDirection, aN as ShareGranteeKind, aO as ShareRecipientSummary, aP as ShareResourceType, aQ as ShareRight, aR as SystemResourcesInfo, aS as ThemeMode, U as UserAccount, aT as VoiceOption, aU as VoiceReplyPref, W as WorkspaceProject } from './index-Bzuu4Obf.js';
+import { B as BellNotification, b as BellTarget, a as BellSource } from './text-CXujCZn_.js';
+export { F as FALLBACK_LOCALE, T as TextProvider, c as TextSource, d as TxParams, e as currentLocale, h as hasText, s as setTextSource, t as textGroup, f as translate, g as tx, i as txCount, j as txOr } from './text-CXujCZn_.js';
 
 /** One file the agent changed in a turn, with every change it made to it (owner 12-13: "it is not seen when she
  *  creates or edits files" - and "where exactly, in which branch; without git - which file and where"). */
@@ -1056,46 +982,6 @@ interface CopyMessageOptions {
  */
 declare function copyMessage(markdown: string, options?: CopyMessageOptions): Promise<boolean>;
 
-/**
- * The one message bubble of every chat (owner 12-13: the agent chat looked like another product - other sizes,
- * other cards). Chats, agents and coworking draw a person's line and Webbee's answer with this component only:
- * the same width, type size, colours, corners, the actions under it (copy, read aloud) and the line beside them.
- */
-interface ChatBubbleProps {
-    role: 'user' | 'assistant';
-    /** the message text: plain for the person, Markdown for Webbee */
-    content: string;
-    /** a bubble of a run of messages from one speaker: its corners (getBubbleRadius); a single bubble by default.
-     *  Since 0.13.0 only the person's bubble has corners - an answer has no frame, the prop is accepted and unused there */
-    radiusClass?: string;
-    /** Webbee's avatar next to this bubble (the last of a run); the place is kept for the others */
-    showAvatar?: boolean;
-    /** the assistant's own face in place of Webbee's (a white-label assistant); showAvatar still decides where */
-    avatar?: React__default.ReactNode;
-    /** space between this bubble and the one before (a new speaker starts further away) */
-    gapClass?: string;
-    /** read-aloud: on when this bubble is being spoken */
-    speaking?: boolean;
-    onSpeak?: () => void;
-    speakLabel?: string;
-    /** what sits above the bubble in the answer column (the kind of message, the steps of the work) */
-    above?: React__default.ReactNode;
-    /** what sits inside the bubble after the text (attachments) */
-    extra?: React__default.ReactNode;
-    /** a person's message: replaces the plain text (e.g. the folder note) */
-    userContent?: React__default.ReactNode;
-    /** the line under the bubble (where, when, details) and anything after it (suggested replies); since 0.13.2 it
-     *  stands in one row after the copy and read-aloud actions */
-    footer?: React__default.ReactNode;
-    /** the last answer of the chat: its actions stay in sight (others show on hover, focus and always on touch) */
-    isLast?: boolean;
-    onHoverChange?: (hovered: boolean) => void;
-    testId?: string;
-}
-declare const DEFAULT_USER_RADIUS = "rounded-2xl rounded-br-sm";
-declare const DEFAULT_ASSISTANT_RADIUS = "rounded-2xl rounded-bl-sm";
-declare const ChatBubble: React__default.FC<ChatBubbleProps>;
-
 /** the shape of a message action without its colour: a 24 px high ghost button, no frame, no shadow, no panel */
 declare const MESSAGE_ACTION_BASE = "inline-flex h-6 items-center gap-1 rounded-md px-1 text-2xs leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
 /** the quiet look of a message action: a 14 px ghost icon in the subtle text colour, the body colour on hover */
@@ -1560,4 +1446,4 @@ declare function usageOfTurn(evt: Record<string, unknown>, u: AgentUsage): {
  */
 declare function turnFooterLine(evt: Record<string, unknown>, u: AgentUsage, t: T): string | null;
 
-export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, type ActivityGroupEntry, AgentActivityGroup, AgentMessageCard, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type BellFeedState, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, CHAT_COLUMN, type CanonicalAgentState, ChangedFiles, ChatBubble, type ChatBubbleProps, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, CopyMessageButton, type CopyMessageOptions, DEFAULT_ASSISTANT_RADIUS, DEFAULT_PANEL_URL, DEFAULT_USER_RADIUS, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, FeedCard, FeedSection, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type FunctionCallDetails, FunctionCallRow, type GateDecision, GuideDialogueMessage, HiveCell, HiveHome, HiveResidents, type HomeOpenTarget, HomeSectionLabel, type HomeSpend, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, MESSAGE_ACTION, MESSAGE_ACTION_BASE, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, MessageUsage, type MessageUsageData, OUTCOME_MS, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, SpendChart, SpendSection, type StepLike, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, type UnifiedFunctionCall, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, copyMessage, countFailedAutomations, createAttachmentPreviewUrl, defaultCloudByollmConfig, extractToolPreview, fileChangesOf, formatAttachmentSize, formatContextTokens, formatCredits, formatDay, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, homeGreeting, homeSummaryParts, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, isUnseen, messageClipboardHtml, messageClipboardText, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, shortSession, signInRequestExpiresAt, sinceWords, spendCredits, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageHintLines, usageOfMeta, usageOfTurn, usagePrice, usageReport, useBellFeed, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };
+export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, AgentMessageCard, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type BellFeedState, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, CHAT_COLUMN, type CanonicalAgentState, ChangedFiles, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, CopyMessageButton, type CopyMessageOptions, DEFAULT_PANEL_URL, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, FeedCard, FeedSection, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type GateDecision, HiveCell, HiveHome, HiveResidents, type HomeOpenTarget, HomeSectionLabel, type HomeSpend, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, MESSAGE_ACTION, MESSAGE_ACTION_BASE, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, MessageUsage, type MessageUsageData, OUTCOME_MS, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, SpendChart, SpendSection, type StepLike, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, copyMessage, countFailedAutomations, createAttachmentPreviewUrl, defaultCloudByollmConfig, fileChangesOf, formatAttachmentSize, formatContextTokens, formatCredits, formatDay, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, homeGreeting, homeSummaryParts, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, isUnseen, messageClipboardHtml, messageClipboardText, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, shortSession, signInRequestExpiresAt, sinceWords, spendCredits, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageHintLines, usageOfMeta, usageOfTurn, usagePrice, usageReport, useBellFeed, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };

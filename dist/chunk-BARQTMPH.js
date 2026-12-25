@@ -1,1 +1,0 @@
-var p=[1,1.2,1.5,2,2.5],c=1.2;function f(t){let e=typeof t=="number"?t:Number(t);if(!Number.isFinite(e))return c;let o=c,n=1/0;for(let i of p){let r=Math.abs(i-e);r<n&&(n=r,o=i);}return o}function s(t){let e=f(t);return Number.isInteger(e)?`${e}x`:`${e.toFixed(1)}x`}export{p as a,c as b,f as c,s as d};

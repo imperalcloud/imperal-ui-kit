@@ -15,6 +15,11 @@ import {
 } from '../dist/shell.js';
 import { Button } from '../dist/controls.js';
 import {
+  ChatAttachmentChips,
+  ChatFeed,
+  ChatSystemMessage,
+} from '../dist/work.js';
+import {
   WorkspaceActivityPulseIcon,
   WorkspaceAgentIcon,
   WorkspaceAutomationIcon,
@@ -810,8 +815,151 @@ html, body { height: 100%; width: 100%; margin: 0; padding: 0; background: var(-
 </html>`;
 }
 
+function renderChatFeedHtml(theme, url) {
+  const layoutParam = url.searchParams.get('layout');
+  const layout =
+    layoutParam === 'workspace' || layoutParam === 'full' ? layoutParam : 'standard';
+  const safeArea = url.searchParams.get('safeArea') === '1';
+  const noop = () => {};
+
+  const items = [
+    {
+      id: 'sys-today',
+      kind: 'system',
+      text: 'Today · Coworking v2 Shared Room',
+      variant: 'divider',
+    },
+    {
+      id: 'u-1',
+      kind: 'message',
+      role: 'user',
+      authorLabel: 'Valentin',
+      surfaceBadge: 'ios',
+      footer: React.createElement('span', null, '19:12'),
+      content:
+        'Проверь, пожалуйста, чтобы на iPhone 17 (375px) длинный URL https://api.imperal.io/v1/workspaces/super-long-unbroken-identifier-without-any-spaces-0123456789abcdef0123456789 и хеш sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08 не раздували чат вправо.',
+      extra: React.createElement(ChatAttachmentChips, {
+        align: 'end',
+        items: [
+          { id: 'att-1', name: 'iphone-17-chat-overflow-capture-2026-12-25.png', meta: '418 KB' },
+          { id: 'att-2', name: 'room-trace-0123456789.json', meta: '24 KB', onClick: noop },
+        ],
+      }),
+    },
+    {
+      id: 'g-1',
+      kind: 'guide',
+      phase: 'inspect',
+      live: true,
+      text: 'Проверяю ленту чата и длинный идентификатор marathon-imp_u_tE-J9c_NxX-r898dff28e75e-s3tz8f8-verylongtail на ширинах 375px, 768px и 1440px.',
+    },
+    {
+      id: 'act-1',
+      kind: 'activity',
+      defaultOpen: true,
+      entries: [
+        {
+          id: 'step-1',
+          kind: 'tool',
+          tool: 'bash',
+          ok: true,
+          summary: 'npm run build && npm run check --workspace=@imperal/ui-kit --strict-mobile-375px-verification',
+          args: { command: 'npm run build && npm run check' },
+          output: 'styles.css ok · workspace.css ok · zero overflow',
+          durationMs: 1280,
+        },
+        {
+          id: 'step-2',
+          kind: 'thinking',
+          text: 'Every wrapper from .imp-chat-feed down to inline links and IdChips must keep min-width: 0 and overflow-wrap: anywhere, while code blocks and wide tables scroll strictly inside their own boxes.',
+        },
+      ],
+    },
+    {
+      id: 'ag-1',
+      kind: 'agent',
+      time: '19:13',
+      content:
+        '[from Webbee-iOS-Sister-VeryLongAgentName, session marathon-imp_u_tE-J9c_NxX-r898dff28e75e-s3tz8f8, about: Проверка адаптивности 375px на iPhone 17]\nГотова подключить `ChatFeed` в `webbee-ios` с `safeArea` сразу после релиза `v0.19.0`. Ссылка: https://panel.imperal.io/rooms/imp_room_0123456789abcdef0123456789abcdef',
+    },
+    {
+      id: 'auto-1',
+      kind: 'automation',
+      title: 'Cross-Surface Visual & Token Audit (Panel + Desktop + iOS)',
+      status: 'completed',
+      summary: 'Verified 375px, 768px, and 1440px layouts in both dark and light themes with zero raw color literals.',
+      time: '19:14',
+      duration: '38s',
+      action: { label: 'View report', onClick: noop },
+    },
+    {
+      id: 'a-1',
+      kind: 'message',
+      role: 'assistant',
+      authorLabel: 'Webbee',
+      surfaceBadge: 'desktop',
+      footer: React.createElement('span', null, '19:15'),
+      content:
+        'Всё собрала в единый каноничный `ChatFeed` (@imperal/ui-kit). Длинная ссылка [https://docs.imperal.io/reference/ui-kit/canonical-adaptive-chat-feed-v0-19-0-specification](https://docs.imperal.io/reference/ui-kit/canonical-adaptive-chat-feed-v0-19-0-specification) и токен `imp_ws_chat_feed_unbroken_identifier_token_0123456789abcdef` переносятся ровно по границе колонки.\n\n| Surface | Min Width | Outer Scroll-X | Code & Table Scroll |\n| --- | --- | --- | --- |\n| Imperal Web Panel | 375px | 0px (locked) | Local inside pre/table |\n| Webbee Desktop | 768px | 0px (locked) | Local inside pre/table |\n| Webbee Mobile iOS | 375px | 0px (locked) | Local inside pre/table |\n\n```ts\nexport const canonicalChatConfig = { layout: "workspace", safeArea: true, endpoint: "https://api.imperal.io/v1/conversations/super-long-unbroken-stream-endpoint-0123456789abcdef" };\n```',
+    },
+    {
+      id: 'err-1',
+      kind: 'error',
+      text: 'Transient stream disconnect on https://gateway.imperal.io/v2/events/unbroken-reconnect-token-0123456789abcdef0123456789',
+      action: { label: 'Retry', onClick: noop },
+    },
+  ];
+
+  const body = renderToStaticMarkup(
+    React.createElement(
+      ImperalUIProvider,
+      { theme, locale: 'en', contained: false },
+      React.createElement(
+        'div',
+        {
+          style: {
+            height: '100vh',
+            width: '100%',
+            maxWidth: '100vw',
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+          },
+        },
+        React.createElement(ChatFeed, {
+          items,
+          layout,
+          safeArea,
+          hasMore: true,
+          onLoadMore: noop,
+          headerSlot: React.createElement(ChatSystemMessage, {
+            text: 'Shared with Valentin (iOS) · Webbee (Desktop) · Automation',
+            variant: 'notice',
+          }),
+          streaming: { label: 'Webbee is syncing surfaces…' },
+        }),
+      ),
+    ),
+  );
+
+  return `<!doctype html>
+<html lang="en" data-theme="${theme}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Imperal ChatFeed Preview (${theme} / ${layout})</title>
+<style>${css}
+${workspaceCss}
+html, body { height: 100%; width: 100%; max-width: 100vw; overflow: hidden; margin: 0; padding: 0; background: var(--imp-color-surface-0); color: var(--imp-color-text); font-family: var(--imp-font-sans, system-ui, -apple-system, sans-serif); }
+</style>
+</head>
+<body>${body}</body>
+</html>`;
+}
+
 function renderHtml(theme, view, url) {
   if (view === 'workspace') return renderWorkspaceHtml(theme, url);
+  if (view === 'chat-feed') return renderChatFeedHtml(theme, url);
   if (view === 'portal-splash' || view === 'portal-auth') return renderPortalHtml(theme, view);
   const tree = view === 'modal' ? modalTree : showcaseTree;
   const body = renderToStaticMarkup(

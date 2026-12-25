@@ -1144,6 +1144,7 @@
 
 .imp-ws-chat-thread {
   width: 100%;
+  min-width: 0;
   max-width: calc(var(--imp-ws-chat-max-w, 780px) + var(--imp-ws-chat-gutter, 28px) * 2);
   margin: 0 auto;
   padding: 0 var(--imp-ws-chat-gutter, 28px);
@@ -1155,6 +1156,7 @@
 /* Editorial message asymmetry */
 .imp-ws-msg-user {
   align-self: flex-end;
+  min-width: 0;
   max-width: 82%;
   padding: 13px 18px;
   border-radius: var(--imp-ws-radius-bubble, 22px);
@@ -1163,10 +1165,14 @@
   font-size: 14px;
   line-height: 1.55;
   overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow-x: hidden;
 }
 
 .imp-ws-msg-assistant {
   align-self: stretch;
+  min-width: 0;
+  max-width: 100%;
   background: transparent;
   padding: 2px 0;
   border-radius: 0;
@@ -1174,6 +1180,8 @@
   font-size: 14.5px;
   line-height: 1.65;
   overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow-x: hidden;
 }
 
 .imp-ws-msg-assistant a {

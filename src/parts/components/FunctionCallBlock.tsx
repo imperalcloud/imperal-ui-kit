@@ -171,7 +171,7 @@ export const FunctionCallRow: React.FC<{
     return (
       <div
         data-testid="function-call-card"
-        className="rounded-lg border border-transparent hover:border-hair/80 bg-transparent transition-colors select-text"
+        className="w-full min-w-0 max-w-full overflow-hidden rounded-lg border border-transparent hover:border-hair/80 bg-transparent transition-colors select-text"
       >
         <button
           type="button"
@@ -264,7 +264,7 @@ export const FunctionCallRow: React.FC<{
   return (
     <div
       data-testid="function-call-card"
-      className="rounded-xl border border-hair bg-panel/90 overflow-hidden select-text"
+      className="w-full min-w-0 max-w-full rounded-xl border border-hair bg-panel/90 overflow-hidden select-text"
     >
       <button
         type="button"
@@ -396,10 +396,10 @@ export const GuideDialogueMessage: React.FC<{
       data-testid="guide-dialogue-message"
       data-guide-phase={phase || undefined}
       title={tx('functionCallBlock.guide')}
-      className={`flex items-start gap-2 pl-1 text-muted select-text ${compact ? 'text-[13px]' : 'text-[13.5px]'} leading-relaxed`}
+      className={`flex w-full min-w-0 max-w-full items-start gap-2 pl-1 text-muted select-text ${compact ? 'text-[13px]' : 'text-[13.5px]'} leading-relaxed`}
     >
       <Compass className={`h-3.5 w-3.5 mt-[3px] shrink-0 text-accent ${live ? 'animate-pulse' : ''}`} aria-label={tx('functionCallBlock.guide')} />
-      <div className="whitespace-pre-wrap break-words">{clean}</div>
+      <div className="min-w-0 flex-1 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{clean}</div>
     </div>
   );
 };
@@ -486,7 +486,7 @@ export const AgentActivityGroup: React.FC<{
     <div
       data-testid="codex-activity-group"
       data-variant={variant}
-      className={`rounded-xl border border-hair/85 bg-panel/70 overflow-hidden select-text ${
+      className={`w-full min-w-0 max-w-full rounded-xl border border-hair/85 bg-panel/70 overflow-hidden select-text ${
  compact ? 'text-xs' : 'text-xs'
  }`}
     >

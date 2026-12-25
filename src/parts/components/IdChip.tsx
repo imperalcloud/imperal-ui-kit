@@ -34,10 +34,10 @@ export const IdChip: React.FC<{ id: string; label?: string; className?: string }
       }}
       title={tx('idChip.click_to_copy', { name, id })}
       aria-label={tx('idChip.copy', { name, id })}
-      className={`cursor-pointer inline-flex items-center gap-1 rounded-md border border-hair bg-app px-1.5 py-0.5 text-2xs font-mono text-muted hover:text-body hover:border-primary/40 transition-colors max-w-full ${className ?? ''}`}
+      className={`cursor-pointer inline-flex items-center gap-1 rounded-md border border-hair bg-app px-1.5 py-0.5 text-2xs font-mono text-muted hover:text-body hover:border-primary/40 transition-colors min-w-0 max-w-full overflow-hidden ${className ?? ''}`}
     >
       <span className="shrink-0 text-subtle">{name}</span>
-      <span className="truncate">{shown}</span>
+      <span className="min-w-0 truncate">{shown}</span>
       {copied ? <Check className="h-3 w-3 text-success shrink-0" /> : <Copy className="h-3 w-3 shrink-0" />}
     </span>
   );

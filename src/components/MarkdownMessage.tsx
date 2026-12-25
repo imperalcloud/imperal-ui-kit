@@ -51,7 +51,7 @@ function Callout({ kind, children }: { kind: AlertKind; children: React.ReactNod
 
 function MarkdownMessageImpl({ content }: { content: string }) {
   return (
-    <div className="imp-markdown prose prose-sm max-w-none min-w-0 break-words">
+    <div className="imp-markdown prose prose-sm max-w-full w-full min-w-0 overflow-x-hidden break-words [overflow-wrap:anywhere]">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkAlerts]}
         components={{
@@ -62,10 +62,10 @@ function MarkdownMessageImpl({ content }: { content: string }) {
                 href={href}
                 target={ext ? '_blank' : undefined}
                 rel={ext ? 'noopener noreferrer' : undefined}
-                className="text-primary no-underline hover:underline break-words inline-flex items-center gap-0.5"
+                className="text-primary no-underline hover:underline break-words [overflow-wrap:anywhere] inline"
               >
                 {children}
-                {ext && <ExternalLink className="h-3 w-3 opacity-70" aria-hidden />}
+                {ext && <ExternalLink className="inline h-3 w-3 ml-0.5 align-[-0.125em] opacity-70" aria-hidden />}
               </a>
             );
           },
@@ -77,14 +77,14 @@ function MarkdownMessageImpl({ content }: { content: string }) {
               return <CodeBlock language={lang || undefined} filename={file}>{code}</CodeBlock>;
             }
             return (
-              <code className="rounded border border-subtle bg-[var(--imp-code-bg)] px-1 py-0.5 text-[0.85em] text-primary break-words">
+              <code className="rounded border border-subtle bg-[var(--imp-code-bg)] px-1 py-0.5 text-[0.85em] text-primary break-words [overflow-wrap:anywhere]">
                 {children}
               </code>
             );
           },
           pre: ({ children }) => <>{children}</>,
           table: ({ children }) => (
-            <div className="my-3 overflow-x-auto rounded-lg border border-subtle">
+            <div className="my-3 max-w-full min-w-0 overflow-x-auto rounded-lg border border-subtle">
               <table className="w-full border-collapse text-sm">{children}</table>
             </div>
           ),

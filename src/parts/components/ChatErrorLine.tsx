@@ -24,11 +24,11 @@ export const ChatErrorLine: React.FC<{
     <div
       role="alert"
       data-testid="chat-error"
-      className={`${inFeed ? ANSWER_COLUMN : 'w-full'} rounded-xl border border-danger/30 bg-danger/[0.07] px-3 py-2 text-[13px] text-body select-text`}
+      className={`${inFeed ? ANSWER_COLUMN : 'w-full'} min-w-0 max-w-full overflow-hidden rounded-xl border border-danger/30 bg-danger/[0.07] px-3 py-2 text-[13px] text-body select-text`}
     >
-      <div className="flex items-start gap-2">
+      <div className="flex flex-wrap items-start gap-2 min-w-0 max-w-full">
         <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-danger" />
-        <span className="min-w-0 flex-1 break-words">{head}</span>
+        <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{head}</span>
         {more && (
           <button type="button" onClick={() => setOpen((v) => !v)} className="shrink-0 text-2xs text-muted hover:text-body">
             {open ? (tx('chatErrorLine.hide')) : tx('chatErrorLine.details')}
@@ -49,12 +49,12 @@ export const ChatErrorLine: React.FC<{
           </button>
         )}
       </div>
-      {open && more && <pre className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap break-words pl-6 font-mono text-[11.5px] text-muted">{clean}</pre>}
+      {open && more && <pre className="mt-1.5 max-h-48 max-w-full overflow-auto whitespace-pre-wrap break-words pl-6 font-mono text-[11.5px] text-muted">{clean}</pre>}
     </div>
   );
   if (!inFeed) return box;
   return (
-    <div className="flex justify-start">
+    <div className="flex w-full min-w-0 max-w-full justify-start">
       <div className={AVATAR_GUTTER} aria-hidden="true" />
       {box}
     </div>

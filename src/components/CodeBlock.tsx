@@ -55,15 +55,16 @@ function CopyButton({ text }: { text: string }) {
 }
 
 function PlainBlock({ children, language, filename }: Props) {
+  const headed = Boolean(language || filename);
   return (
-    <div className="relative my-2">
-      {(language || filename) && (
-        <div className="flex items-center justify-between px-3 py-1.5 bg-surface-1 border divide-hairline rounded-t-lg border-b-0">
-          <span className="text-[.625rem] text-text-subtle uppercase tracking-wider">{filename ?? language}</span>
+    <div className={`imp-code-block ${headed ? 'imp-code-block--headed' : ''} relative my-2 w-full min-w-0 max-w-full`}>
+      {headed && (
+        <div className="flex min-w-0 items-center justify-between gap-2 px-3 py-1.5 bg-surface-1 border divide-hairline rounded-t-lg border-b-0">
+          <span className="min-w-0 truncate text-[.625rem] text-text-subtle uppercase tracking-wider">{filename ?? language}</span>
           <CopyButton text={children} />
         </div>
       )}
-      <pre className={`bg-surface-0 border divide-hairline ${language || filename ? 'rounded-b-lg' : 'rounded-lg'} p-3 overflow-x-auto max-h-[25rem] overflow-y-auto`}>
+      <pre className={`max-w-full bg-surface-0 border divide-hairline ${headed ? 'rounded-b-lg' : 'rounded-lg'} p-3 overflow-x-auto max-h-[25rem] overflow-y-auto`}>
         <code className="text-[.8125rem] text-text font-mono">{children}</code>
       </pre>
     </div>
@@ -84,12 +85,12 @@ export default function CodeBlock({ language, filename, children }: Props) {
   }
 
   return (
-    <div className="relative my-2">
-      <div className="flex items-center justify-between px-3 py-1.5 bg-surface-1 border divide-hairline rounded-t-lg border-b-0">
-        <span className="text-[.625rem] text-text-subtle uppercase tracking-wider">{filename ?? language}</span>
+    <div className="imp-code-block imp-code-block--headed relative my-2 w-full min-w-0 max-w-full">
+      <div className="flex min-w-0 items-center justify-between gap-2 px-3 py-1.5 bg-surface-1 border divide-hairline rounded-t-lg border-b-0">
+        <span className="min-w-0 truncate text-[.625rem] text-text-subtle uppercase tracking-wider">{filename ?? language}</span>
         <CopyButton text={children} />
       </div>
-      <div className="max-h-[25rem] overflow-y-auto overflow-x-auto border divide-hairline border-t-0 rounded-b-lg">
+      <div className="max-w-full max-h-[25rem] overflow-y-auto overflow-x-auto border divide-hairline border-t-0 rounded-b-lg">
         <Suspense fallback={<pre style={{ margin: 0, padding: '0.75rem', fontSize: '0.8125rem' }}>{children}</pre>}>
           <SyntaxHighlighter
             language={language}

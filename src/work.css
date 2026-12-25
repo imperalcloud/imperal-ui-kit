@@ -139,6 +139,13 @@
   background: transparent;
   font-size: 12.5px;
 }
+.imp-markdown .imp-code-block pre {
+  margin: 0;
+}
+.imp-markdown .imp-code-block--headed pre {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
 .imp-markdown table {
   width: 100%;
   border-collapse: collapse;
