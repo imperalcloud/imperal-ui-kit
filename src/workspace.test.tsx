@@ -413,6 +413,54 @@ describe('WorkspaceSidebar (Vlad v4 — 5 sections without Files)', () => {
     fireEvent.doubleClick(screen.getByTestId('workspace-item-i1-title'));
     expect(onStartRename).toHaveBeenCalledTimes(1);
   });
+
+  it('renders canonical Shared Project and Shared Agent badges, owner attribution, and locality icon', () => {
+    render(
+      <>
+        <WorkspaceProjectRow
+          id="p-shared"
+          name="Client Delivery"
+          open={false}
+          onToggle={() => {}}
+          shared
+          sharedLabel="Shared"
+          ownerLabel="vlad@imperal.io"
+          role="editor"
+        />
+        <WorkspaceItemRow
+          id="ag-shared"
+          kind="agent"
+          name="Deploy Helper"
+          shared
+          sharedLabel="Shared"
+          ownerLabel="vlad@imperal.io"
+          role="viewer"
+          onSelect={() => {}}
+        />
+        <WorkspaceItemRow
+          id="ag-local"
+          kind="agent"
+          name="Mac Studio CLI"
+          locality="local"
+          onSelect={() => {}}
+        />
+      </>,
+    );
+
+    const sharedProjRow = screen.getByTestId('workspace-project-p-shared-row');
+    expect(sharedProjRow.className).toContain('is-shared');
+    expect(screen.getByTestId('workspace-project-p-shared-shared').textContent).toContain('Shared');
+    expect(screen.getByTestId('workspace-project-p-shared-owner').textContent).toBe('vlad@imperal.io');
+
+    const sharedAgentRow = screen.getByTestId('workspace-item-ag-shared');
+    expect(sharedAgentRow.className).toContain('is-shared');
+    expect(screen.getByTestId('workspace-item-ag-shared-shared').textContent).toContain('Shared');
+    expect(screen.getByTestId('workspace-item-ag-shared-owner').textContent).toBe('vlad@imperal.io');
+
+    const localBadge = screen.getByTestId('workspace-item-ag-local-locality');
+    expect(localBadge.className).toContain('is-local');
+    expect(localBadge.getAttribute('aria-label')).toBe('On this computer');
+  });
 });
 
 describe('WorkspaceStage (Topbar, ChatThread, Editorial Message Asymmetry)', () => {

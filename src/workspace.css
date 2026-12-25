@@ -755,6 +755,42 @@
   height: 13px;
 }
 
+.imp-ws-shared-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 5px;
+  margin-right: 6px;
+  border-radius: var(--imp-ws-radius-sm, 6px);
+  border: 1px solid var(--imp-ws-border-panel);
+  background: var(--imp-ws-bg-hover-deep);
+  color: var(--imp-ws-text-primary);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  flex: none;
+}
+
+.imp-ws-shared-pill svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+
+.imp-ws-row-owner {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--imp-ws-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96px;
+  flex: 0 1 auto;
+}
+
 .imp-ws-row-title {
   flex: 1;
   min-width: 0;

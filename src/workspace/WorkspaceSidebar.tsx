@@ -14,11 +14,13 @@ import {
   renderSectionIcon,
 } from './icons';
 import type {
+  WorkspaceAgentLocality,
   WorkspaceDropPosition,
   WorkspaceItemKind,
   WorkspaceItemStatus,
   WorkspaceProjectEnvironment,
   WorkspaceSectionId,
+  WorkspaceShareRole,
 } from './types';
 
 /* ─── Inline rename input (IME-safe, F2 / dblclick, no blur double-save) ─── */
@@ -296,6 +298,11 @@ export interface WorkspaceProjectRowProps {
   accessCount?: number;
   accessTooltip?: string;
   onOpenAccess?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  /** Marks an incoming shared project (owned by another person) with a distinct badge and owner attribution. */
+  shared?: boolean;
+  sharedLabel?: string;
+  ownerLabel?: string;
+  role?: WorkspaceShareRole | string;
   /** Hover/focus actions strictly in order: Board, Settings, +. */
   onOpenBoard?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   boardActive?: boolean;
@@ -337,6 +344,10 @@ export const WorkspaceProjectRow: React.FC<WorkspaceProjectRowProps> = ({
   accessCount,
   accessTooltip,
   onOpenAccess,
+  shared = false,
+  sharedLabel = 'Shared',
+  ownerLabel,
+  role,
   onOpenBoard,
   boardActive = false,
   boardExpanded,
@@ -367,10 +378,18 @@ export const WorkspaceProjectRow: React.FC<WorkspaceProjectRowProps> = ({
   const defaultEnvTip = environment === 'cloud' ? 'Cloud project' : environment === 'local' ? 'Local project' : undefined;
   const defaultAccessTip =
     showAccess ? `Shared with ${accessCount} ${accessCount === 1 ? 'person' : 'people'} · Click to open` : undefined;
+  const sharedMetaParts = [
+    ownerLabel ? `by ${ownerLabel}` : null,
+    role ? String(role) : null,
+  ].filter(Boolean);
+  const sharedTooltip = shared
+    ? [sharedLabel, ...sharedMetaParts].join(' · ')
+    : undefined;
 
   const rowClasses = [
     'imp-ws-row',
     'imp-ws-project',
+    shared ? 'is-shared' : '',
     boardActive ? 'is-board-active' : '',
     dragging ? 'is-dragging' : '',
     dropPosition === 'before' ? 'drop-before' : '',
@@ -436,6 +455,20 @@ export const WorkspaceProjectRow: React.FC<WorkspaceProjectRowProps> = ({
           </button>
         ) : null}
 
+        {shared ? (
+          <span
+            className="imp-ws-shared-pill"
+            role="img"
+            aria-label={sharedTooltip ?? sharedLabel}
+            data-tip={sharedTooltip ?? sharedLabel}
+            title={sharedTooltip ?? sharedLabel}
+            data-testid={`${resolvedTestId}-shared`}
+          >
+            <WorkspaceUsersIcon size={11} />
+            <span>{sharedLabel}</span>
+          </span>
+        ) : null}
+
         {editing && onCommitRename && onCancelRename ? (
           <InlineRenameInput
             initialValue={name}
@@ -449,7 +482,7 @@ export const WorkspaceProjectRow: React.FC<WorkspaceProjectRowProps> = ({
             type="button"
             className="imp-ws-row-title"
             aria-expanded={open}
-            title={name}
+            title={shared && sharedTooltip ? `${name} (${sharedTooltip})` : name}
             onClick={onToggle}
             onKeyDown={(e) => {
               if (e.key === 'F2' && onStartRename) {
@@ -461,6 +494,11 @@ export const WorkspaceProjectRow: React.FC<WorkspaceProjectRowProps> = ({
             data-testid={`${resolvedTestId}-title`}
           >
             <span className="imp-ws-row-label">{name}</span>
+            {shared && ownerLabel ? (
+              <span className="imp-ws-row-owner" data-testid={`${resolvedTestId}-owner`}>
+                {ownerLabel}
+              </span>
+            ) : null}
           </button>
         )}
 
@@ -572,6 +610,14 @@ export interface WorkspaceItemRowProps {
   status?: WorkspaceItemStatus;
   /** Explicit working flag when unseen result is also present (ignored while status === 'error'). */
   working?: boolean;
+  /** Marks an incoming shared item (e.g. Shared Agent or Shared Chat owned by another person). */
+  shared?: boolean;
+  sharedLabel?: string;
+  ownerLabel?: string;
+  role?: WorkspaceShareRole | string;
+  /** Optional execution locality indicator (local machine vs remote/cloud) for agents. */
+  locality?: WorkspaceAgentLocality | null;
+  localityTooltip?: string;
   onSelect: () => void;
   onOpenSettings?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   /** Inline rename state (triggered via F2 or double-click on title). */
@@ -607,6 +653,12 @@ export const WorkspaceItemRow: React.FC<WorkspaceItemRowProps> = ({
   active = false,
   status = 'idle',
   working = false,
+  shared = false,
+  sharedLabel = 'Shared',
+  ownerLabel,
+  role,
+  locality = null,
+  localityTooltip,
   onSelect,
   onOpenSettings,
   editing = false,
@@ -634,10 +686,26 @@ export const WorkspaceItemRow: React.FC<WorkspaceItemRowProps> = ({
   const isError = status === 'error';
   const isUnseen = !isError && status === 'unseen';
   const isWorking = !isError && (status === 'working' || working);
+  const resolvedLocalityEnv: WorkspaceProjectEnvironment | null =
+    locality === 'local' ? 'local' : locality === 'cloud' || locality === 'remote' ? 'cloud' : null;
+  const defaultLocalityTip =
+    locality === 'local'
+      ? 'On this computer'
+      : locality === 'remote'
+        ? 'On another computer'
+        : locality === 'cloud'
+          ? 'In the cloud'
+          : undefined;
+  const itemSharedMeta = [
+    ownerLabel ? `by ${ownerLabel}` : null,
+    role ? String(role) : null,
+  ].filter(Boolean);
+  const itemSharedTip = shared ? [sharedLabel, ...itemSharedMeta].join(' · ') : undefined;
 
   const rowClasses = [
     'imp-ws-row',
     'imp-ws-item',
+    shared ? 'is-shared' : '',
     active ? 'is-active' : '',
     dragging ? 'is-dragging' : '',
     dropPosition === 'before' ? 'drop-before' : '',
@@ -694,6 +762,30 @@ export const WorkspaceItemRow: React.FC<WorkspaceItemRowProps> = ({
         {icon ?? renderItemKindIcon(kind, 16)}
       </span>
 
+      {shared ? (
+        <span
+          className="imp-ws-shared-pill"
+          role="img"
+          aria-label={itemSharedTip ?? sharedLabel}
+          data-tip={itemSharedTip ?? sharedLabel}
+          title={itemSharedTip ?? sharedLabel}
+          data-testid={`${resolvedTestId}-shared`}
+        >
+          <WorkspaceUsersIcon size={11} />
+          <span>{sharedLabel}</span>
+        </span>
+      ) : resolvedLocalityEnv ? (
+        <span
+          className={['imp-ws-env', resolvedLocalityEnv === 'cloud' ? 'is-cloud' : 'is-local'].join(' ')}
+          role="img"
+          data-tip={localityTooltip ?? defaultLocalityTip}
+          aria-label={localityTooltip ?? defaultLocalityTip}
+          data-testid={`${resolvedTestId}-locality`}
+        >
+          {renderProjectEnvironmentIcon(resolvedLocalityEnv, 12)}
+        </span>
+      ) : null}
+
       {editing && onCommitRename && onCancelRename ? (
         <InlineRenameInput
           initialValue={name}
@@ -707,7 +799,7 @@ export const WorkspaceItemRow: React.FC<WorkspaceItemRowProps> = ({
           type="button"
           className="imp-ws-row-title"
           aria-current={active ? 'page' : undefined}
-          title={name}
+          title={shared && itemSharedTip ? `${name} (${itemSharedTip})` : name}
           onClick={onSelect}
           onDoubleClick={(e) => {
             if (onStartRename) {
@@ -725,6 +817,11 @@ export const WorkspaceItemRow: React.FC<WorkspaceItemRowProps> = ({
           data-testid={`${resolvedTestId}-title`}
         >
           <span className="imp-ws-row-label">{name}</span>
+          {shared && ownerLabel ? (
+            <span className="imp-ws-row-owner" data-testid={`${resolvedTestId}-owner`}>
+              {ownerLabel}
+            </span>
+          ) : null}
         </button>
       )}
 

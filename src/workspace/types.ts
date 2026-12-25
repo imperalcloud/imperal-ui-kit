@@ -32,6 +32,12 @@ export type WorkspaceItemStatus = 'idle' | 'working' | 'unseen' | 'error';
 /** Project execution environment icon slot (optional). */
 export type WorkspaceProjectEnvironment = 'cloud' | 'local';
 
+/** Canonical execution locality for agent rows (aligned with Gateway ICNLI 2.1 live-sessions). */
+export type WorkspaceAgentLocality = 'local' | 'remote' | 'cloud';
+
+/** Canonical Coworking / Sharing role shown on shared projects and items. */
+export type WorkspaceShareRole = 'owner' | 'manager' | 'decider' | 'editor' | 'viewer';
+
 /** Drag-and-drop drop indicator position relative to a row or folder target. */
 export type WorkspaceDropPosition = 'before' | 'after' | 'inside' | null;
 
