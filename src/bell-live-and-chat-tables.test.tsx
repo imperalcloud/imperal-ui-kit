@@ -75,8 +75,8 @@ describe('the bell follows a live source (0.13.1)', () => {
     let fire: ((event?: { action?: string; all?: boolean; unseen?: number }) => void) | null = null;
     let currentUnseen = 2;
     let currentItems = [
-      { id: 'n2', timestamp: '2026-12-26T17:02:00Z', message: 'Second alert', level: 'info' as const },
-      { id: 'n1', timestamp: '2026-12-26T17:01:00Z', message: 'First alert', level: 'info' as const },
+      { id: 'n2', timestamp: '2026-12-26T17:02:00Z', message: 'Second alert', extension_id: 'system', channel: 'bell', chips: [] },
+      { id: 'n1', timestamp: '2026-12-26T17:01:00Z', message: 'First alert', extension_id: 'system', channel: 'bell', chips: [] },
     ];
     const onNewArrived = vi.fn();
     const onUnseenChange = vi.fn();
@@ -99,7 +99,7 @@ describe('the bell follows a live source (0.13.1)', () => {
     // Another device marks everything seen (and removes the top item, shifting the list top)
     currentUnseen = 0;
     currentItems = [
-      { id: 'n1', timestamp: '2026-12-26T17:01:00Z', message: 'First alert', level: 'info' as const },
+      { id: 'n1', timestamp: '2026-12-26T17:01:00Z', message: 'First alert', extension_id: 'system', channel: 'bell', chips: [] },
     ];
     await act(async () => {
       fire?.({ action: 'seen', all: true, unseen: 0 });
@@ -110,7 +110,7 @@ describe('the bell follows a live source (0.13.1)', () => {
     // A genuinely new unseen notification DOES trigger sound
     currentUnseen = 1;
     currentItems = [
-      { id: 'n3', timestamp: '2026-12-26T17:03:00Z', message: 'Brand new alert', level: 'info' as const },
+      { id: 'n3', timestamp: '2026-12-26T17:03:00Z', message: 'Brand new alert', extension_id: 'system', channel: 'bell', chips: [] },
       ...currentItems,
     ];
     await act(async () => {
