@@ -70,6 +70,55 @@ describe('the bell follows a live source (0.13.1)', () => {
       vi.useRealTimers();
     }
   });
+
+  it('action="seen" clears badge immediately and reloads silently without playing sound', async () => {
+    let fire: ((event?: { action?: string; all?: boolean; unseen?: number }) => void) | null = null;
+    let currentUnseen = 2;
+    let currentItems = [
+      { id: 'n2', timestamp: '2026-12-26T17:02:00Z', message: 'Second alert', level: 'info' as const },
+      { id: 'n1', timestamp: '2026-12-26T17:01:00Z', message: 'First alert', level: 'info' as const },
+    ];
+    const onNewArrived = vi.fn();
+    const onUnseenChange = vi.fn();
+    const source: BellSource = {
+      list: vi.fn(async () => ({ available: true, unseen: currentUnseen, items: currentItems })),
+      markSeen: vi.fn(async () => ({})),
+      onNewArrived,
+      onUnseenChange,
+      subscribe: vi.fn((onChange) => {
+        fire = onChange;
+        return () => {};
+      }),
+    };
+
+    render(<NotificationBell source={source} soundOn={true} onToggleSound={() => {}} />);
+    await act(async () => {});
+    expect(onUnseenChange).toHaveBeenLastCalledWith(2);
+    expect(onNewArrived).not.toHaveBeenCalled();
+
+    // Another device marks everything seen (and removes the top item, shifting the list top)
+    currentUnseen = 0;
+    currentItems = [
+      { id: 'n1', timestamp: '2026-12-26T17:01:00Z', message: 'First alert', level: 'info' as const },
+    ];
+    await act(async () => {
+      fire?.({ action: 'seen', all: true, unseen: 0 });
+    });
+    expect(onUnseenChange).toHaveBeenLastCalledWith(0);
+    expect(onNewArrived).not.toHaveBeenCalled();
+
+    // A genuinely new unseen notification DOES trigger sound
+    currentUnseen = 1;
+    currentItems = [
+      { id: 'n3', timestamp: '2026-12-26T17:03:00Z', message: 'Brand new alert', level: 'info' as const },
+      ...currentItems,
+    ];
+    await act(async () => {
+      fire?.({ action: 'added' });
+    });
+    expect(onUnseenChange).toHaveBeenLastCalledWith(1);
+    expect(onNewArrived).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('calm chat tables and inline code (0.13.1)', () => {

@@ -40,6 +40,12 @@ declare function relativeTime(iso: string, now?: number): string;
  * switch sits in the bell's own header, where notifications are (owner: "в удобном месте").
  */
 /** where the bell's records come from (the host: the desktop's gateway client, the panel's) */
+interface BellChangeEvent {
+    action?: string;
+    unseen?: number;
+    all?: boolean;
+    ids?: string[];
+}
 interface BellSource {
     /** the newest records first; options.before = a record's seq asks for the page older than it (the home feed's
      * "Show more"). A source without paging ignores it: the feed then shows no more than the first page. */
@@ -58,8 +64,9 @@ interface BellSource {
     /** false: show nothing from a server (preview) */
     enabled?: boolean;
     /** a live source (an event stream): call onChange when the records may have changed, the bell reloads at once;
+     * pass `{ action: 'seen', all, unseen, ids }` to sync read state instantly without playing a notification sound.
      * returns the cleanup the bell calls on unmount or when the source changes. Polling stays as a safety net. */
-    subscribe?: (onChange: () => void) => () => void;
+    subscribe?: (onChange: (event?: BellChangeEvent) => void) => () => void;
 }
 declare const NotificationBell: React__default.FC<{
     source: BellSource;
@@ -98,4 +105,4 @@ declare function TextProvider({ locale, t, tCount, children }: TextSource & {
     children?: ReactNode;
 }): React.JSX.Element;
 
-export { type BellNotification as B, FALLBACK_LOCALE as F, NotificationBell as N, TextProvider as T, type BellSource as a, type BellTarget as b, type TextSource as c, type TxParams as d, currentLocale as e, translate as f, tx as g, hasText as h, txCount as i, txOr as j, relativeTime as r, setTextSource as s, textGroup as t };
+export { type BellChangeEvent as B, FALLBACK_LOCALE as F, NotificationBell as N, TextProvider as T, type BellNotification as a, type BellSource as b, type BellTarget as c, type TextSource as d, type TxParams as e, currentLocale as f, translate as g, hasText as h, tx as i, txCount as j, txOr as k, relativeTime as r, setTextSource as s, textGroup as t };
