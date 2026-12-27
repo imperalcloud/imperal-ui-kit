@@ -40,7 +40,7 @@ export const UiMarkdown: React.FC<{ content: string; className?: string }> = ({
   // a message whose Markdown cannot be drawn still shows its words (owner 12-14: "This section failed to render"
   // stood in place of an answer) - the plain text, never an empty error box
   return (
-    <div className={className ? `imp-ui-markdown ${className}` : 'imp-ui-markdown'}>
+    <div className={className ? `imp-ui-markdown min-w-0 max-w-full overflow-x-hidden ${className}` : 'imp-ui-markdown min-w-0 max-w-full overflow-x-hidden'}>
       <MarkdownFallback content={content}>
         <DMarkdown node={node} />
       </MarkdownFallback>

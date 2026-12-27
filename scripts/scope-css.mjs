@@ -28,6 +28,9 @@ const out = postcss([
       // Standalone nested dark token scope from @imperal/design-tokens v0.11.1+
       // (used by Lit Hive PortalStage inside a light-themed host page).
       /^\[data-theme=["']?dark["']?\]$/,
+      // Strictly namespaced canonical ChatFeed classes (.imp-chat-*) stay usable
+      // even when mounted directly inside a workspace shell without an outer wrapper.
+      /^\.imp-chat-/,
     ],
   }),
 ]).process(css, { from: undefined });

@@ -1,0 +1,737 @@
+/* Canonical Adaptive Chat Feed (@imperal/ui-kit v0.19.0)
+ *
+ * Shared across Imperal Panel, Webbee Desktop, and Webbee iOS/Mobile.
+ * Strictly driven by @imperal/design-tokens (--imp-* / --imp-ws-*) with zero raw colors.
+ *
+ * Hard invariant on narrow viewports (375px / iPhone 17+):
+ *  - The feed shell, scroll track, column, items, headers, inline code, links, and bubbles
+ *    never expand the viewport horizontally (min-width: 0; max-width: 100%; overflow-x: hidden;
+ *    overflow-wrap: anywhere).
+ *  - Horizontal scrolling is strictly local inside <pre> code blocks, wide <table> wrappers,
+ *    and explicit horizontal attachment/chip strips.
+ */
+
+.imp-chat-feed {
+  --imp-chat-gutter: 24px;
+  --imp-chat-max-w: 700px;
+  --imp-chat-bg: transparent;
+  --imp-chat-text: var(--imp-ws-text-primary, var(--imp-color-text));
+  --imp-chat-text-secondary: var(--imp-ws-text-secondary, var(--imp-color-text));
+  --imp-chat-text-muted: var(--imp-ws-text-muted, var(--imp-color-text-muted));
+  --imp-chat-surface: var(--imp-ws-bg-surface, var(--imp-color-surface-1));
+  --imp-chat-surface-elevated: var(--imp-ws-bg-elevated, var(--imp-color-surface-2));
+  --imp-chat-surface-hover: var(--imp-ws-bg-hover, var(--imp-color-surface-2));
+  --imp-chat-border: var(--imp-ws-divider, var(--imp-color-border));
+  --imp-chat-border-subtle: var(--imp-ws-divider-subtle, var(--imp-color-border-subtle));
+  --imp-chat-accent: var(--imp-ws-accent, var(--imp-color-primary));
+  --imp-chat-accent-ink: var(--imp-ws-text-on-accent, var(--imp-color-text-on-primary));
+  --imp-chat-shadow: var(--imp-ws-shadow-popover, var(--imp-shadow-md));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--imp-chat-bg);
+  color: var(--imp-chat-text);
+}
+
+.imp-chat-feed--workspace {
+  --imp-chat-gutter: var(--imp-ws-chat-gutter, 28px);
+  --imp-chat-max-w: var(--imp-ws-chat-max-w, 780px);
+}
+
+.imp-chat-feed--full {
+  --imp-chat-gutter: 16px;
+  --imp-chat-max-w: 100%;
+}
+
+.imp-chat-feed-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.imp-chat-feed--inset-top .imp-chat-feed-scroll {
+  padding-top: calc(var(--imp-ws-topbar-h, 54px) + 14px);
+}
+
+.imp-chat-feed--inset-bottom .imp-chat-feed-scroll {
+  padding-bottom: 180px;
+}
+
+.imp-chat-feed--safe-area .imp-chat-feed-scroll {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.imp-chat-feed--safe-area.imp-chat-feed--inset-bottom .imp-chat-feed-scroll {
+  padding-bottom: calc(180px + env(safe-area-inset-bottom, 0px));
+}
+
+.imp-chat-feed-inner {
+  width: 100%;
+  min-width: 0;
+  max-width: calc(var(--imp-chat-max-w) + var(--imp-chat-gutter) * 2);
+  margin: 0 auto;
+  padding: 16px var(--imp-chat-gutter);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-x: hidden;
+}
+
+.imp-chat-feed--full .imp-chat-feed-inner {
+  max-width: 100%;
+}
+
+.imp-chat-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  gap: 16px;
+}
+
+.imp-chat-feed--compact .imp-chat-list {
+  gap: 10px;
+}
+
+.imp-chat-feed--roomy .imp-chat-list {
+  gap: 22px;
+}
+
+.imp-chat-empty {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ─── Anti-Overflow Item Wrapper & Safe Wrapping Cascade ─────────────────── */
+
+.imp-chat-item {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.imp-chat-item img,
+.imp-chat-feed img {
+  max-width: 100%;
+  height: auto;
+}
+
+.imp-chat-item .imp-ui-markdown,
+.imp-chat-item .imp-markdown,
+.imp-chat-feed .imp-ui-markdown,
+.imp-chat-feed .imp-markdown {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.imp-chat-item .imp-markdown a,
+.imp-chat-feed .imp-markdown a {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.imp-chat-item .imp-markdown :not(pre) > code,
+.imp-chat-feed .imp-markdown :not(pre) > code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+/* Local horizontal scroll ONLY for code blocks (<pre>) and wide table wrappers */
+.imp-chat-item .imp-markdown pre,
+.imp-chat-feed .imp-markdown pre {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  word-break: normal;
+  -webkit-overflow-scrolling: touch;
+}
+
+.imp-chat-item .imp-markdown div:has(> table),
+.imp-chat-feed .imp-markdown div:has(> table) {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.imp-chat-item .imp-markdown th,
+.imp-chat-item .imp-markdown td,
+.imp-chat-feed .imp-markdown th,
+.imp-chat-feed .imp-markdown td {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* ─── Coworking v2 Shared-Thread Message Meta Bar ────────────────────────── */
+
+.imp-chat-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--imp-chat-text-muted);
+}
+
+.imp-chat-meta-bar--end {
+  justify-content: flex-end;
+}
+
+.imp-chat-meta-author {
+  font-weight: 600;
+  color: var(--imp-chat-text-secondary);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.imp-chat-meta-surface {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  border: 1px solid var(--imp-chat-border-subtle);
+  background: var(--imp-chat-surface);
+  color: var(--imp-chat-text-muted);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.35;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 0 1 auto;
+}
+
+.imp-chat-meta-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+/* ─── Load More & Floating Jump-to-Bottom ────────────────────────────────── */
+
+.imp-chat-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 0 4px;
+}
+
+.imp-chat-load-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  max-width: 100%;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--imp-chat-border);
+  background: var(--imp-chat-surface);
+  color: var(--imp-chat-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.imp-chat-load-more-btn:hover:not(:disabled) {
+  background: var(--imp-chat-surface-hover);
+  color: var(--imp-chat-text);
+}
+
+.imp-chat-load-more-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.imp-chat-jump-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.imp-chat-feed--inset-bottom .imp-chat-jump-wrap {
+  bottom: 168px;
+}
+
+.imp-chat-feed--safe-area .imp-chat-jump-wrap {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.imp-chat-feed--safe-area.imp-chat-feed--inset-bottom .imp-chat-jump-wrap {
+  bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+}
+
+.imp-chat-jump-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--imp-chat-border);
+  background: var(--imp-chat-surface-elevated);
+  color: var(--imp-chat-text);
+  box-shadow: var(--imp-chat-shadow);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, transform 120ms ease, opacity 120ms ease;
+}
+
+.imp-chat-jump-btn:hover {
+  background: var(--imp-chat-surface-hover);
+}
+
+.imp-chat-load-more-btn:focus-visible,
+.imp-chat-jump-btn:focus-visible,
+.imp-chat-automation-action:focus-visible,
+.imp-chat-chip--interactive:focus-visible {
+  outline: 2px solid var(--imp-color-focus-ring, var(--imp-chat-accent));
+  outline-offset: 2px;
+}
+
+/* ─── System Divider / Notice ────────────────────────────────────────────── */
+
+.imp-chat-system-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 0;
+  color: var(--imp-chat-text-muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.imp-chat-system-line {
+  flex: 1 1 0%;
+  height: 1px;
+  min-width: 12px;
+  background: var(--imp-chat-border-subtle);
+}
+
+.imp-chat-system-label {
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.imp-chat-system-notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2px auto;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--imp-chat-border-subtle);
+  background: var(--imp-chat-surface);
+  color: var(--imp-chat-text-muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.imp-chat-system-text {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ─── Attachment Chips Strip ─────────────────────────────────────────────── */
+
+.imp-chat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 6px;
+}
+
+.imp-chat-chips--end {
+  justify-content: flex-end;
+}
+
+.imp-chat-chips--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.imp-chat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: min(240px, 100%);
+  padding: 4px 9px;
+  border-radius: var(--imp-ws-radius-sm, 8px);
+  border: 1px solid var(--imp-chat-border);
+  background: var(--imp-chat-surface);
+  color: var(--imp-chat-text);
+  font-size: 12px;
+  line-height: 1.3;
+  text-decoration: none;
+  flex: 0 1 auto;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.imp-chat-chips--scroll .imp-chat-chip {
+  flex: 0 0 auto;
+}
+
+.imp-chat-chip--interactive {
+  cursor: pointer;
+}
+
+.imp-chat-chip--interactive:hover {
+  background: var(--imp-chat-surface-hover);
+}
+
+.imp-chat-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imp-chat-chip-meta {
+  flex: none;
+  font-size: 11px;
+  color: var(--imp-chat-text-muted);
+  white-space: nowrap;
+}
+
+/* ─── Canonical Automation Run Card ──────────────────────────────────────── */
+
+.imp-chat-automation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--imp-ws-radius-lg, 14px);
+  border: 1px solid var(--imp-chat-border);
+  background: var(--imp-chat-surface);
+  color: var(--imp-chat-text);
+  overflow: hidden;
+}
+
+.imp-chat-automation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.imp-chat-automation-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 160px;
+}
+
+.imp-chat-automation-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--imp-chat-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.imp-chat-automation-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  flex: none;
+}
+
+.imp-chat-automation-badge--running {
+  background: var(--imp-ws-status-work-bg, color-mix(in srgb, var(--imp-color-primary) 14%, transparent));
+  color: var(--imp-ws-status-work, var(--imp-color-primary));
+}
+
+.imp-chat-automation-badge--completed {
+  background: var(--imp-ws-status-ok-bg, color-mix(in srgb, var(--imp-color-success) 14%, transparent));
+  color: var(--imp-ws-status-ok, var(--imp-color-success));
+}
+
+.imp-chat-automation-badge--failed {
+  background: var(--imp-ws-status-err-bg, color-mix(in srgb, var(--imp-color-danger) 14%, transparent));
+  color: var(--imp-ws-status-err, var(--imp-color-danger));
+}
+
+.imp-chat-automation-badge--queued {
+  background: var(--imp-ws-status-wait-bg, color-mix(in srgb, var(--imp-color-warning) 14%, transparent));
+  color: var(--imp-ws-status-wait, var(--imp-color-warning));
+}
+
+.imp-chat-automation-summary,
+.imp-chat-automation-body {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--imp-chat-text-secondary);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.imp-chat-automation-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--imp-chat-border-subtle);
+  font-size: 11.5px;
+  color: var(--imp-chat-text-muted);
+  min-width: 0;
+}
+
+.imp-chat-automation-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.imp-chat-automation-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--imp-ws-radius-sm, 7px);
+  border: 1px solid var(--imp-chat-border);
+  background: transparent;
+  color: var(--imp-chat-text);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 120ms ease;
+}
+
+.imp-chat-automation-action:hover {
+  background: var(--imp-chat-surface-hover);
+}
+
+/* ─── Streaming Indicator & Skeleton ─────────────────────────────────────── */
+
+.imp-chat-streaming {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
+  color: var(--imp-chat-text-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.imp-chat-streaming-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.imp-chat-streaming-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--imp-chat-accent);
+  opacity: 0.4;
+  animation: impChatDotPulse 1.2s ease-in-out infinite;
+}
+
+.imp-chat-streaming-dot:nth-child(2) {
+  animation-delay: 180ms;
+}
+
+.imp-chat-streaming-dot:nth-child(3) {
+  animation-delay: 360ms;
+}
+
+.imp-chat-streaming-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@keyframes impChatDotPulse {
+  0%, 80%, 100% {
+    opacity: 0.3;
+    transform: scale(0.85);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.imp-chat-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 0;
+}
+
+.imp-chat-skeleton-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.imp-chat-skeleton-row--user {
+  align-items: flex-end;
+}
+
+.imp-chat-skeleton-bar {
+  height: 13px;
+  border-radius: 8px;
+  background: var(--imp-chat-surface-elevated);
+  animation: impChatSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+.imp-chat-skeleton-bubble {
+  height: 44px;
+  width: min(260px, 72%);
+  border-radius: 16px;
+  background: var(--imp-chat-surface-elevated);
+  animation: impChatSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes impChatSkeletonPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+/* ─── Responsive Narrow Viewport Safeguards (375px / Mobile) ─────────────── */
+
+@media (max-width: 767px) {
+  .imp-chat-feed {
+    --imp-chat-gutter: 16px;
+  }
+
+  .imp-chat-feed--workspace {
+    --imp-chat-gutter: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .imp-chat-feed {
+    --imp-chat-gutter: 12px;
+  }
+
+  .imp-chat-feed--workspace {
+    --imp-chat-gutter: 12px;
+  }
+
+  .imp-chat-feed-inner {
+    padding: 12px var(--imp-chat-gutter);
+  }
+
+  .imp-chat-automation {
+    padding: 10px 12px;
+  }
+}
+
+@media (hover: none) {
+  .imp-chat-load-more-btn,
+  .imp-chat-jump-btn {
+    min-height: 44px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .imp-chat-automation-action {
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imp-chat-streaming-dot,
+  .imp-chat-skeleton-bar,
+  .imp-chat-skeleton-bubble {
+    animation: none !important;
+  }
+}

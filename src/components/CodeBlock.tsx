@@ -182,7 +182,7 @@ export default function CodeBlock({ language, filename, children }: Props) {
   return (
     <div
       ref={rootRef}
-      className={`chatCodeBlock${wrapped ? ' isWrapped' : ''}${pinned ? ' isPinnedBlock' : ''}`}
+      className={`imp-code-block chatCodeBlock w-full min-w-0 max-w-full${wrapped ? ' isWrapped' : ''}${pinned ? ' isPinnedBlock' : ''}`}
       data-code-lang={langLabel}
       data-code-file={filename || undefined}
       data-testid="chat-code-block"

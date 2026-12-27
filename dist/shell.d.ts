@@ -1,8 +1,8 @@
 import * as React from 'react';
 import React__default from 'react';
-import { N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, E as ExtensionApp, I as InstalledExtensionItem, b as MarketplaceCategoryCount } from './text-CPvht7vY.js';
-export { B as BellNotification, c as BellSource, d as BellTarget, e as NotificationBell, T as TextProvider, f as TextSource, g as TxParams, r as relativeTime, s as setTextSource } from './text-CPvht7vY.js';
+import { N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, E as ExtensionApp, I as InstalledExtensionItem, b as MarketplaceCategoryCount } from './index-Bzuu4Obf.js';
 export { H as HiveAtmosphere, a as HiveAtmosphereProps } from './HiveAtmosphere-ByOt_UPA.js';
+export { B as BellChangeEvent, a as BellNotification, b as BellSource, c as BellTarget, N as NotificationBell, T as TextProvider, d as TextSource, e as TxParams, r as relativeTime, s as setTextSource } from './text-B1ecsHBA.js';
 import { UINode } from './types-public.js';
 
 type Attrs = Record<string, string>;
@@ -338,7 +338,7 @@ declare const SidebarSectionHeader: React__default.FC<{
 }>;
 /** A divided block of a sidebar: a hairline above every section but the first with 10 px on both sides of it;
  * what is under the header starts 16 px in (the header itself stays at the edge). */
-declare const sidebarSectionClass = "flex flex-col gap-0.5 py-2.5 ps-4 [&>.imp-sb-head]:-ms-4 border-t border-hair first:border-t-0 first:pt-1";
+declare const sidebarSectionClass = "flex flex-col gap-0.5 py-2.5 ps-4 [&>.imp-sb-head]:-ms-4 border-t divide-hairline first:border-t-0 first:pt-1";
 /** One row of a sidebar list (chat, agent, room): no box, radius 8, soft grey hover, a dark blue tint when chosen
  * (its text and type icon then near white). */
 declare const sidebarRowClass: (active: boolean) => string;
@@ -354,7 +354,7 @@ declare const sidebarEmptyClass = "px-2.5 py-1.5 text-xs text-subtle leading-rel
  * Same height as the page bar on the right (PAGE_BAR_H), so both lines meet (owner 12-13: one layout, not a mix).
  */
 declare const PAGE_BAR_H = "h-14";
-declare const sidebarIconButtonClass = "h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-lg border border-hair bg-app text-muted hover:text-body transition-colors disabled:opacity-50";
+declare const sidebarIconButtonClass = "h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-lg bg-card hover:bg-raised text-muted hover:text-body transition-colors disabled:opacity-50";
 declare const SidebarTop: React__default.FC<{
     primary?: {
         label: string;

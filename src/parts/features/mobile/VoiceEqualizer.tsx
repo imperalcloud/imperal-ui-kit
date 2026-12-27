@@ -26,20 +26,31 @@ export const VoiceEqualizer: React.FC<VoiceEqualizerProps> = ({
   className = '',
   testId = 'voice-equalizer',
 }) => {
-  const safeBands = bands.length > 0 ? bands : DEFAULT_IDLE_BANDS;
+  const clean = bands.map((raw) => (Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0));
+  let peak = 0;
+  let min = 1;
+  for (let i = 0; i < clean.length; i += 1) {
+    if (clean[i] > peak) peak = clean[i];
+    if (clean[i] < min) min = clean[i];
+  }
+  const hasLiveSignal = clean.length > 0 && peak > 0.06 && (peak - min > 0.02 || peak > 0.25);
+  const safeBands = hasLiveSignal ? clean : DEFAULT_IDLE_BANDS;
+  const isAmbient = (mode === 'recording' && !hasLiveSignal) || mode === 'speaking';
   const maxHeightPx = variant === 'overlay' ? 38 : 22;
   const minHeightPx = variant === 'overlay' ? 6 : 4;
 
   return (
     <div
       data-testid={testId}
+      data-eq-live={hasLiveSignal ? 'true' : 'false'}
       role="status"
       aria-live="off"
       aria-label={mode === 'speaking' ? 'Audio playback equalizer' : 'Voice recording equalizer'}
-      className={`imp-voice-eq imp-voice-eq--${variant} imp-voice-eq--${mode} ${className}`.trim()}
+      className={`imp-voice-eq imp-voice-eq--${variant} imp-voice-eq--${mode}${isAmbient ? ' imp-voice-eq--ambient' : ''} ${className}`.trim()}
     >
       {safeBands.map((raw, idx) => {
-        const clamped = Number.isFinite(raw) ? Math.max(0.08, Math.min(1, raw)) : 0.12;
+        const lifted = hasLiveSignal ? Math.min(1, Math.pow(raw, 0.74)) : raw;
+        const clamped = Math.max(0.12, Math.min(1, lifted));
         const heightPx = Math.round(minHeightPx + clamped * (maxHeightPx - minHeightPx));
         return (
           <span

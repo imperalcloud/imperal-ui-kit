@@ -18,6 +18,8 @@
 @import "./portal.css";
 /* the shell/work pieces lifted from the desktop (src/work, src/shell) */
 @import "./work.css";
+/* canonical adaptive chat feed shared across Panel, Desktop, and iOS */
+@import "./chat-feed.css";
 
 /* Scoped UA reset (prefixed under .imperal-ui by scripts/scope-css.mjs).
  * Keeps buttons, form controls, and headings crisp even in host apps without

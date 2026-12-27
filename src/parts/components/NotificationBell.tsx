@@ -43,6 +43,13 @@ const CHIP_STYLES: Record<string, string> = {
  * switch sits in the bell's own header, where notifications are (owner: "в удобном месте").
  */
 /** where the bell's records come from (the host: the desktop's gateway client, the panel's) */
+export interface BellChangeEvent {
+  action?: string;
+  unseen?: number;
+  all?: boolean;
+  ids?: string[];
+}
+
 export interface BellSource {
   /** the newest records first; options.before = a record's seq asks for the page older than it (the home feed's
    * "Show more"). A source without paging ignores it: the feed then shows no more than the first page. */
@@ -55,8 +62,9 @@ export interface BellSource {
   /** false: show nothing from a server (preview) */
   enabled?: boolean;
   /** a live source (an event stream): call onChange when the records may have changed, the bell reloads at once;
+   * pass `{ action: 'seen', all, unseen, ids }` to sync read state instantly without playing a notification sound.
    * returns the cleanup the bell calls on unmount or when the source changes. Polling stays as a safety net. */
-  subscribe?: (onChange: () => void) => () => void;
+  subscribe?: (onChange: (event?: BellChangeEvent) => void) => () => void;
 }
 
 export const NotificationBell: React.FC<{
@@ -79,11 +87,12 @@ export const NotificationBell: React.FC<{
   const [available, setAvailable] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const lastTopRef = useRef<string | null>(null);
+  const seenKeysRef = useRef<Set<string>>(new Set());
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
   const boxRef = useRef<HTMLDivElement | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (opts?: { silent?: boolean }) => {
     if (source.enabled === false) return;
     try {
       const res = await source.list(30);
@@ -92,9 +101,21 @@ export const NotificationBell: React.FC<{
       setUnseen(res.unseen);
       source.onUnseenChange?.(res.unseen);
       setError(null);
-      const top = res.items[0] ? `${res.items[0].timestamp}|${res.items[0].message}` : null;
-      if (lastTopRef.current !== null && top && top !== lastTopRef.current && soundRef.current) {
+      const itemKeys = res.items.map((n) => `${n.timestamp}|${n.message}`);
+      const top = itemKeys[0] ?? null;
+      const isTrulyNew =
+        !opts?.silent &&
+        lastTopRef.current !== null &&
+        top !== null &&
+        top !== lastTopRef.current &&
+        !seenKeysRef.current.has(top) &&
+        res.unseen > 0;
+      if (isTrulyNew && soundRef.current) {
         source.onNewArrived?.();
+      }
+      for (const k of itemKeys) seenKeysRef.current.add(k);
+      if (seenKeysRef.current.size > 200) {
+        seenKeysRef.current = new Set(itemKeys);
       }
       lastTopRef.current = top ?? '';
     } catch (err) {
@@ -110,7 +131,21 @@ export const NotificationBell: React.FC<{
 
   useEffect(() => {
     if (source.enabled === false || !source.subscribe) return;
-    const unsubscribe = source.subscribe(() => void load());
+    const unsubscribe = source.subscribe((event?: BellChangeEvent) => {
+      if (event?.action === 'seen') {
+        const nextUnseen =
+          event.all || event.unseen === 0
+            ? 0
+            : typeof event.unseen === 'number' && Number.isFinite(event.unseen)
+              ? Math.max(0, Math.floor(event.unseen))
+              : 0;
+        setUnseen(nextUnseen);
+        source.onUnseenChange?.(nextUnseen);
+        void load({ silent: true });
+        return;
+      }
+      void load();
+    });
     return () => { if (typeof unsubscribe === 'function') unsubscribe(); };
   }, [source, load]);
 
