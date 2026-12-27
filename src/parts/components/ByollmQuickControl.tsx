@@ -330,7 +330,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
       {hasDraft && onSaveChanges && (
         <div
           data-testid="byollm-quick-draft"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--imp-radius-md)] border border-warning/40 bg-warning/10 px-2.5 py-2"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--imp-radius-md)] bg-warning/10 px-2.5 py-2"
         >
           <span className="text-2xs text-body">
             {tx('byollmQuickControl.unsaved_changes_nothing_changes_until')}
@@ -350,7 +350,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
               data-testid="byollm-quick-save"
               disabled={savingDraft || busy}
               onClick={() => void saveDraft()}
-              data-size="xs" className="button-base button-primary border"
+              data-size="xs" className="button-base button-primary"
             >
               {savingDraft ? (tx('byollmQuickControl.saving')) : tx('byollmQuickControl.save')}
             </button>
@@ -393,10 +393,10 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
                   aria-pressed={picked}
                   onClick={() => setPickedProvider(picked ? null : m.id)}
                   title={on ? (tx('byollmQuickControl.key_connected_press_to_change')) : tx('byollmQuickControl.press_to_connect')}
-                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs transition-colors ${
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs transition-colors ${
  picked
  ? 'state-selected text-body'
- : 'border-hair bg-app text-muted hover:text-body'
+ : 'bg-app text-muted hover:text-body hover:bg-card'
  }`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${on ? 'bg-success' : 'bg-hair'}`} />
@@ -415,7 +415,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
             )}
           </div>
           {pickedMeta && (
-            <div className="surface border p-2 min-w-0">
+            <div className="surface p-2 min-w-0">
               {renderConnect?.(pickedMeta, () => setPickedProvider(null))}
             </div>
           )}
@@ -495,7 +495,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
               <div
                 key={slotMeta.key}
                 data-testid={`byollm-slot-${slotMeta.key}`}
-                className="rounded-[var(--imp-radius-md)] border border-hair bg-app/80 overflow-hidden"
+                className="rounded-[var(--imp-radius-md)] bg-app/80 overflow-hidden"
               >
                 <div className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 min-w-0">
                   <button
@@ -556,7 +556,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
                       aria-label={tx('byollmQuickControl.test_model_connection')}
                       className={`shrink-0 ${
  isSheet ? 'min-h-[38px] min-w-[38px] px-2.5' : 'h-6 px-2'
- } rounded-md border border-hair bg-surface-card text-2xs font-medium text-muted hover:text-body hover:border-primary/50 inline-flex items-center gap-1 transition-colors disabled:opacity-50`}
+ } rounded-md bg-surface-card text-2xs font-medium text-muted hover:text-body hover:bg-card inline-flex items-center gap-1 transition-colors disabled:opacity-50`}
                     >
                       {isTesting ? (
                         <Loader2 className="h-3 w-3 animate-spin text-primary" />
@@ -572,10 +572,10 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
                 {testRes && (
                   <div
                     data-testid={`byollm-test-result-${slotMeta.key}`}
-                    className={`mx-2.5 mb-2 rounded-lg border px-2.5 py-1.5 text-xs flex flex-col gap-0.5 ${
+                    className={`mx-2.5 mb-2 rounded-lg px-2.5 py-1.5 text-xs flex flex-col gap-0.5 ${
  testRes.ok
- ? 'border-success/35 bg-success/10 text-body'
- : 'border-danger/35 bg-danger/10 text-danger'
+ ? 'bg-success/10 text-body'
+ : 'bg-danger/10 text-danger'
  }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -607,7 +607,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
 
                 {/* Expanded Custom Model Picker (zero native <select>) */}
                 {isExpanded && (
-                  <div className="border-t border-hair bg-surface-card/70 p-2 flex flex-col gap-2">
+                  <div className="border-t divide-hairline bg-surface-card/70 p-2 flex flex-col gap-2">
                     <div className="flex items-center gap-1.5">
                       <div className="relative flex-1 min-w-0">
                         <Search className="h-3 w-3 text-subtle absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -628,7 +628,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
                           onClick={() => void loadModelsForSlot(slotMeta.key, true)}
                           className={`${
  isSheet ? 'min-h-[38px] min-w-[38px]' : 'h-7 w-7'
- } inline-flex items-center justify-center rounded-lg border border-hair bg-app text-muted hover:text-body shrink-0`}
+ } inline-flex items-center justify-center rounded-lg bg-app text-muted hover:text-body hover:bg-card shrink-0`}
                           title={tx('byollmQuickControl.refresh_catalog')}
                           aria-label={tx('byollmQuickControl.refresh_catalog')}
                         >
@@ -645,7 +645,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
                         <span className="text-2xs font-semibold uppercase tracking-wider text-subtle">
                           {tx('byollmQuickControl.reasoning_effort')}
                         </span>
-                        <div className="grid grid-cols-5 gap-1 surface border p-0.5">
+                        <div className="grid grid-cols-5 gap-1 surface p-0.5">
                           {REASONING_LEVELS.map((lvl) => {
                             const active = slotEffort === lvl;
                             return (
@@ -674,7 +674,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
                         type="button"
                         disabled={isSaving}
                         onClick={() => handleClearOrPlatformSlot(slotMeta.key)}
-                        className="w-full text-left px-2 py-1.5 rounded-lg border border-dashed border-hair text-xs text-muted hover:text-body hover:border-primary/40 transition-colors"
+                        className="w-full text-left px-2 py-1.5 rounded-lg bg-app/60 hover:bg-card text-xs text-muted hover:text-body transition-colors"
                       >
                         {isChecker
                           ? tx('byollmQuickControl.use_platform_verifier_recommended')
@@ -683,7 +683,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
                     )}
 
                     {slotLoadError && (
-                      <div className="rounded-lg border border-danger/35 bg-danger/10 px-2 py-1.5 text-xs text-danger">
+                      <div className="rounded-lg bg-danger/10 px-2 py-1.5 text-xs text-danger">
                         {slotLoadError}
                       </div>
                     )}
@@ -709,10 +709,10 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
                               type="button"
                               disabled={isSaving}
                               onClick={() => handlePickModel(slotMeta.key, m)}
-                              className={`w-full text-left rounded-lg border px-2 py-1.5 transition-colors flex items-start justify-between gap-2 ${
+                              className={`w-full text-left rounded-lg px-2 py-1.5 transition-colors flex items-start justify-between gap-2 ${
  selected
  ? 'state-selected'
- : 'border-transparent bg-app/70 hover:border-border-strong'
+ : 'bg-app/70 hover:bg-card'
  }`}
                             >
                               <div className="min-w-0 flex-1">
@@ -759,7 +759,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
       </div>
 
       {/* Failover Policy (Segmented 2-Way Toggle) - meaningful only with the own key on */}
-      <div className={`rounded-[var(--imp-radius-md)] border border-hair bg-app/80 p-2.5 ${showOwnKeySettings ? 'flex' : 'hidden'} flex-col gap-1.5`}>
+      <div className={`rounded-[var(--imp-radius-md)] bg-app/80 p-2.5 ${showOwnKeySettings ? 'flex' : 'hidden'} flex-col gap-1.5`}>
         <div className="flex items-center justify-between gap-2">
           <span className="text-2xs font-semibold uppercase tracking-wider text-subtle inline-flex items-center gap-1">
             <Shield className="h-3 w-3 text-primary" />
@@ -771,7 +771,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
               : tx('byollmQuickControl.strict_error_on_failure')}
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-1 surface border p-0.5">
+        <div className="grid grid-cols-2 gap-1 surface p-0.5">
           {(
             [
               ['platform', tx('byollmQuickControl.if_the_key_fails_answers', { IMPERAL_AI_LABEL })],
@@ -806,7 +806,7 @@ export const ByollmQuickControl: React.FC<ByollmQuickControlProps> = ({
         <div
           data-testid="byollm-quick-error"
           role="alert"
-          className="rounded-[var(--imp-radius-md)] border border-danger/40 bg-danger/10 px-2.5 py-2 text-xs text-danger flex flex-col gap-0.5"
+          className="rounded-[var(--imp-radius-md)] bg-danger/10 px-2.5 py-2 text-xs text-danger flex flex-col gap-0.5"
         >
           <div className="flex items-start gap-1.5 font-medium">
             <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />

@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import path from 'node:path';
 
 const dist = new URL('../dist/', import.meta.url);
 const exact = {
@@ -18,8 +17,18 @@ const exact = {
   // v0.16.0 (12-24): dist/styles.css measured 200_050 after syncing @imperal/design-tokens v0.11.1
   // (nested [data-theme="dark"] selector + 14 rebound Tier-3 tokens across dark/osDark) and adding
   // canonical Lit Hive PortalStage/PortalLoader CSS (src/portal.css); budget = +~3.5%.
+  // v0.16.0 Variant A parity (12-24): dist/styles.css measured 206_138 after syncing 37 new
+  // --imp-ws-* tokens (badges, 2-layer glow, tandem, chat outline, motion durations);
+  // dist/workspace.css measured 67_535 after adding 2-layer Composer Glow, Voice EQ,
+  // Security rail badge + shieldWave, 4 modes with No Asking, WorkspaceTandemPopover,
+  // WorkspaceChatOutline (Google Docs-style), and WorkspaceSecurityCenter; budget = +~4%.
+  // v0.16.0 Desktop 1420 parity (12-27): dist/workspace.css measured 83_610 after adding
+  // WorkspaceLeftTopBar (54px horizontal + stacked), Popover Shell+Content island slots,
+  // Sidebar Pointer DnD drop zones, 4 canonical sidebar signals, Outline+Pins dock actions,
+  // hidden vertical scrollbar invariant, editorial chat tables/code blocks, and 375/768/860px
+  // responsive chat/composer/outline parity; budget = +~4%.
   'styles.css': 207_000,
-  'workspace.css': 48_000,
+  'workspace.css': 87_000,
   'lazy.js': 8_000,
   'provider.js': 8_000,
 };
@@ -34,10 +43,10 @@ const seen = new Set();
 const walk = (file) => {
   if (seen.has(file)) return;
   seen.add(file);
-  const code = fs.readFileSync(path.join(new URL(dist).pathname, file), 'utf8');
+  const code = fs.readFileSync(new URL(file, dist), 'utf8');
   for (const m of code.matchAll(/(?:from|import)\s*["']\.\/(chunk-[\w-]+\.js)["']/g)) walk(m[1]);
 };
 walk('index.js');
-const shipped = [...seen].reduce((sum, file) => sum + fs.statSync(path.join(new URL(dist).pathname, file)).size, 0);
+const shipped = [...seen].reduce((sum, file) => sum + fs.statSync(new URL(file, dist)).size, 0);
 if (shipped > 220_000) throw new Error(`eager runtime ${shipped} exceeds 220000`);
 console.log(`eager runtime: ${shipped}/220000`);

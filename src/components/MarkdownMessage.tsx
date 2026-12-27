@@ -11,12 +11,12 @@ function isExternal(href?: string): boolean {
 
 type AlertKind = 'NOTE' | 'TIP' | 'IMPORTANT' | 'WARNING' | 'CAUTION';
 
-const ALERT: Record<AlertKind, { Icon: typeof Info; ring: string; tint: string; fg: string; label: string }> = {
-  NOTE:      { Icon: Info,          ring: 'border-info/40',    tint: 'bg-info/10',    fg: 'text-info',    label: 'Note' },
-  TIP:       { Icon: Lightbulb,     ring: 'border-success/40', tint: 'bg-success/10', fg: 'text-success', label: 'Tip' },
-  IMPORTANT: { Icon: OctagonAlert,  ring: 'border-primary/40', tint: 'bg-primary/10', fg: 'text-primary', label: 'Important' },
-  WARNING:   { Icon: TriangleAlert, ring: 'border-warning/40', tint: 'bg-warning/10', fg: 'text-warning', label: 'Warning' },
-  CAUTION:   { Icon: ShieldAlert,   ring: 'border-danger/40',  tint: 'bg-danger/10',  fg: 'text-danger',  label: 'Caution' },
+const ALERT: Record<AlertKind, { Icon: typeof Info; tint: string; fg: string; label: string }> = {
+  NOTE:      { Icon: Info,          tint: 'bg-info/10',    fg: 'text-info',    label: 'Note' },
+  TIP:       { Icon: Lightbulb,     tint: 'bg-success/10', fg: 'text-success', label: 'Tip' },
+  IMPORTANT: { Icon: OctagonAlert,  tint: 'bg-primary/10', fg: 'text-primary', label: 'Important' },
+  WARNING:   { Icon: TriangleAlert, tint: 'bg-warning/10', fg: 'text-warning', label: 'Warning' },
+  CAUTION:   { Icon: ShieldAlert,   tint: 'bg-danger/10',  fg: 'text-danger',  label: 'Caution' },
 };
 
 // Dependency-free: tag top-level `> [!KIND]` blockquotes + strip the marker.
@@ -40,7 +40,7 @@ function remarkAlerts() {
 function Callout({ kind, children }: { kind: AlertKind; children: React.ReactNode }) {
   const a = ALERT[kind];
   return (
-    <div className={`not-prose my-3 rounded-lg border ${a.ring} ${a.tint} px-3.5 py-2.5`}>
+    <div className={`not-prose my-3 rounded-lg ${a.tint} px-3.5 py-2.5`}>
       <div className={`mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ${a.fg}`}>
         <a.Icon className="h-3.5 w-3.5" aria-hidden /> {a.label}
       </div>
@@ -77,31 +77,31 @@ function MarkdownMessageImpl({ content }: { content: string }) {
               return <CodeBlock language={lang || undefined} filename={file}>{code}</CodeBlock>;
             }
             return (
-              <code className="rounded border border-subtle bg-[var(--imp-code-bg)] px-1 py-0.5 text-[0.85em] text-primary break-words">
+              <code className="rounded bg-[var(--imp-code-bg)] px-1 py-0.5 text-[0.85em] text-primary break-words">
                 {children}
               </code>
             );
           },
           pre: ({ children }) => <>{children}</>,
           table: ({ children }) => (
-            <div className="my-3 overflow-x-auto rounded-lg border border-subtle">
+            <div className="my-3 overflow-x-auto rounded-lg bg-surface-1">
               <table className="w-full border-collapse text-sm">{children}</table>
             </div>
           ),
           thead: ({ children }) => <thead className="bg-surface-2">{children}</thead>,
           tr: ({ children }) => <tr className="even:bg-surface-1/40">{children}</tr>,
           th: ({ children }) => (
-            <th className="border-b border-subtle px-3 py-2 text-left font-semibold text-text">{children}</th>
+            <th className="border-b divide-hairline px-3 py-2 text-left font-semibold text-text">{children}</th>
           ),
           td: ({ children }) => (
-            <td className="border-b border-subtle px-3 py-2 text-text-muted break-words">{children}</td>
+            <td className="border-b divide-hairline px-3 py-2 text-text-muted break-words">{children}</td>
           ),
           img: ({ src, alt }) => (
             <img
               src={typeof src === 'string' ? src : ''}
               alt={alt ?? ''}
               loading="lazy"
-              className="my-2 max-w-full rounded-lg border border-subtle"
+              className="my-2 max-w-full rounded-lg"
             />
           ),
           blockquote: ({ node, children }) => {

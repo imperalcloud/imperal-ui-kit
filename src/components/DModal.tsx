@@ -191,8 +191,8 @@ export const DModal: UIComponent = ({ node, onAction }) => {
                 }}
                 className={`button-base px-4 text-sm ${
                   destructive
-                    ? 'bg-danger-fill border border-danger-fill text-on-danger-fill'
-                    : 'bg-primary border border-primary text-on-primary'
+                    ? 'button-danger-solid'
+                    : 'button-primary'
                 }`}
               >
                 {confirmText}

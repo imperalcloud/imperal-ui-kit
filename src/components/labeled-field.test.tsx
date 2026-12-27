@@ -208,7 +208,7 @@ describe('destructive dialog', () => {
   it('offers no silent X escape, and marks confirm as dangerous', () => {
     renderNode(destructive);
     expect(screen.queryByRole('button', { name: /close/i })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Delete forever' }).className).toContain('bg-danger');
+    expect(screen.getByRole('button', { name: 'Delete forever' }).className).toContain('button-danger-solid');
   });
 
   it('an ordinary dialog stays lightly dismissable', () => {

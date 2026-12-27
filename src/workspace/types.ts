@@ -24,10 +24,21 @@ export const WORKSPACE_SECTION_ORDER: readonly WorkspaceSectionId[] = [
 ] as const;
 
 /**
- * Live status for sidebar items.
- * Priority rule: `error` overrides `unseen` and `working`.
+ * Live status for sidebar items (4 canonical signals: working, unseen, attention, error).
+ * Priority rule: `error` overrides `attention`, `unseen`, and `working`.
  */
-export type WorkspaceItemStatus = 'idle' | 'working' | 'unseen' | 'error';
+export type WorkspaceItemStatus = 'idle' | 'working' | 'unseen' | 'attention' | 'error';
+
+/** Top-level mode tab rendered in the 54px WorkspaceLeftTopBar. */
+export interface WorkspaceTopNavTab {
+  id: string;
+  label: string;
+  icon: ReactNode;
+  active?: boolean;
+  /** Mode tabs (Chats, Automations, Routines, Space) get raised active state; action tabs (Search) do not. */
+  isMode?: boolean;
+  onClick?: () => void;
+}
 
 /** Project execution environment icon slot (optional). */
 export type WorkspaceProjectEnvironment = 'cloud' | 'local';
@@ -36,10 +47,45 @@ export type WorkspaceProjectEnvironment = 'cloud' | 'local';
 export type WorkspaceDropPosition = 'before' | 'after' | 'inside' | null;
 
 /** Badge tone on left rail buttons. */
-export type WorkspaceRailBadgeTone = 'activity' | 'notifications' | 'neutral';
+export type WorkspaceRailBadgeTone = 'activity' | 'notifications' | 'security' | 'neutral';
 
 /** Motion preset for left rail buttons. */
-export type WorkspaceRailMotion = 'none' | 'ecg' | 'bell-rattle';
+export type WorkspaceRailMotion = 'none' | 'ecg' | 'bell-rattle' | 'shield-wave';
+
+/** Agent candidate for Tandem / Pair Another Agent workflow. */
+export interface WorkspaceTandemAgent {
+  id: string;
+  name: string;
+  role?: string;
+  icon?: ReactNode;
+}
+
+/** Active Tandem pairing configuration shown in the composer bar & popover. */
+export interface WorkspaceTandemConfig {
+  agent: WorkspaceTandemAgent;
+  instructions?: string;
+  memberNotes?: Record<string, string>;
+}
+
+/** Single entry in the Google Docs-style left-docked Chat Outline. */
+export interface WorkspaceOutlineItem {
+  id: string;
+  label: string;
+  time?: string;
+  /** 1 = top-level user prompt / section, 2 = sub-heading inside response. */
+  level?: 1 | 2;
+  active?: boolean;
+}
+
+/** Pending approval or security alert item inside WorkspaceSecurityCenter. */
+export interface WorkspaceSecurityAlert {
+  id: string;
+  title: string;
+  description?: string;
+  severity?: 'critical' | 'warning' | 'info';
+  timestamp?: string;
+  source?: string;
+}
 
 /** Breadcrumb segment in the floating topbar. */
 export interface WorkspaceBreadcrumbItem {

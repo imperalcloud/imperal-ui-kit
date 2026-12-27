@@ -276,7 +276,7 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={resolvedSearchPlaceholder}
-                className="field-chrome w-full rounded-lg border border-default pl-8 pr-7 py-1.5 text-sm text-body focus-ring"
+                className="field-chrome w-full rounded-lg pl-8 pr-7 py-1.5 text-sm text-body focus-ring"
               />
               {query && (
                 <button
@@ -309,7 +309,7 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
                       ? 'bg-danger-fill text-on-danger-fill hover:opacity-90'
                       : bulk.variant === 'primary'
                         ? 'bg-primary text-on-primary hover:bg-primary-hover'
-                        : 'border border-default bg-transparent text-body hover:bg-raised'
+                        : 'bg-raised text-body hover:bg-panel'
                   }`}
                 >
                   {bulk.label}
@@ -471,7 +471,7 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
                                   if (e.key === 'Enter') commitEdit(row, col, editValue);
                                   if (e.key === 'Escape') setEditing(null);
                                 }}
-                                className="field-chrome w-full border border-primary rounded px-2 py-1 text-body text-sm focus:outline-none"
+                                className="field-chrome w-full rounded px-2 py-1 text-body text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                               />
                             </td>
                           );
@@ -521,7 +521,7 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
               aria-label={ui.messages.previousPage}
               disabled={currentPage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="btn-shape border border-default px-2 py-1 text-body hover:bg-raised disabled:opacity-40 focus-ring inline-flex items-center gap-1"
+              className="btn-shape bg-raised px-2 py-1 text-body hover:bg-panel disabled:opacity-40 focus-ring inline-flex items-center gap-1"
             >
               <ChevronLeft aria-hidden={true} className="h-3.5 w-3.5" />
               {ui.messages.prev}
@@ -531,7 +531,7 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
               aria-label={ui.messages.nextPage}
               disabled={currentPage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="btn-shape border border-default px-2 py-1 text-body hover:bg-raised disabled:opacity-40 focus-ring inline-flex items-center gap-1"
+              className="btn-shape bg-raised px-2 py-1 text-body hover:bg-panel disabled:opacity-40 focus-ring inline-flex items-center gap-1"
             >
               {ui.messages.next}
               <ChevronRight aria-hidden={true} className="h-3.5 w-3.5" />

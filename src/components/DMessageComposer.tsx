@@ -88,14 +88,14 @@ export const DMessageComposer: UIComponent = ({ node, onAction }) => {
         event.preventDefault();
         void submit();
       }}
-      className="flex flex-col gap-2 rounded-xl border border-[var(--imp-color-border-input)] bg-[var(--imp-color-surface-input)] p-2.5 focus-within:border-[var(--imp-color-primary)]"
+      className="flex flex-col gap-2 rounded-xl bg-[var(--imp-color-surface-input)] p-2.5 focus-within:ring-2 focus-within:ring-[var(--imp-color-focus-ring)]"
     >
       {attachments.length > 0 && (
         <div data-testid="composer-attachments" className="flex flex-wrap gap-1.5">
           {attachments.map((att, idx) => (
             <span
               key={`${att.name}-${idx}`}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--imp-color-border-subtle)] bg-[var(--imp-color-surface-2)] px-2 py-1 text-xs text-[var(--imp-color-text)]"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[var(--imp-color-surface-2)] px-2 py-1 text-xs text-[var(--imp-color-text)]"
             >
               <span className="max-w-[180px] truncate font-medium">{att.name}</span>
               <span className="text-[11px] text-[var(--imp-color-text-muted)]">{formatFileSize(att.size)}</span>
@@ -133,7 +133,7 @@ export const DMessageComposer: UIComponent = ({ node, onAction }) => {
               title={ui.messages.attachFile}
               disabled={isDisabled}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-lg border border-[var(--imp-color-border-subtle)] bg-[var(--imp-color-surface-2)] text-[var(--imp-color-text-muted)] transition-colors hover:bg-[var(--imp-color-surface-3)] hover:text-[var(--imp-color-text)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--imp-color-primary)]"
+              className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-lg bg-[var(--imp-color-surface-2)] text-[var(--imp-color-text-muted)] transition-colors hover:bg-[var(--imp-color-surface-3)] hover:text-[var(--imp-color-text)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--imp-color-primary)]"
             >
               <Paperclip className="h-4 w-4" aria-hidden="true" />
             </button>

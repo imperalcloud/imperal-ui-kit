@@ -29,8 +29,8 @@ export const ConnectionBadgeView: React.FC<{
             : tx('connectionBadge.what_you_send_goes_out_by_itself'),
         })
       }
-      className={`h-6 inline-flex items-center gap-1 rounded-full px-2 text-xs font-medium border transition-colors ${
- offline ? 'border-danger/40 bg-danger/12 text-danger' : 'border-warning/40 bg-warning/12 text-warning'
+      className={`h-6 inline-flex items-center gap-1 rounded-full px-2 text-xs font-medium transition-colors ${
+ offline ? 'bg-danger/12 text-danger' : 'bg-warning/12 text-warning'
  }`}
     >
       {offline ? <WifiOff className="h-3 w-3" /> : <RefreshCw className="h-3 w-3 animate-spin" />}

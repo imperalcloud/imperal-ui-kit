@@ -48,17 +48,17 @@ function normalizeBadge(badge: string | SelectOptionBadge): SelectOptionBadge {
 function badgeToneClass(tone: SelectOptionBadgeTone = 'neutral'): string {
   switch (tone) {
     case 'primary':
-      return 'border-primary text-primary bg-panel';
+      return 'bg-primary/15 text-primary';
     case 'success':
-      return 'border-success text-success bg-panel';
+      return 'bg-success/15 text-success';
     case 'warning':
-      return 'border-warning text-warning bg-panel';
+      return 'bg-warning/15 text-warning';
     case 'danger':
-      return 'border-danger text-danger bg-panel';
+      return 'bg-danger/15 text-danger';
     case 'info':
-      return 'border-info text-info bg-panel';
+      return 'bg-info/15 text-info';
     default:
-      return 'border-hair text-muted bg-raised';
+      return 'bg-raised text-muted';
   }
 }
 
@@ -387,7 +387,7 @@ export const DSelect: UIComponent = ({ node, onAction }) => {
                               {badges.map((badge, idx) => (
                                 <span
                                   key={`${badge.label}-${idx}`}
-                                  className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium leading-none ${badgeToneClass(badge.tone)}`}
+                                  className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-medium leading-none ${badgeToneClass(badge.tone)}`}
                                 >
                                   {badge.label}
                                 </span>

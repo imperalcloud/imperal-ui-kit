@@ -132,7 +132,7 @@ export const DMenu: UIComponent = ({ node, onAction }) => {
         >
           {items.map((item, index) => {
             const key = item.id ?? `${item.label ?? 'separator'}-${index}`;
-            if (item.separator) return <hr key={key} className="my-1 border-default" />;
+            if (item.separator) return <hr key={key} className="my-1 border-0 border-t divide-hairline" />;
             const Icon = item.icon ? (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>>)[item.icon] : null;
             return (
               <button

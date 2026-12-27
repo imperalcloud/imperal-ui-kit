@@ -12,7 +12,7 @@ export const DError: UIComponent = ({ node, onAction }) => {
       {retry && onAction && (
         <button
           onClick={() => onAction(retry)}
-          className="focus-ring mt-3 px-3 py-1.5 text-xs text-danger border border-danger rounded-md hover:bg-danger/30"
+          className="focus-ring mt-3 px-3 py-1.5 text-xs font-medium text-danger bg-danger/15 rounded-md hover:bg-danger/25 transition-colors"
         >
           Try again
         </button>

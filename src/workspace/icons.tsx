@@ -206,16 +206,14 @@ export const WorkspaceErrorTriangleIcon: React.FC<WorkspaceIconProps> = ({ size 
 );
 
 export const WorkspaceSidebarToggleIcon: React.FC<WorkspaceIconProps> = ({ size = 16, ...props }) => (
-  <svg {...baseProps(size, props)}>
-    <rect x="3" y="4" width="18" height="16" rx="2" />
-    <path d="M9 4v16" />
+  <svg {...baseProps(size, props)} strokeWidth={props.strokeWidth ?? 1.8}>
+    <path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM9 5v14" />
   </svg>
 );
 
 export const WorkspaceRightDrawerToggleIcon: React.FC<WorkspaceIconProps> = ({ size = 16, ...props }) => (
-  <svg {...baseProps(size, props)}>
-    <rect x="3" y="4" width="18" height="16" rx="2" />
-    <path d="M15 4v16" />
+  <svg {...baseProps(size, props)} strokeWidth={props.strokeWidth ?? 1.8}>
+    <path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM15 5v14" />
   </svg>
 );
 
@@ -294,6 +292,65 @@ export const WorkspaceShareIcon: React.FC<WorkspaceIconProps> = ({ size = 14, ..
     <circle cx="18" cy="19" r="2.75" />
     <path d="m8.5 13.4 7 4.2" />
     <path d="m15.5 6.4-7 4.2" />
+  </svg>
+);
+
+export const WorkspaceTandemIcon: React.FC<WorkspaceIconProps> = ({ size = 15, ...props }) => (
+  <svg {...baseProps(size, props)}>
+    <circle cx="8.5" cy="9" r="3" />
+    <path d="M3.5 18.5a5 5 0 0 1 10 0" />
+    <circle cx="16.5" cy="8.5" r="2.5" />
+    <path d="M15.5 18.5h5a4 4 0 0 0-4-4c-.7 0-1.35.18-1.92.5" />
+  </svg>
+);
+
+export const WorkspaceOutlineIcon: React.FC<WorkspaceIconProps> = ({ size = 16, ...props }) => (
+  <svg {...baseProps(size, props)}>
+    <path d="M4 6h16" />
+    <path d="M4 12h11" />
+    <path d="M4 18h14" />
+  </svg>
+);
+
+export const WorkspacePinIcon: React.FC<WorkspaceIconProps> = ({ size = 16, ...props }) => (
+  <svg {...baseProps(size, props)}>
+    <path d="M12 17v5" />
+    <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+  </svg>
+);
+
+export const WorkspaceSpaceIcon: React.FC<WorkspaceIconProps> = ({ size = 18, ...props }) => (
+  <svg {...baseProps(size, props)}>
+    <path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.8 8.3 4.5 4.5 0 0 0 6.5 19Z" />
+    <path d="M9 15.2h6" />
+    <path d="M10.5 12.2h3" />
+  </svg>
+);
+
+export const WorkspaceAttentionIcon: React.FC<WorkspaceIconProps> = ({ size = 16, ...props }) => (
+  <svg viewBox="0 0 16 16" width={size} height={size} fill="none" aria-hidden="true" {...props}>
+    <path
+      d="M8 2.15 14.15 13a.88.88 0 0 1-.77 1.32H2.62A.88.88 0 0 1 1.85 13L8 2.15Z"
+      fill="color-mix(in srgb, currentColor 22%, transparent)"
+      stroke="currentColor"
+      strokeWidth="1.45"
+      strokeLinejoin="round"
+    />
+    <circle cx="8" cy="9.9" r="1.35" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+export const WorkspaceStoppedCircleIcon: React.FC<WorkspaceIconProps> = ({ size = 16, ...props }) => (
+  <svg viewBox="0 0 16 16" width={size} height={size} fill="none" aria-hidden="true" {...props}>
+    <circle
+      cx="8"
+      cy="8"
+      r="6.2"
+      fill="color-mix(in srgb, currentColor 24%, transparent)"
+      stroke="currentColor"
+      strokeWidth="1.5"
+    />
+    <path d="M5.1 8h5.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
   </svg>
 );
 

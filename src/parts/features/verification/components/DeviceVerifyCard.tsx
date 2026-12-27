@@ -137,7 +137,7 @@ export const DeviceVerifyCard: React.FC<DeviceVerifyCardProps> = ({
   return (
     <section
       data-testid="verification-device-card"
-      className={`min-w-0 max-w-full overflow-hidden rounded-[var(--imp-radius-lg)] border border-border bg-surface-card shadow-xs ${
+      className={`min-w-0 max-w-full overflow-hidden rounded-[var(--imp-radius-lg)] bg-surface-card shadow-xs ${
  compact ? 'p-3' : 'p-4 sm:p-5'
  }`}
     >
@@ -215,7 +215,7 @@ export const DeviceVerifyCard: React.FC<DeviceVerifyCardProps> = ({
                   data-testid="device-code-deny"
                   disabled={!canDeny}
                   onClick={() => void handleDeny()}
-                  className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[var(--imp-radius-md)] border border-border bg-card px-3 font-medium text-[var(--imp-status-fail-ink)] transition-colors hover:bg-[var(--imp-status-fail-bg)] disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[var(--imp-radius-md)] bg-card px-3 font-medium text-[var(--imp-status-fail-ink)] transition-colors hover:bg-[var(--imp-status-fail-bg)] disabled:cursor-not-allowed disabled:opacity-50 ${
  compact ? 'min-h-[36px] py-1.5 text-xs' : 'min-h-[44px] py-2.5 text-sm'
  }`}
                 >
@@ -241,7 +241,7 @@ export const DeviceVerifyCard: React.FC<DeviceVerifyCardProps> = ({
             </p>
           )}
           {asker.state === 'ok' && (
-            <div data-testid="device-code-asker" className="mt-2 flex items-start gap-2 rounded-[var(--imp-radius-md)] border border-warning/35 bg-warning/8 px-3 py-2 text-xs text-body">
+            <div data-testid="device-code-asker" className="mt-2 flex items-start gap-2 rounded-[var(--imp-radius-md)] bg-warning/10 px-3 py-2 text-xs text-body">
               <Monitor className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
               <span>
                 <span className="font-semibold">{tx('deviceVerifyCard.asking_to_sign_in')}</span>
@@ -265,7 +265,7 @@ export const DeviceVerifyCard: React.FC<DeviceVerifyCardProps> = ({
         {feedback && (
           <div data-testid="device-code-feedback" role="status" aria-live="polite">
             {feedback.kind === 'success' ? (
-              <div className="flex items-start gap-2 rounded-[var(--imp-radius-md)] border border-success/30 bg-success/10 px-3 py-2.5 text-xs text-body">
+              <div className="flex items-start gap-2 rounded-[var(--imp-radius-md)] bg-success/10 px-3 py-2.5 text-xs text-body">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                 <span>{feedback.message}</span>
               </div>

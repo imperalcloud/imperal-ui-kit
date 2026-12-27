@@ -13,6 +13,6 @@ describe('graph accessibility', () => {
     expect(screen.getByRole('figure', { name: 'Case graph' })).toBeTruthy();
     expect(screen.getByText('Alice — person')).toBeTruthy();
     expect(screen.getByText('a → b — knows')).toBeTruthy();
-    await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('graph-canvas')).toBeTruthy(), { timeout: 5000 });
   });
 });

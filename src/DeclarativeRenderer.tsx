@@ -60,7 +60,7 @@ class NodeErrorBoundary extends React.Component<BoundaryProps, BoundaryState> {
   render() {
     if (this.state.failed) {
       return (
-        <div role="alert" className="rounded border border-danger/40 bg-danger/10 px-2 py-1 text-xs text-danger">
+        <div role="alert" className="rounded bg-danger/10 px-2 py-1 text-xs text-danger">
           {this.props.fallbackMessage}
         </div>
       );
@@ -109,7 +109,7 @@ function RendererNode({ node, onAction, fallbackMessage, onError, signalsState }
 }) {
   const Component = getComponent(node.type);
   if (!Component) {
-    if (process.env.NODE_ENV === 'development') return <div role="alert" className="rounded border border-danger/40 bg-danger/10 px-2 py-1 text-xs text-danger">Unknown component: <code>{node.type}</code></div>;
+    if (process.env.NODE_ENV === 'development') return <div role="alert" className="rounded bg-danger/10 px-2 py-1 text-xs text-danger">Unknown component: <code>{node.type}</code></div>;
     return null;
   }
   const effectiveNode: UINode = {

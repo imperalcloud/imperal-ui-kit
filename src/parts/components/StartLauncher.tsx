@@ -808,13 +808,13 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
         aria-modal="true"
         aria-label={tx('startLauncher.app_launchpad_my_apps_marketplace')}
         data-testid="start-launcher-popover"
-        className="w-full max-w-[640px] max-h-[min(680px,calc(100dvh-64px))] rounded-2xl border border-hair bg-panel/98 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden"
+        className="w-full max-w-[640px] max-h-[min(680px,calc(100dvh-64px))] rounded-2xl bg-panel/98 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden"
       >
         {/* Top Header + Tabs + Unified Search (matches Panel AppLaunchpad) */}
         <div className="p-3.5 border-b divide-hairline flex flex-col gap-2.5 shrink-0">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="h-6 w-6 rounded-lg bg-primary/16 border border-primary/35 inline-flex items-center justify-center text-primary shrink-0">
+              <span className="h-6 w-6 rounded-lg bg-primary/16 inline-flex items-center justify-center text-primary shrink-0">
                 <ImperalLogo className="h-4 w-4 shrink-0" title="Imperal" />
               </span>
               <span className="text-xs font-semibold text-body truncate">
@@ -879,14 +879,14 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
           </div>
 
           {/* 2-tab Switcher: My apps & Store (exact Panel AppLaunchpad tabs) */}
-          <div className="grid grid-cols-2 gap-1 surface p-1 border">
+          <div className="grid grid-cols-2 gap-1 surface p-1">
             <button
               type="button"
               onClick={() => setTab('my_apps')}
               data-testid="start-tab-installed"
               className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs transition-colors ${
  tab === 'my_apps'
- ? 'bg-panel text-body font-semibold shadow-xs border border-hair'
+ ? 'bg-panel text-body font-semibold shadow-xs'
  : 'text-muted hover:text-body'
  }`}
             >
@@ -902,7 +902,7 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
               data-testid="start-tab-marketplace"
               className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs transition-colors ${
  tab === 'store'
- ? 'bg-panel text-body font-semibold shadow-xs border border-hair'
+ ? 'bg-panel text-body font-semibold shadow-xs'
  : 'text-muted hover:text-body'
  }`}
             >
@@ -931,10 +931,10 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
                       setCategoryFilter(pill.id);
                       setActiveIndex(0);
                     }}
-                    className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border transition-colors ${
+                    className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs transition-colors ${
  selected
- ? 'bg-primary/16 border-primary/45 text-body font-semibold'
- : 'bg-app border-hair text-muted hover:text-body hover:border-border-strong'
+ ? 'bg-primary/16 text-body font-semibold'
+ : 'bg-app text-muted hover:text-body hover:bg-card'
  }`}
                   >
                     <span>{pill.label}</span>
@@ -972,7 +972,7 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
                 <button
                   type="button"
                   onClick={() => setTab('store')}
-                  className="mt-1 px-3 py-1.5 rounded-lg bg-primary/14 border border-primary/35 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
+                  className="mt-1 px-3 py-1.5 rounded-lg bg-primary/14 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
                 >
                   {tx('startLauncher.open_the_marketplace')}
                 </button>
@@ -1030,10 +1030,10 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
                               }}
                               onClick={() => runItem(item)}
                               aria-current={isSelected ? 'true' : undefined}
-                              className={`group w-full h-full flex items-start gap-2.5 p-2.5 pr-8 rounded-xl border text-left transition-all ${
+                              className={`group w-full h-full flex items-start gap-2.5 p-2.5 pr-8 rounded-xl text-left transition-all ${
  isSelected
- ? 'border-primary/60 bg-primary/10 shadow-xs'
- : 'border-hair bg-app/75 hover:bg-card hover:border-primary/35'
+ ? 'bg-primary/10 shadow-xs'
+ : 'bg-app/75 hover:bg-card'
  }`}
                             >
                               <LauncherAppIcon appId={item.app.app_id} name={item.app.name} />
@@ -1074,13 +1074,13 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
                             }}
                             onClick={() => runItem(item)}
                             aria-current={isSelected ? 'true' : undefined}
-                            className={`group flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all ${
+                            className={`group flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-all ${
  isSelected
- ? 'border-primary/60 bg-primary/10 shadow-xs'
- : 'border-hair bg-app/75 hover:bg-card hover:border-primary/35'
+ ? 'bg-primary/10 shadow-xs'
+ : 'bg-app/75 hover:bg-card'
  }`}
                           >
-                            <span className="h-8 w-8 rounded-lg bg-primary/12 border border-primary/25 inline-flex items-center justify-center shrink-0">
+                            <span className="h-8 w-8 rounded-lg bg-primary/12 inline-flex items-center justify-center shrink-0">
                               <DesktopActionIcon icon={act.icon} resolvedTheme={resolvedTheme} />
                             </span>
                             <div className="min-w-0 flex-1">
@@ -1089,7 +1089,7 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
                                   {act.label}
                                 </span>
                                 {act.shortcut && (
-                                  <kbd className="surface border px-1.5 py-0.5 font-mono text-2xs text-subtle shrink-0">
+                                  <kbd className="surface px-1.5 py-0.5 font-mono text-2xs text-subtle shrink-0">
                                     {act.shortcut}
                                   </kbd>
                                 )}
@@ -1126,10 +1126,10 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
                       if (el) itemRefs.current.set(idx, el);
                     }}
                     onMouseEnter={() => setActiveIndex(idx)}
-                    className={`flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-colors ${
+                    className={`flex items-center justify-between gap-2.5 p-2.5 rounded-xl transition-colors ${
  isSelected
- ? 'border-primary/60 bg-primary/10'
- : 'border-hair bg-app/75 hover:border-border-strong'
+ ? 'bg-primary/10'
+ : 'bg-app/75 hover:bg-card'
  }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -1139,7 +1139,7 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
                           <span className="text-xs font-semibold text-body truncate">
                             {app.display_name || app.name || app.app_id}
                           </span>
-                          <span className="hidden sm:inline-flex px-1.5 py-0.5 surface border text-2xs text-subtle shrink-0">
+                          <span className="hidden sm:inline-flex px-1.5 py-0.5 surface text-2xs text-subtle shrink-0">
                             {catLabel}
                           </span>
                         </div>
@@ -1154,7 +1154,7 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
                       <button
                         type="button"
                         onClick={() => handleOpenApp(app.app_id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-primary/35 bg-primary/12 text-xs font-medium text-primary hover:bg-primary/20 transition-colors shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/12 text-xs font-medium text-primary hover:bg-primary/20 transition-colors shrink-0"
                       >
                         <Check className="h-3 w-3" />
                         <span>{tx('startLauncher.open')}</span>
@@ -1182,22 +1182,22 @@ export const StartLauncher: React.FC<StartLauncherProps> = ({ source, actions, s
         </div>
 
         {/* Footer Keyboard Legend + Quick Links */}
-        <div className="px-3.5 py-2 border-t border-hair bg-app/70 flex flex-wrap items-center justify-between gap-2 text-2xs text-muted shrink-0">
+        <div className="px-3.5 py-2 border-t divide-hairline bg-app/70 flex flex-wrap items-center justify-between gap-2 text-2xs text-muted shrink-0">
           <div className="hidden sm:flex items-center gap-2.5">
             <span className="inline-flex items-center gap-1">
-              <kbd className="surface border px-1 py-0.5 font-mono text-2xs">↑↓</kbd>
+              <kbd className="surface px-1 py-0.5 font-mono text-2xs">↑↓</kbd>
               <span>{tx('startLauncher.navigate')}</span>
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="surface border px-1 py-0.5 font-mono text-2xs">↵</kbd>
+              <kbd className="surface px-1 py-0.5 font-mono text-2xs">↵</kbd>
               <span>{tx('startLauncher.open_2')}</span>
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="surface border px-1 py-0.5 font-mono text-2xs">Tab</kbd>
+              <kbd className="surface px-1 py-0.5 font-mono text-2xs">Tab</kbd>
               <span>{tx('startLauncher.switch_tab')}</span>
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="surface border px-1 py-0.5 font-mono text-2xs">Esc</kbd>
+              <kbd className="surface px-1 py-0.5 font-mono text-2xs">Esc</kbd>
               <span>{tx('startLauncher.close_2')}</span>
             </span>
           </div>

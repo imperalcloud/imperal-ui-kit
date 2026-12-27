@@ -2,17 +2,20 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { useExclusivePopover } from '../parts/lib/popover';
 import {
   WorkspaceChevronDownIcon,
+  WorkspaceCloseIcon,
   WorkspaceMicIcon,
   WorkspacePlusIcon,
   WorkspaceSendIcon,
   WorkspaceSettingsIcon,
   WorkspaceStopIcon,
+  WorkspaceTandemIcon,
 } from './icons';
 import type {
   WorkspaceComposerGlowBehavior,
   WorkspaceComposerGlowVariant,
   WorkspaceModeOption,
   WorkspaceModelOption,
+  WorkspaceTandemConfig,
 } from './types';
 
 export interface WorkspaceComposerIslandProps {
@@ -64,7 +67,17 @@ export interface WorkspaceComposerIslandProps {
   modelPrefix?: string;
   onOpenSettings?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   settingsOpen?: boolean;
-  /** Optional desktop extension controls placed in the bottom-left bar after mode/model. */
+  /** Optional active Tandem (paired agent) configuration rendered as a bar inside the composer. */
+  tandem?: WorkspaceTandemConfig | null;
+  onTandemClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onTandemClear?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  /** Optional Pair Another Agent button in the bottom-left bar. */
+  onPairAgent?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  pairOpen?: boolean;
+  pairLabel?: string;
+  pairPrefix?: string;
+  clearTandemLabel?: string;
+  /** Optional desktop extension controls placed in the bottom-left bar after mode/model/pair. */
   leftExtras?: React.ReactNode;
   /** Optional desktop extension controls placed in the bottom-right bar before settings. */
   rightExtras?: React.ReactNode;
@@ -123,6 +136,14 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
   modelPrefix = 'model:',
   onOpenSettings,
   settingsOpen = false,
+  tandem = null,
+  onTandemClick,
+  onTandemClear,
+  onPairAgent,
+  pairOpen = false,
+  pairLabel = 'Pair agent',
+  pairPrefix = 'tandem:',
+  clearTandemLabel = 'Unpair agent',
   leftExtras,
   rightExtras,
   attachLabel = 'Attach file',
@@ -173,13 +194,14 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
     }
   }, [autoFocus, disabled]);
 
-  // Auto-resize textarea smoothly between 34px and 160px
+  // Auto-resize textarea smoothly between 34px and 160px without showing a scrollbar
   useLayoutEffect(() => {
     const el = internalRef.current;
     if (!el) return;
     el.style.height = 'auto';
     const next = Math.min(160, Math.max(34, el.scrollHeight));
     el.style.height = `${next}px`;
+    el.style.overflowY = el.scrollHeight > 160 ? 'auto' : 'hidden';
   }, [value]);
 
   // Restore focus to the trigger button when Escape closes an open menu
@@ -203,6 +225,7 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
   const hasBottomBar =
     hasModes ||
     hasModels ||
+    Boolean(onPairAgent) ||
     Boolean(leftExtras) ||
     Boolean(rightExtras) ||
     Boolean(onOpenSettings);
@@ -228,6 +251,7 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
         className={[
           'imp-ws-composer-shell',
           focused ? 'is-focused' : '',
+          voiceActive ? 'is-recording' : '',
           glowVariant === 'tier' ? 'imp-ws-composer-shell--tier' : '',
           glowBehavior !== 'focus' ? `imp-ws-composer-shell--glow-${glowBehavior}` : '',
         ]
@@ -237,8 +261,41 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
         data-glow-behavior={glowBehavior}
         data-testid={`${testId}-shell`}
       >
-        <div className="imp-ws-composer-glow" aria-hidden="true" />
+        <div className="imp-ws-composer-glow" aria-hidden="true">
+          <div className="imp-ws-composer-glow-core" />
+          <div className="imp-ws-composer-glow-edge" />
+        </div>
         <div className="imp-ws-composer-box" role="region" aria-label={composerAriaLabel}>
+          {tandem ? (
+            <div className="imp-ws-tandem-bar" data-testid={`${testId}-tandem-bar`}>
+              <button
+                type="button"
+                className="imp-ws-tandem-info"
+                onClick={onTandemClick ?? onPairAgent}
+                data-testid={`${testId}-tandem-info`}
+              >
+                {tandem.agent.icon ?? <WorkspaceTandemIcon size={14} />}
+                <span className="imp-ws-tandem-text">
+                  <strong>{tandem.agent.name}</strong>
+                  {tandem.agent.role ? (
+                    <span className="imp-ws-tandem-meta"> · {tandem.agent.role}</span>
+                  ) : null}
+                </span>
+              </button>
+              {onTandemClear ? (
+                <button
+                  type="button"
+                  className="imp-ws-tandem-clear"
+                  aria-label={clearTandemLabel}
+                  title={clearTandemLabel}
+                  onClick={onTandemClear}
+                  data-testid={`${testId}-tandem-clear`}
+                >
+                  <WorkspaceCloseIcon size={13} />
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           {topSlot ? <div className="imp-ws-composer-slot">{topSlot}</div> : null}
 
           <div className="imp-ws-composer-top">
@@ -286,7 +343,7 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
             {onVoice ? (
               <button
                 type="button"
-                className={['imp-ws-composer-icon-btn', voiceActive ? 'is-active' : '']
+                className={['imp-ws-composer-icon-btn', voiceActive ? 'is-active is-recording' : '']
                   .filter(Boolean)
                   .join(' ')}
                 aria-label={voiceLabel}
@@ -296,7 +353,16 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                 onClick={onVoice}
                 data-testid={`${testId}-voice`}
               >
-                <WorkspaceMicIcon size={18} />
+                {voiceActive ? (
+                  <span className="imp-ws-voice-eq" aria-hidden="true" data-testid={`${testId}-voice-eq`}>
+                    <i className="imp-ws-voice-eq-bar" />
+                    <i className="imp-ws-voice-eq-bar" />
+                    <i className="imp-ws-voice-eq-bar" />
+                    <i className="imp-ws-voice-eq-bar" />
+                  </span>
+                ) : (
+                  <WorkspaceMicIcon size={18} />
+                )}
               </button>
             ) : null}
 
@@ -309,12 +375,14 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                 onClick={onStop}
                 data-testid={`${testId}-stop`}
               >
-                <WorkspaceStopIcon size={14} />
+                <WorkspaceStopIcon size={13} />
               </button>
             ) : (
               <button
                 type="button"
-                className="imp-ws-composer-send-btn"
+                className={['imp-ws-composer-send-btn', voiceActive ? 'is-recording' : '']
+                  .filter(Boolean)
+                  .join(' ')}
                 aria-label={sendLabel}
                 title={sendLabel}
                 disabled={disabled || !sendEnabled}
@@ -439,6 +507,34 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                     </div>
                   ) : null}
                 </div>
+              ) : null}
+
+              {onPairAgent ? (
+                <button
+                  type="button"
+                  className={['imp-ws-select-btn', tandem ? 'is-paired' : '']
+                    .filter(Boolean)
+                    .join(' ')}
+                  aria-haspopup="dialog"
+                  aria-expanded={pairOpen}
+                  onClick={(e) => {
+                    setOpenMenu(null);
+                    onPairAgent(e);
+                  }}
+                  data-testid={`${testId}-pair-btn`}
+                >
+                  <span className="imp-ws-select-icon" aria-hidden="true">
+                    <WorkspaceTandemIcon size={13.5} />
+                  </span>
+                  {tandem ? (
+                    <>
+                      <span className="imp-ws-select-prefix">{pairPrefix}</span>
+                      <span className="imp-ws-select-value">{tandem.agent.name}</span>
+                    </>
+                  ) : (
+                    <span className="imp-ws-select-value">{pairLabel}</span>
+                  )}
+                </button>
               ) : null}
 
               {leftExtras}

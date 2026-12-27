@@ -26,8 +26,8 @@ function ToolbarBtn({
       className={[
         'p-1.5 rounded text-xs transition-all duration-150',
         active
-          ? 'bg-primary/20 text-primary border border-primary/30'
-          : 'text-muted hover:text-body hover:bg-card border border-transparent',
+          ? 'bg-primary/20 text-primary'
+          : 'text-muted hover:text-body hover:bg-card',
       ].join(' ')}
     >
       {children}
@@ -168,7 +168,7 @@ export const DRichEditor: UIComponent = ({ node, onAction }) => {
     <div className="surface flex flex-col overflow-hidden focus-within:outline focus-within:outline-2 focus-within:outline-[var(--imp-color-focus-ring)] focus-within:outline-offset-2">
       {/* Toolbar */}
       {toolbar && editor && (
-        <div className="flex items-center flex-wrap gap-0 px-2 py-1.5 border-b border-hair bg-app/50">
+        <div className="flex items-center flex-wrap gap-0 px-2 py-1.5 border-b divide-hairline bg-app/50">
           <ToolbarBtn active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} title="Bold">
             <span className="font-bold">B</span>
           </ToolbarBtn>

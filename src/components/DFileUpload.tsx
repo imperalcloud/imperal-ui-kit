@@ -280,13 +280,13 @@ export const DFileUpload: UIComponent = ({ node, onAction }) => {
         onDragLeave={() => setDragOver(false)}
         onDrop={e => { e.preventDefault(); setDragOver(false); processFiles(e.dataTransfer.files); }}
         className={[
-          'group relative rounded-xl border-2 border-dashed cursor-pointer text-center',
+          'group relative rounded-xl border border-dashed cursor-pointer text-center',
           'outline-none transition-all duration-200 motion-reduce:transition-none',
           'focus-visible:ring-2 focus-visible:ring-focus/70 focus-visible:ring-offset-1 focus-visible:ring-offset-transparent',
           compact ? 'p-3' : 'p-6',
           dragOver
             ? 'border-primary bg-primary/10 scale-[1.01] motion-reduce:scale-100'
-            : 'border-default hover:border-strong hover:bg-white/[0.02]',
+            : 'divide-hairline bg-panel hover:bg-card',
           futuristic && dragOver ? 'shadow-[0_0_0_.25rem_color-mix(in_srgb,var(--imp-color-primary)_15%,transparent)]' : '',
         ].join(' ')}
       >

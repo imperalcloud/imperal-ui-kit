@@ -145,20 +145,14 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
     }
   };
 
-  const borderTone = requires_panel_release
-    ? 'border-[var(--imp-gate-money-border)]'
-    : statusInfo.pending
-      ? 'border-[var(--imp-gate-border)]'
-      : 'border-[var(--imp-color-border-subtle)]';
-
   const statusPillClass =
     statusInfo.tone === 'success'
-      ? 'border-[var(--imp-status-work-border)] bg-[var(--imp-status-work-bg)] text-[var(--imp-status-work-ink)]'
+      ? 'bg-[var(--imp-status-work-bg)] text-[var(--imp-status-work-ink)]'
       : statusInfo.tone === 'danger'
-        ? 'border-[var(--imp-gate-money-border)] bg-[var(--imp-gate-money-bg)] text-[var(--imp-gate-money-ink)]'
+        ? 'bg-[var(--imp-gate-money-bg)] text-[var(--imp-gate-money-ink)]'
         : statusInfo.tone === 'warning'
-          ? 'border-[var(--imp-status-wait-border)] bg-[var(--imp-status-wait-bg)] text-[var(--imp-status-wait-ink)]'
-          : 'border-[var(--imp-color-border-subtle)] bg-[var(--imp-color-surface-2)] text-[var(--imp-color-text-muted)]';
+          ? 'bg-[var(--imp-status-wait-bg)] text-[var(--imp-status-wait-ink)]'
+          : 'bg-[var(--imp-color-surface-2)] text-[var(--imp-color-text-muted)]';
 
   const ttlText = formatTtl(ttl, isRu ? 'ru' : 'en');
   const createdText = formatTimestamp(created_at, isRu ? 'ru' : 'en');
@@ -171,15 +165,15 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
       data-human-only={String(Boolean(isHumanOnly))}
       data-gate-status={statusInfo.pending ? 'pending' : (status ?? 'resolved')}
       aria-label={isRu ? `Ворота подтверждения: ${actionName}` : `Confirmation gate: ${actionName}`}
-      className={`rounded-2xl border ${borderTone} bg-[var(--imp-gate-bg)] p-4 text-[var(--imp-color-text)]`}
+      className="rounded-2xl bg-[var(--imp-gate-bg)] p-4 text-[var(--imp-color-text)]"
     >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-2.5">
           <span
-            className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${
+            className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
               requires_panel_release
-                ? 'border-[var(--imp-gate-money-border)] bg-[var(--imp-gate-money-bg)] text-[var(--imp-gate-money-ink)]'
-                : 'border-[var(--imp-status-wait-border)] bg-[var(--imp-status-wait-bg)] text-[var(--imp-status-wait-ink)]'
+                ? 'bg-[var(--imp-gate-money-bg)] text-[var(--imp-gate-money-ink)]'
+                : 'bg-[var(--imp-status-wait-bg)] text-[var(--imp-status-wait-ink)]'
             }`}
           >
             {requires_panel_release ? (
@@ -195,7 +189,7 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
                 {actionName}
               </span>
               {app_id && (
-                <span className="rounded-md border border-[var(--imp-color-border-subtle)] bg-[var(--imp-color-surface-2)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--imp-color-text-muted)]">
+                <span className="rounded-md bg-[var(--imp-color-surface-2)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--imp-color-text-muted)]">
                   {app_id}
                 </span>
               )}
@@ -217,7 +211,7 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
           {isHumanOnly && (
             <span
               data-testid="gatecard-human-only-badge"
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--imp-gate-money-border)] bg-[var(--imp-gate-money-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--imp-gate-money-ink)]"
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--imp-gate-money-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--imp-gate-money-ink)]"
             >
               <UserCheck className="h-3 w-3" aria-hidden="true" />
               {isRu ? 'Только человек' : 'Human only'}
@@ -225,7 +219,7 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
           )}
           <span
             data-testid="gatecard-status-badge"
-            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${statusPillClass}`}
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium ${statusPillClass}`}
           >
             {statusInfo.label}
           </span>
@@ -235,7 +229,7 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
       {requires_panel_release && (
         <div
           data-testid="gatecard-panel-release-notice"
-          className="mt-3 rounded-xl border border-[var(--imp-gate-money-border)] bg-[var(--imp-gate-money-bg)] px-3 py-2 text-xs text-[var(--imp-gate-money-ink)]"
+          className="mt-3 rounded-xl bg-[var(--imp-gate-money-bg)] px-3 py-2 text-xs text-[var(--imp-gate-money-ink)]"
         >
           {isRu
             ? 'Денежное или защищённое действие: одобрение принимается только от чистой сессии человека в панели.'
@@ -244,7 +238,7 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
       )}
 
       {hasParams && (
-        <div className="mt-3 rounded-xl border border-[var(--imp-color-border-subtle)] bg-[var(--imp-color-surface-2)]">
+        <div className="mt-3 rounded-xl bg-[var(--imp-color-surface-2)]">
           <button
             type="button"
             data-testid="gatecard-params-toggle"
@@ -296,7 +290,7 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
               disabled={actionRunner.pending}
               aria-busy={pendingDecision === 'cancel'}
               onClick={() => void decide('cancel')}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--imp-color-border-subtle)] bg-[var(--imp-color-surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--imp-color-text)] transition-colors hover:bg-[var(--imp-color-surface-3)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--imp-color-surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--imp-color-text)] transition-colors hover:bg-[var(--imp-color-surface-3)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <XCircle className="h-3.5 w-3.5 text-[var(--imp-status-fail-ink)]" aria-hidden="true" />
               <span>{isRu ? 'Отклонить' : 'Cancel'}</span>

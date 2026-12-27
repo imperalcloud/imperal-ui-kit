@@ -24,7 +24,7 @@ export const ChatErrorLine: React.FC<{
     <div
       role="alert"
       data-testid="chat-error"
-      className={`${inFeed ? ANSWER_COLUMN : 'w-full'} rounded-xl border border-danger/30 bg-danger/[0.07] px-3 py-2 text-[13px] text-body select-text`}
+      className={`${inFeed ? ANSWER_COLUMN : 'w-full'} rounded-xl bg-danger/[0.07] px-3 py-2 text-[13px] text-body select-text`}
     >
       <div className="flex items-start gap-2">
         <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-danger" />

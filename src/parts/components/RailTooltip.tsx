@@ -93,7 +93,7 @@ export const RailTooltip: React.FC<RailTooltipProps> = ({
           <span
             role="tooltip"
             style={{ top: coords.top, left: coords.left }}
-            className={`tooltip-pad pointer-events-none fixed z-[var(--imp-z-popover,60)] ${transformClass} rounded-lg border border-hair bg-raised px-2.5 py-1.5 text-xs text-body shadow-xl backdrop-blur-md whitespace-nowrap`}
+            className={`tooltip-pad pointer-events-none fixed z-[var(--imp-z-popover,60)] ${transformClass} rounded-lg bg-raised px-2.5 py-1.5 text-xs text-body shadow-xl backdrop-blur-md whitespace-nowrap`}
           >
             <span className="flex items-center gap-2">
               <span className="font-medium text-body">{label}</span>

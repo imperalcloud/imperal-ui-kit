@@ -189,7 +189,7 @@ export const DWorkspaceShell: UIComponent = ({ node, onAction }) => {
       data-active-view={active_view}
     >
       {/* Top workspace chrome bar */}
-      <header className="flex flex-wrap items-start sm:items-center justify-between gap-3 border-b border-hair bg-panel px-4 py-2.5 shrink-0">
+      <header className="flex flex-wrap items-start sm:items-center justify-between gap-3 border-b divide-hairline bg-panel px-4 py-2.5 shrink-0">
         <div className="flex items-start gap-2.5 min-w-[min(100%,20rem)] flex-1">
           {left_rail && (
             <button
@@ -214,7 +214,7 @@ export const DWorkspaceShell: UIComponent = ({ node, onAction }) => {
           {views.length > 0 && (
             <nav
               aria-label="Workspace views"
-              className="inline-flex max-w-full overflow-x-auto items-center gap-1 rounded-lg border border-hair bg-app p-1"
+              className="inline-flex max-w-full overflow-x-auto items-center gap-1 rounded-lg bg-app p-1"
               data-testid="workspace-view-switcher"
             >
               {views.map((view) => {
@@ -229,15 +229,15 @@ export const DWorkspaceShell: UIComponent = ({ node, onAction }) => {
                     className={[
                       'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-ring',
                       isActive
-                        ? 'bg-raised text-body border border-default'
-                        : 'border border-transparent text-muted hover:text-body hover:bg-card',
+                        ? 'bg-raised text-body'
+                        : 'text-muted hover:text-body hover:bg-card',
                       view.disabled ? 'opacity-45 cursor-not-allowed' : '',
                     ].join(' ')}
                     data-testid={`workspace-view-${view.id}`}
                   >
                     <span>{view.label}</span>
                     {typeof view.badge === 'number' && view.badge > 0 && (
-                      <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-card border border-hair px-1.5 py-0.2 font-mono text-[10px] text-body">
+                      <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-card px-1.5 py-0.2 font-mono text-[10px] text-body">
                         {view.badge}
                       </span>
                     )}
@@ -252,12 +252,12 @@ export const DWorkspaceShell: UIComponent = ({ node, onAction }) => {
               type="button"
               onClick={() => setCmdOpen(true)}
               aria-label={ui.messages.openCommandBar}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-default bg-card px-2.5 py-1.5 text-xs text-muted hover:border-strong hover:text-body focus-ring"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-card px-2.5 py-1.5 text-xs text-muted hover:bg-raised hover:text-body focus-ring"
               data-testid="workspace-command-trigger"
             >
               <Command aria-hidden="true" className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{ui.messages.openCommandBar}</span>
-              <kbd className="rounded bg-raised border border-hair px-1 py-0.5 font-mono text-[10px] text-subtle">
+              <kbd className="rounded bg-raised px-1 py-0.5 font-mono text-[10px] text-subtle">
                 ⌘K
               </kbd>
             </button>
@@ -285,7 +285,7 @@ export const DWorkspaceShell: UIComponent = ({ node, onAction }) => {
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {left_rail && leftOpen && (
           <aside
-            className="w-64 shrink-0 border-r border-hair bg-panel overflow-y-auto p-3 hidden md:flex md:flex-col min-h-0"
+            className="w-64 shrink-0 bg-panel overflow-y-auto p-3 hidden md:flex md:flex-col min-h-0"
             data-testid="workspace-left-rail"
           >
             {renderChildren([left_rail], dispatch)}
@@ -325,7 +325,7 @@ export const DWorkspaceShell: UIComponent = ({ node, onAction }) => {
             aria-labelledby={cmdDialogTitleId}
             className="surface-overlay relative w-full max-w-lg overflow-hidden"
           >
-            <div className="flex items-center gap-2 border-b border-hair px-3 py-2.5">
+            <div className="flex items-center gap-2 border-b divide-hairline px-3 py-2.5">
               <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
               <input
                 ref={cmdInputRef}
@@ -404,7 +404,7 @@ export const DWorkspaceShell: UIComponent = ({ node, onAction }) => {
                         >
                           <span className="truncate">{item.label}</span>
                           {item.shortcut && (
-                            <kbd className="rounded bg-card border border-hair px-1.5 py-0.5 font-mono text-[10px] text-subtle">
+                            <kbd className="rounded bg-card px-1.5 py-0.5 font-mono text-[10px] text-subtle">
                               {item.shortcut}
                             </kbd>
                           )}

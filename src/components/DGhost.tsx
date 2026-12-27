@@ -27,7 +27,7 @@ export const DGhost: UIComponent = ({ node, onAction }) => {
     >
       {child ? renderChildren(child, onAction) : null}
       {reason ? (
-        <div className="absolute top-2 right-2 flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-warning/15 text-warning border border-warning/25 backdrop-blur-sm pointer-events-none shadow-sm">
+        <div className="absolute top-2 right-2 flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-warning/15 text-warning backdrop-blur-sm pointer-events-none shadow-sm">
           <span className="w-1.5 h-1.5 rounded-full bg-warning animate-ping" />
           <span>{reason}</span>
         </div>

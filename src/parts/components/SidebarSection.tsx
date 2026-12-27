@@ -97,7 +97,7 @@ export const SidebarSectionHeader: React.FC<{
 /** A divided block of a sidebar: a hairline above every section but the first with 10 px on both sides of it;
  * what is under the header starts 16 px in (the header itself stays at the edge). */
 export const sidebarSectionClass =
-  'flex flex-col gap-0.5 py-2.5 ps-4 [&>.imp-sb-head]:-ms-4 border-t border-hair first:border-t-0 first:pt-1';
+  'flex flex-col gap-0.5 py-2.5 ps-4 [&>.imp-sb-head]:-ms-4 border-t divide-hairline first:border-t-0 first:pt-1';
 
 /** One row of a sidebar list (chat, agent, room): no box, radius 8, soft grey hover, a dark blue tint when chosen
  * (its text and type icon then near white). */
@@ -126,20 +126,20 @@ export const sidebarEmptyClass = 'px-2.5 py-1.5 text-xs text-subtle leading-rela
  */
 export const PAGE_BAR_H = 'h-14';
 export const sidebarIconButtonClass =
-  'h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-lg border border-hair bg-app text-muted hover:text-body transition-colors disabled:opacity-50';
+  'h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-lg bg-card hover:bg-raised text-muted hover:text-body transition-colors disabled:opacity-50';
 
 export const SidebarTop: React.FC<{
   primary?: { label: string; icon?: React.ReactNode; title: string; onClick: () => void; testId?: string };
   children?: React.ReactNode;
 }> = ({ primary, children }) => (
-  <div className={`${PAGE_BAR_H} px-3 border-b border-hair flex items-center gap-1.5 shrink-0`}>
+  <div className={`${PAGE_BAR_H} px-3 border-b divide-hairline flex items-center gap-1.5 shrink-0`}>
     {primary && (
       <button
         type="button"
         data-testid={primary.testId}
         onClick={primary.onClick}
         title={primary.title}
-        className="button-base button-primary border text-sm flex-1 min-w-0 transition-opacity"
+        className="button-base button-primary text-sm flex-1 min-w-0 transition-opacity"
       >
         {primary.icon}
         <span className="truncate">{primary.label}</span>
@@ -156,7 +156,7 @@ export const PageBar: React.FC<{
   leading?: React.ReactNode;
   actions?: React.ReactNode;
 }> = ({ title, hint, leading, actions }) => (
-  <div className={`${PAGE_BAR_H} px-4 border-b border-hair bg-panel flex items-center justify-between gap-3 shrink-0`}>
+  <div className={`${PAGE_BAR_H} px-4 border-b divide-hairline bg-panel flex items-center justify-between gap-3 shrink-0`}>
     <div className="flex items-center gap-2.5 min-w-0">
       {leading}
       <div className="min-w-0">

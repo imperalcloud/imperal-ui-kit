@@ -67,11 +67,10 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
         data-testid="spatial-canvas"
         data-building={building ? 'true' : 'false'}
         data-canvas-mode={isLegacyMode ? 'legacy' : 'v2'}
-        className={`relative w-full rounded-xl border overflow-hidden select-none ${className}`}
+        className={`relative w-full rounded-xl overflow-hidden select-none ${className}`}
         style={{
           ...canvasHeightStyle,
           backgroundColor: 'var(--imp-canvas-bg)',
-          borderColor: 'var(--imp-color-border-subtle)',
         }}
       >
         {building ? (
@@ -106,11 +105,10 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
       data-testid="spatial-canvas"
       data-building="false"
       data-canvas-mode={isLegacyMode ? 'legacy' : 'v2'}
-      className={`relative w-full rounded-xl border overflow-hidden flex flex-col items-center justify-center gap-2 p-6 text-center ${className}`}
+      className={`relative w-full rounded-xl overflow-hidden flex flex-col items-center justify-center gap-2 p-6 text-center ${className}`}
       style={{
         ...canvasHeightStyle,
         backgroundColor: 'var(--imp-canvas-bg)',
-        borderColor: 'var(--imp-color-border-subtle)',
       }}
     >
       <p className="text-xs font-medium text-muted">

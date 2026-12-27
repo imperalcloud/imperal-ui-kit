@@ -50,7 +50,7 @@ export const NavRail: React.FC<NavRailProps> = ({ pinnedApps, activeAppId = null
           data-testid="rail-home"
           onClick={onHome}
           aria-label={tx('desktopShellSlots.home')}
-          className="flex items-center h-10 w-10 justify-center mx-auto rounded-xl text-muted hover:text-body hover:bg-card/80 border border-transparent transition-colors"
+          className="flex items-center h-10 w-10 justify-center mx-auto rounded-xl text-muted hover:text-body hover:bg-card/80 transition-colors"
         >
           <LayoutDashboard className="h-5 w-5 text-primary" />
         </button>
@@ -73,8 +73,8 @@ export const NavRail: React.FC<NavRailProps> = ({ pinnedApps, activeAppId = null
                     data-testid={`rail-pinned-${app.id}`}
                     className={`flex items-center h-10 w-10 justify-center mx-auto rounded-xl transition-colors ${
  active
- ? 'bg-primary/14 border border-primary/35 shadow-xs'
- : 'hover:bg-card/80 border border-transparent'
+ ? 'bg-primary/14 shadow-xs'
+ : 'hover:bg-card/80'
  }`}
                   >
                     <AppIcon appId={app.id} name={app.name} />
@@ -118,7 +118,6 @@ export const NavRail: React.FC<NavRailProps> = ({ pinnedApps, activeAppId = null
             boxShadow: startOpen
               ? '0 0 20px color-mix(in srgb, var(--imp-color-primary) 50%, transparent), inset 0 1px 0 0 color-mix(in srgb, var(--imp-color-text-on-primary) 45%, transparent)'
               : '0 4px 14px color-mix(in srgb, var(--imp-color-primary) 35%, transparent), inset 0 1px 0 0 color-mix(in srgb, var(--imp-color-text-on-primary) 30%, transparent)',
-            border: '1px solid color-mix(in srgb, var(--imp-color-text-on-primary) 18%, transparent)',
           }}
         >
           <span

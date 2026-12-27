@@ -60,9 +60,9 @@ export const DDiffView: UIComponent = ({ node }) => {
       data-testid="diffview"
       data-truncated={String(Boolean(truncated))}
       aria-label={isRu ? `Изменения в файле ${path}` : `Diff for ${path}`}
-      className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] text-[var(--imp-color-text)]"
+      className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl bg-[var(--imp-color-surface-card)] text-[var(--imp-color-text)]"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-2)] px-3.5 py-2.5">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b divide-hairline bg-[var(--imp-color-surface-2)] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <FileCode2 className="h-4 w-4 shrink-0 text-[var(--imp-color-text-muted)]" aria-hidden="true" />
           <span
@@ -73,7 +73,7 @@ export const DDiffView: UIComponent = ({ node }) => {
             {path}
           </span>
           {language && (
-            <span className="rounded border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--imp-color-text-muted)]">
+            <span className="rounded bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--imp-color-text-muted)]">
               {language}
             </span>
           )}
@@ -108,7 +108,7 @@ export const DDiffView: UIComponent = ({ node }) => {
             <tbody>
               {hunks.map((hunk, hunkIdx) => (
                 <React.Fragment key={`hunk-${hunkIdx}`}>
-                  <tr className="border-y border-[var(--imp-color-border-card)] bg-[var(--imp-diff-hunk-bg)] text-[var(--imp-diff-hunk-ink)]">
+                  <tr className="bg-[var(--imp-diff-hunk-bg)] text-[var(--imp-diff-hunk-ink)]">
                     <td colSpan={4} className="px-3 py-1 text-[11px]">
                       {hunk.header}
                     </td>
@@ -134,10 +134,10 @@ export const DDiffView: UIComponent = ({ node }) => {
                         data-diff-kind={line.kind}
                         className={rowClass}
                       >
-                        <td className="w-10 select-none border-r border-[var(--imp-color-border-subtle)] px-2 py-0.5 text-right text-[11px] tabular-nums text-[var(--imp-color-text-muted)]">
+                        <td className="w-10 select-none border-r divide-hairline px-2 py-0.5 text-right text-[11px] tabular-nums text-[var(--imp-color-text-muted)]">
                           {line.old_line ?? ''}
                         </td>
-                        <td className="w-10 select-none border-r border-[var(--imp-color-border-subtle)] px-2 py-0.5 text-right text-[11px] tabular-nums text-[var(--imp-color-text-muted)]">
+                        <td className="w-10 select-none border-r divide-hairline px-2 py-0.5 text-right text-[11px] tabular-nums text-[var(--imp-color-text-muted)]">
                           {line.new_line ?? ''}
                         </td>
                         <td className={`w-5 select-none px-1.5 py-0.5 text-center font-semibold ${signColor}`}>
@@ -159,7 +159,7 @@ export const DDiffView: UIComponent = ({ node }) => {
       {truncated && (
         <footer
           data-testid="diffview-truncated"
-          className="flex items-center gap-1.5 border-t border-[var(--imp-color-border-card)] bg-[var(--imp-status-wait-bg)] px-3.5 py-2 text-xs text-[var(--imp-status-wait-ink)]"
+          className="flex items-center gap-1.5 bg-[var(--imp-status-wait-bg)] px-3.5 py-2 text-xs text-[var(--imp-status-wait-ink)]"
         >
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>

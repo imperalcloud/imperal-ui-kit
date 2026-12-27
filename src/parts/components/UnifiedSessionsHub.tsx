@@ -366,25 +366,25 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
         return {
           label: tx('unifiedSessionsHub.working'),
           dot: 'status-dot-work',
-          pill: 'bg-success/12 text-success border-success/30',
+          pill: 'bg-success/12 text-success',
         };
       case 'wait':
         return {
           label: tx('unifiedSessionsHub.needs_you'),
           dot: 'status-dot-wait',
-          pill: 'bg-warning/14 text-warning border-warning/35',
+          pill: 'bg-warning/14 text-warning',
         };
       case 'fail':
         return {
           label: tx('unifiedSessionsHub.error'),
           dot: 'status-dot-fail',
-          pill: 'bg-danger/14 text-danger border-danger/35',
+          pill: 'bg-danger/14 text-danger',
         };
       default:
         return {
           label: tx('unifiedSessionsHub.idle'),
           dot: 'status-dot-idle',
-          pill: 'bg-card text-muted border-hair',
+          pill: 'bg-card text-muted',
         };
     }
   };
@@ -428,7 +428,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
             disabled={refreshing}
             className={`${
  isSheet ? 'min-h-[44px] min-w-[44px]' : 'h-8 w-8'
- } rounded-[var(--imp-radius-md)] border border-hair bg-app text-muted hover:text-body inline-flex items-center justify-center transition-colors shrink-0`}
+ } rounded-[var(--imp-radius-md)] bg-app text-muted hover:text-body hover:bg-card inline-flex items-center justify-center transition-colors shrink-0`}
             title={tx('unifiedSessionsHub.refresh_status')}
             aria-label={tx('unifiedSessionsHub.refresh_status')}
           >
@@ -480,7 +480,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
       <div
         role="tablist"
         aria-label={tx('unifiedSessionsHub.sessions_and_activity_sections')}
-        className={`grid ${onManageServers ? 'grid-cols-4' : 'grid-cols-3'} gap-1 rounded-[var(--imp-radius-md)] bg-app border border-hair p-1`}
+        className={`grid ${onManageServers ? 'grid-cols-4' : 'grid-cols-3'} gap-1 rounded-[var(--imp-radius-md)] bg-app p-1`}
       >
         {(
           [
@@ -531,7 +531,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
  isSheet ? 'min-h-[44px]' : 'min-h-[32px]'
  } rounded-[var(--imp-radius-sm)] ${onManageServers ? 'px-1 gap-0.5' : 'px-2 gap-1'} py-1 text-xs font-medium inline-flex items-center justify-center transition-colors min-w-0 ${
  active
- ? 'bg-surface-card text-body shadow-xs border border-hair'
+ ? 'bg-surface-card text-body shadow-xs'
  : 'text-muted hover:text-body'
  }`}
             >
@@ -560,7 +560,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
         <div className="flex flex-col gap-2 min-w-0">
           {/* control from afar for the whole account (owner 12-13): one line, opens the control */}
           {onManageServers && (
-            <div className="surface border px-3 py-2 flex flex-col gap-2 min-w-0">
+            <div className="surface px-3 py-2 flex flex-col gap-2 min-w-0">
               <div className="flex items-center gap-2 min-w-0">
                 <Radio className={`h-3.5 w-3.5 shrink-0 ${remoteAccountOn ? 'text-success' : 'text-muted'}`} />
                 <span className="text-xs text-body truncate flex-1">
@@ -604,10 +604,10 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
                     onClick={() => setStateFilter(id)}
                     className={`${
  isSheet ? 'min-h-[36px] px-3' : 'min-h-[26px] px-2.5'
- } rounded-full text-2xs font-medium border transition-colors ${
+ } rounded-full text-2xs font-medium transition-colors ${
  active
  ? 'state-selected text-body'
- : 'border-hair bg-app text-muted hover:text-body'
+ : 'bg-app text-muted hover:text-body hover:bg-card'
  }`}
                   >
                     {label}
@@ -623,10 +623,10 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
               <button
                 type="button"
                 onClick={() => setSurfaceFilter('all')}
-                className={`min-h-[22px] px-2 rounded-md text-2xs font-medium border transition-colors ${
+                className={`min-h-[22px] px-2 rounded-md text-2xs font-medium transition-colors ${
  surfaceFilter === 'all'
  ? 'state-selected text-body'
- : 'divide-hairline text-muted hover:text-body'
+ : 'bg-app text-muted hover:text-body hover:bg-card'
  }`}
                 title={tx('unifiedSessionsHub.agents_everywhere')}
               >
@@ -638,10 +638,10 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
                   type="button"
                   onClick={() => setSurfaceFilter(surfaceFilter === info.id ? 'all' : info.id)}
                   title={tx('unifiedSessionsHub.only_surface', { label: info.label })}
-                  className={`min-h-[22px] px-1.5 rounded-md text-2xs font-medium border inline-flex items-center gap-1 transition-colors ${
+                  className={`min-h-[22px] px-1.5 rounded-md text-2xs font-medium inline-flex items-center gap-1 transition-colors ${
  surfaceFilter === info.id
  ? 'state-selected text-body'
- : 'divide-hairline text-muted hover:text-body'
+ : 'bg-app text-muted hover:text-body hover:bg-card'
  }`}
                 >
                   <span className="text-primary">{info.icon}</span>
@@ -680,7 +680,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
 
           {/* Live Orchestra & Multi-Surface Agent Sessions */}
           {sortedAgents.length === 0 && visibleConnectedSessions.length === 0 ? (
-            <div className="rounded-[var(--imp-radius-md)] border border-dashed border-hair bg-app/60 px-3 py-5 text-center flex flex-col items-center gap-1.5">
+            <div className="rounded-[var(--imp-radius-md)] bg-app/60 px-3 py-5 text-center flex flex-col items-center gap-1.5">
               <Sparkles className="h-5 w-5 text-primary/80" />
               <div className="font-medium text-body">
                 {agents.length === 0
@@ -720,7 +720,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
                     aria-expanded={expandedAgent === agent.id}
                     title={tx('unifiedSessionsHub.click_to_answer_the_agent')}
                     onClick={() => setExpandedAgent((cur) => (cur === agent.id ? null : agent.id))}
-                    className={`w-full text-left rounded-[var(--imp-radius-md)] border border-hair bg-app hover:border-primary/45 px-3 py-2.5 flex flex-col gap-1.5 transition-colors min-w-0 ${
+                    className={`w-full text-left rounded-[var(--imp-radius-md)] bg-app hover:bg-card px-3 py-2.5 flex flex-col gap-1.5 transition-colors min-w-0 ${
  isSheet ? 'min-h-[56px]' : ''
  }`}
                   >
@@ -741,7 +741,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
                         )}
                       </div>
                       <span
-                        className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border text-2xs font-medium ${st.pill}`}
+                        className={`shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-2xs font-medium ${st.pill}`}
                       >
                         {st.label}
                       </span>
@@ -751,7 +751,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
                     <div className="flex flex-wrap items-center gap-1.5 text-2xs text-muted">
                       <span
                         data-testid={`agent-surface-badge-${surface.id}`}
-                        className="inline-flex items-center gap-1 surface border px-1.5 py-0.5 font-medium text-body"
+                        className="inline-flex items-center gap-1 surface px-1.5 py-0.5 font-medium text-body"
                       >
                         <span className="text-primary">{surface.icon}</span>
                         <span>{surface.label}</span>
@@ -763,7 +763,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
                         if (!route) return null;
                         return (
                           <span
-                            className="inline-flex items-center gap-1 rounded-md border border-success/40 bg-success/10 px-1.5 py-0.5 font-medium text-success"
+                            className="inline-flex items-center gap-1 rounded-md bg-success/10 px-1.5 py-0.5 font-medium text-success"
                             title={tx('unifiedSessionsHub.remote_control_is_on', { places: route })}
                           >
                             <Radio className="h-2.5 w-2.5" />
@@ -795,7 +795,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
 
                     {/* Need Attention Prompt */}
                     {agent.need && (
-                      <div className="rounded-lg border border-warning/35 bg-warning/10 px-2 py-1 text-2xs text-warning flex items-start gap-1.5">
+                      <div className="rounded-lg bg-warning/10 px-2 py-1 text-2xs text-warning flex items-start gap-1.5">
                         <AlertTriangle className="h-3 w-3 shrink-0 mt-0.5" />
                         <span className="leading-snug">{agent.need}</span>
                       </div>
@@ -821,10 +821,10 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
                   {/* a click opens the card: answer the agent right here, or see it in the room (owner 12-13) */}
                   {expandedAgent === agent.id && (
                     <div
-                      className={`rounded-[var(--imp-radius-md)] border px-3 py-2 flex flex-col gap-2 ${
+                      className={`rounded-[var(--imp-radius-md)] px-3 py-2 flex flex-col gap-2 ${
  agent.need || agent.state === 'wait'
- ? 'border-warning/30 bg-warning/5'
- : 'border-hair bg-app'
+ ? 'bg-warning/8'
+ : 'bg-app'
  }`}
                     >
                       {renderReplyBox?.(agent.id)}
@@ -858,7 +858,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
                       <div
                         key={sess.id}
                         data-testid={`sessions-hub-connected-${sess.id}`}
-                        className="surface border px-3 py-2 flex items-center justify-between gap-2 min-w-0"
+                        className="surface px-3 py-2 flex items-center justify-between gap-2 min-w-0"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 min-w-0">
@@ -872,7 +872,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
                             </span>
                           </div>
                           <div className="mt-1 flex items-center gap-1.5 text-2xs text-muted">
-                            <span className="inline-flex items-center gap-1 surface border px-1.5 py-0.5 text-body">
+                            <span className="inline-flex items-center gap-1 surface px-1.5 py-0.5 text-body">
                               <span className="text-primary">{surf.icon}</span>
                               <span>{surf.label}</span>
                             </span>
@@ -889,7 +889,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
                             onClick={() => onAttachConnectedSession(sess)}
                             className={`${
  isSheet ? 'min-h-[38px] px-3' : 'min-h-[28px] px-2.5'
- } rounded-[var(--imp-radius-sm)] border border-primary/40 bg-primary/10 text-primary text-xs font-medium hover:bg-primary/18 transition-colors shrink-0`}
+ } rounded-[var(--imp-radius-sm)] bg-primary/10 text-primary text-xs font-medium hover:bg-primary/18 transition-colors shrink-0`}
                           >
                             {tx('unifiedSessionsHub.attach')}
                           </button>
@@ -907,7 +907,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
       {activeTab === 'rooms' && (
         <div className="flex flex-col gap-2 min-w-0">
           {rooms.length === 0 ? (
-            <div className="rounded-[var(--imp-radius-md)] border border-dashed border-hair bg-app/60 px-3 py-5 text-center flex flex-col items-center gap-1.5">
+            <div className="rounded-[var(--imp-radius-md)] bg-app/60 px-3 py-5 text-center flex flex-col items-center gap-1.5">
               <Users className="h-5 w-5 text-primary/80" />
               <div className="font-medium text-body">
                 {tx('unifiedSessionsHub.no_active_tandem_rooms')}
@@ -936,7 +936,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
                     type="button"
                     onClick={() => onOpenAgentsRoom?.(room.id)}
                     title={tx('unifiedSessionsHub.open_this_room_in_agents')}
-                    className={`w-full text-left rounded-[var(--imp-radius-md)] border border-hair bg-app hover:border-primary/45 px-3 py-2.5 flex flex-col gap-1.5 transition-colors ${
+                    className={`w-full text-left rounded-[var(--imp-radius-md)] bg-app hover:bg-card px-3 py-2.5 flex flex-col gap-1.5 transition-colors ${
  isSheet ? 'min-h-[52px]' : ''
  }`}
                   >
@@ -988,7 +988,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
       {/* Footer Quick Navigation - only where it belongs (agents and rooms) */}
       {(activeTab === 'agents' || activeTab === 'rooms') && (onOpenAgentsRoom || onOpenPendingControl) && (
         <div
-          className={`grid gap-1.5 pt-1 border-t border-hair ${
+          className={`grid gap-1.5 pt-1 border-t divide-hairline ${
  onOpenAgentsRoom && onOpenPendingControl ? 'grid-cols-2' : 'grid-cols-1'
  }`}
         >
@@ -999,7 +999,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
               onClick={() => onOpenAgentsRoom?.()}
               className={`${
  isSheet ? 'min-h-[44px]' : 'min-h-[32px]'
- } rounded-[var(--imp-radius-md)] border border-hair bg-app hover:bg-card px-2 text-xs font-medium text-body inline-flex items-center justify-center gap-1.5 transition-colors`}
+ } rounded-[var(--imp-radius-md)] bg-app hover:bg-card px-2 text-xs font-medium text-body inline-flex items-center justify-center gap-1.5 transition-colors`}
             >
               <Bot className="h-3.5 w-3.5 text-primary shrink-0" />
               <span className="truncate">{tx('unifiedSessionsHub.agents_room')}</span>
@@ -1012,7 +1012,7 @@ export const UnifiedSessionsHub: React.FC<UnifiedSessionsHubProps> = ({
               onClick={onOpenPendingControl}
               className={`${
  isSheet ? 'min-h-[44px]' : 'min-h-[32px]'
- } rounded-[var(--imp-radius-md)] border border-hair bg-app hover:bg-card px-2 text-xs font-medium text-body inline-flex items-center justify-center gap-1.5 transition-colors`}
+ } rounded-[var(--imp-radius-md)] bg-app hover:bg-card px-2 text-xs font-medium text-body inline-flex items-center justify-center gap-1.5 transition-colors`}
             >
               <AlertTriangle
                 className={`h-3.5 w-3.5 shrink-0 ${

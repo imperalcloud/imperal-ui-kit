@@ -59,7 +59,7 @@ export const DecisionCard: React.FC<{
     <div
         data-testid={`sessions-hub-decision-card-${gate.confirmation_id}`}
         data-size={size}
-        className="rounded-[var(--imp-radius-md)] border border-warning/40 bg-warning/8 px-3 py-2 flex flex-col gap-1.5"
+        className="rounded-[var(--imp-radius-md)] bg-warning/8 px-3 py-2 flex flex-col gap-1.5"
       >
         <div className="flex items-start justify-between gap-2 min-w-0">
           <div className="min-w-0 flex-1">
@@ -73,7 +73,7 @@ export const DecisionCard: React.FC<{
             )}
           </div>
           {gate.app_id && (
-            <span className="shrink-0 surface border px-1.5 py-0.5 text-2xs font-mono text-muted">
+            <span className="shrink-0 surface px-1.5 py-0.5 text-2xs font-mono text-muted">
               {gate.app_id}
             </span>
           )}
@@ -94,7 +94,7 @@ export const DecisionCard: React.FC<{
               <button
                 type="button"
                 onClick={onOpenPendingControl}
-                className="px-2 py-1 rounded-[var(--imp-radius-sm)] border border-primary/40 bg-primary/12 text-primary text-2xs font-semibold"
+                className="px-2 py-1 rounded-[var(--imp-radius-sm)] bg-primary/12 text-primary text-2xs font-semibold hover:bg-primary/20"
               >
                 {tx('decisionCard.open')}
               </button>
@@ -111,7 +111,7 @@ export const DecisionCard: React.FC<{
                     type="button"
                     disabled={busy}
                     onClick={() => void decide('answer', opt)}
-                    className="px-2 py-0.5 rounded-md border border-primary/40 bg-primary/10 text-2xs font-medium text-body hover:bg-primary/20 disabled:opacity-50"
+                    className="px-2 py-0.5 rounded-md bg-primary/10 text-2xs font-medium text-body hover:bg-primary/20 disabled:opacity-50"
                     title={tx('decisionCard.answer', { opt })}
                   >
                     {opt}
@@ -132,7 +132,7 @@ export const DecisionCard: React.FC<{
                   type="button"
                   disabled={busy || !(draft).trim()}
                   onClick={() => void decide('answer')}
-                  data-size="xs" className="button-base button-primary border"
+                  data-size="xs" className="button-base button-primary"
                 >
                   {tx('decisionCard.answer_2')}
                 </button>
@@ -144,7 +144,7 @@ export const DecisionCard: React.FC<{
                 data-testid={`decision-approve-${gate.confirmation_id}`}
                 disabled={busy}
                 onClick={() => void decide('approve')}
-                className="flex-1 px-2 py-1 rounded-[var(--imp-radius-sm)] bg-success/18 border border-success/40 text-success text-2xs font-semibold hover:bg-success/25 disabled:opacity-50"
+                className="flex-1 px-2 py-1 rounded-[var(--imp-radius-sm)] bg-success/18 text-success text-2xs font-semibold hover:bg-success/25 disabled:opacity-50"
               >
                 {needsDeviceRelease(gate) && canReleaseHere ? (
                   <span className="inline-flex items-center gap-1" title={tx('decisionCard.confirm_with_touch_id_or')}>

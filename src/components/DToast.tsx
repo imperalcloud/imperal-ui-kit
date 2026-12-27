@@ -26,28 +26,28 @@ const VARIANT_META: Record<
   }
 > = {
   info: {
-    toneClass: 'toast-info border-primary/30',
+    toneClass: 'toast-info',
     iconClass: 'text-primary',
     role: 'status',
     live: 'polite',
     Icon: Info,
   },
   success: {
-    toneClass: 'toast-success border-success/30',
+    toneClass: 'toast-success',
     iconClass: 'text-success',
     role: 'status',
     live: 'polite',
     Icon: CheckCircle2,
   },
   warn: {
-    toneClass: 'toast-warning border-warning/30',
+    toneClass: 'toast-warning',
     iconClass: 'text-warning',
     role: 'status',
     live: 'polite',
     Icon: AlertTriangle,
   },
   error: {
-    toneClass: 'toast-danger border-danger/30',
+    toneClass: 'toast-danger',
     iconClass: 'text-danger',
     role: 'alert',
     live: 'assertive',
@@ -157,7 +157,7 @@ export const DToast: UIComponent = ({ node, onAction }) => {
           setPaused(false);
         }
       }}
-      className={`surface-overlay flex w-full max-w-[min(100%,28rem)] items-start gap-3 rounded-xl border px-4 py-3 text-sm text-body ${toneClass}`}
+      className={`surface-overlay flex w-full max-w-[min(100%,28rem)] items-start gap-3 rounded-xl px-4 py-3 text-sm text-body ${toneClass}`}
     >
       <Icon aria-hidden={true} className={`mt-0.5 size-4 shrink-0 ${iconClass}`} />
 

@@ -6,13 +6,13 @@ import type { UIComponent } from '../types';
 type BadgeColor = 'blue' | 'green' | 'red' | 'yellow' | 'gray' | 'purple' | 'orange';
 
 const COLOR_CLASSES: Record<BadgeColor, string> = {
-  blue: 'bg-primary/15 text-primary border-primary/20',
-  green: 'bg-success/15 text-success border-success/20',
-  red: 'bg-danger/15 text-danger border-danger/20',
-  yellow: 'bg-warning/15 text-warning border-warning/20',
-  gray: 'bg-raised/40 text-muted border-default/50',
-  purple: 'bg-accent/15 text-primary border-primary/20',
-  orange: 'bg-warning/15 text-warning border-warning/20',
+  blue: 'bg-primary/15 text-primary',
+  green: 'bg-success/15 text-success',
+  red: 'bg-danger/15 text-danger',
+  yellow: 'bg-warning/15 text-warning',
+  gray: 'bg-raised/60 text-muted',
+  purple: 'bg-accent/15 text-primary',
+  orange: 'bg-warning/15 text-warning',
 };
 
 type BadgeSize = 'sm' | 'md';
@@ -40,7 +40,7 @@ export const DBadge: UIComponent = ({ node }) => {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border font-medium ${colorClass} ${sizeClass}`}
+      className={`inline-flex items-center gap-1 rounded-full font-medium ${colorClass} ${sizeClass}`}
     >
       {dot && (
         <span

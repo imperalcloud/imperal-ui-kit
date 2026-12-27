@@ -356,7 +356,7 @@ export const UnifiedPromptComposer: React.FC<UnifiedPromptComposerProps> = ({
               {queue.map((q, idx) => (
                 <div
                   key={q.id}
-                  className="flex items-center justify-between gap-2 surface border px-2.5 py-1 text-xs"
+                  className="flex items-center justify-between gap-2 surface px-2.5 py-1 text-xs"
                 >
                   <span className="min-w-0 truncate text-body">
                     <span className="font-mono text-2xs text-primary mr-1.5">
@@ -603,13 +603,13 @@ export const UnifiedPromptComposer: React.FC<UnifiedPromptComposerProps> = ({
                     {settingsOpen && (
                       <div
                         data-testid={`${testIdPrefix}-settings-popover`}
-                        className="absolute right-0 bottom-full mb-2 z-50 w-72 max-w-[calc(100vw-1.5rem)] surface-overlay border p-3 flex flex-col gap-3 text-xs"
+                        className="absolute right-0 bottom-full mb-2 z-50 w-72 max-w-[calc(100vw-1.5rem)] surface-overlay p-3 flex flex-col gap-3 text-xs"
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-body">
                             {tx('unifiedPromptComposer.composer_settings')}
                           </span>
-                          <span className="text-2xs font-mono uppercase px-1.5 py-0.5 surface border text-muted">
+                          <span className="text-2xs font-mono uppercase px-1.5 py-0.5 surface text-muted">
                             {mode === 'agent'
                               ? tx('unifiedPromptComposer.agent')
                               : tx('unifiedPromptComposer.chat')}
@@ -623,7 +623,7 @@ export const UnifiedPromptComposer: React.FC<UnifiedPromptComposerProps> = ({
                               <CornerDownLeft className="h-3 w-3 text-primary" />
                               <span>{tx('unifiedPromptComposer.send_shortcut')}</span>
                             </span>
-                            <div className="grid grid-cols-2 gap-1 surface border p-1">
+                            <div className="grid grid-cols-2 gap-1 surface p-1">
                               {(
                                 [
                                   ['enter', 'Enter', tx('unifiedPromptComposer.shift_newline')],
@@ -667,7 +667,7 @@ export const UnifiedPromptComposer: React.FC<UnifiedPromptComposerProps> = ({
                               <Mic className="h-3 w-3 text-primary" />
                               <span>{tx('unifiedPromptComposer.voice_dictation')}</span>
                             </span>
-                            <div className="grid grid-cols-2 gap-1 surface border p-1">
+                            <div className="grid grid-cols-2 gap-1 surface p-1">
                               {(
                                 [
                                   [false, tx('unifiedPromptComposer.insert_to_draft')],
@@ -709,7 +709,7 @@ export const UnifiedPromptComposer: React.FC<UnifiedPromptComposerProps> = ({
                               )}
                               <span>{tx('unifiedPromptComposer.voice_replies_tts')}</span>
                             </span>
-                            <div className="grid grid-cols-3 gap-1 surface border p-1">
+                            <div className="grid grid-cols-3 gap-1 surface p-1">
                               {(
                                 [
                                   ['off', tx('unifiedPromptComposer.off')],
@@ -747,7 +747,7 @@ export const UnifiedPromptComposer: React.FC<UnifiedPromptComposerProps> = ({
                                 {formatVoiceSpeed(preferences.ttsSpeed)}
                               </span>
                             </div>
-                            <div className="grid grid-cols-5 gap-1 surface border p-1">
+                            <div className="grid grid-cols-5 gap-1 surface p-1">
                               {VOICE_SPEED_OPTIONS.map((spd) => {
                                 const active = preferences.ttsSpeed === spd;
                                 return (

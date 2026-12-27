@@ -16,5 +16,5 @@ export const CHART_SERIES = [
   'var(--imp-chart-series-7, var(--imp-color-danger))',
   'var(--imp-chart-series-8, var(--imp-color-warning))',
 ];
-export const CHART_TOOLTIP_STYLE = { backgroundColor: 'var(--imp-color-surface-2)', border: '.0625rem solid var(--imp-color-border)', borderRadius: 'var(--imp-radius-md)', color: 'var(--imp-color-text)', fontSize: '.75rem' };
+export const CHART_TOOLTIP_STYLE = { backgroundColor: 'var(--imp-color-surface-2)', border: '0', borderRadius: 'var(--imp-radius-md)', boxShadow: 'var(--imp-elevation-overlay)', color: 'var(--imp-color-text)', fontSize: '.75rem' };
 export const CHART_AXIS_STYLE = { fill: 'var(--imp-color-text-subtle)', fontSize: '.6875rem' };

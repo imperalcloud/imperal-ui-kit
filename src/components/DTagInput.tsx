@@ -165,13 +165,13 @@ export const DTagInput: UIComponent = ({ node, onAction }) => {
     <Field label={label} description={description} error={error} required={required}>{ids => (
     <div ref={containerRef} className="relative">
       <div
-        className="field-chrome min-h-[2.75rem] w-full border rounded-md px-2 py-1.5 flex flex-wrap gap-1 items-center cursor-text focus-within:border-primary focus-within:ring-1 focus-within:ring-focus"
+        className="field-chrome min-h-[2.75rem] w-full rounded-md px-2 py-1.5 flex flex-wrap gap-1 items-center cursor-text focus-within:ring-2 focus-within:ring-focus"
         role="group"
       >
         {selected.map(tag => (
           <span
             key={tag}
-            className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary/15 border border-primary/25 text-primary text-xs rounded-full"
+            className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary/15 text-primary text-xs rounded-full"
           >
             {tag}
             <button
@@ -201,7 +201,7 @@ export const DTagInput: UIComponent = ({ node, onAction }) => {
       </div>
 
       {isOpen && filteredSuggestions.length > 0 && (
-        <div className="absolute z-50 mt-1 w-full bg-panel border border-default rounded-md shadow-lg max-h-48 overflow-y-auto">
+        <div className="surface-overlay absolute z-50 mt-1 w-full rounded-md max-h-48 overflow-y-auto">
           {useGroups ? (
             Object.entries(groups).map(([group, items]) => (
               <div key={group}>

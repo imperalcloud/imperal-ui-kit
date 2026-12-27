@@ -13,7 +13,7 @@ export const DEmpty: UIComponent = ({ node, onAction }) => {
       {action && onAction && (
         <button
           onClick={() => onAction(action)}
-          className="focus-ring mt-3 px-3 py-1.5 text-xs text-primary border border-primary rounded-md hover:bg-primary/30"
+          className="focus-ring mt-3 px-3 py-1.5 text-xs font-medium text-primary bg-primary/15 rounded-md hover:bg-primary/25 transition-colors"
         >
           {action.params?.label || 'Try again'}
         </button>

@@ -7,6 +7,7 @@
 export * from './workspace/types';
 export * from './workspace/icons';
 export * from './workspace/WorkspaceShell';
+export * from './workspace/WorkspaceLeftTopBar';
 export * from './workspace/WorkspaceRail';
 export * from './workspace/WorkspaceSidebar';
 export * from './workspace/WorkspaceStage';
@@ -15,4 +16,8 @@ export * from './workspace/WorkspaceRightDrawer';
 export * from './workspace/WorkspaceOverlays';
 export * from './workspace/WorkspaceMetrics';
 export * from './workspace/WorkspaceRailPopover';
+export * from './workspace/WorkspaceSidebarDnd';
+export * from './workspace/WorkspaceChatOutline';
+export * from './workspace/WorkspaceTandemPopover';
+export * from './workspace/WorkspaceSecurityCenter';
 export { useExclusivePopover } from './parts/lib/popover';

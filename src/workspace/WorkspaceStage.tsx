@@ -83,7 +83,7 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
                       <WorkspaceChevronRightIcon size={13} />
                     </span>
                   ) : null}
-                  {crumb.onClick && !isLast ? (
+                  {crumb.onClick && (!isLast || (!crumb.current && Boolean(leftSlot))) ? (
                     <button
                       type="button"
                       className="imp-ws-crumb-btn"
@@ -95,10 +95,10 @@ export const WorkspaceTopbar: React.FC<WorkspaceTopbarProps> = ({
                     </button>
                   ) : (
                     <span
-                      className={['imp-ws-crumb-current', isLast ? 'is-last' : '']
+                      className={['imp-ws-crumb-current', isLast && !leftSlot ? 'is-last' : '']
                         .filter(Boolean)
                         .join(' ')}
-                      aria-current={isLast ? 'page' : undefined}
+                      aria-current={isLast && !leftSlot ? 'page' : undefined}
                       data-testid={resolvedCrumbId(testId, crumbKey)}
                     >
                       {crumb.icon ? <span className="imp-ws-crumb-icon">{crumb.icon}</span> : null}
