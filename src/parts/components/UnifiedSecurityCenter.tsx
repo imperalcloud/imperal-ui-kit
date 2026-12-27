@@ -749,7 +749,7 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
             title={tx('unifiedSecurityCenter.refresh')}
             className={`${
  isSheet ? 'min-h-[44px] min-w-[44px]' : 'h-7 w-7'
- } shrink-0 inline-flex items-center justify-center rounded-[var(--imp-radius-md)] border border-hair bg-app text-muted hover:text-body hover:bg-card transition-colors disabled:opacity-50`}
+ } shrink-0 inline-flex items-center justify-center rounded-[var(--imp-radius-md)] bg-app text-muted hover:text-body hover:bg-card transition-colors disabled:opacity-50`}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
           </button>
@@ -774,7 +774,7 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
  isSheet ? 'min-h-[44px]' : 'min-h-[32px]'
  } text-xs font-medium transition-colors min-w-0 ${
  active
- ? 'bg-panel text-body shadow-xs border border-hair'
+ ? 'bg-panel text-body shadow-xs'
  : 'text-muted hover:text-body'
  }`}
             >
@@ -901,7 +901,7 @@ export const UnifiedSecurityCenter: React.FC<UnifiedSecurityCenterProps> = ({
           onClick={onOpenDevicesSettings}
           className={`w-full ${
  isSheet ? 'min-h-[44px]' : 'min-h-[34px]'
- } rounded-[var(--imp-radius-md)] border border-hair bg-app hover:bg-card px-3 text-xs font-medium text-body inline-flex items-center justify-center gap-1.5 transition-colors`}
+ } rounded-[var(--imp-radius-md)] bg-app hover:bg-card px-3 text-xs font-medium text-body inline-flex items-center justify-center gap-1.5 transition-colors`}
         >
           <span>{tx('unifiedSecurityCenter.manage_devices_security')}</span>
           <ExternalLink className="h-3 w-3 text-primary shrink-0" />

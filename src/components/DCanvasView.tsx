@@ -402,11 +402,10 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onWheel={handleWheel}
-      className={`relative w-full rounded-xl border overflow-hidden select-none ${className}`}
+      className={`relative w-full rounded-xl overflow-hidden select-none ${className}`}
       style={{
         ...canvasHeightStyle,
         backgroundColor: 'var(--imp-canvas-bg)',
-        borderColor: 'var(--imp-color-border-subtle)',
       }}
     >
       {/* Dot Grid */}

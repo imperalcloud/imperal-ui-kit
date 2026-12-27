@@ -33,8 +33,8 @@ function exactTime(iso: string): string {
 }
 
 const CHIP_STYLES: Record<string, string> = {
-  credits: 'bg-success/15 text-success ring-1 ring-success/30',
-  byollm: 'bg-info/15 text-info ring-1 ring-info/30',
+  credits: 'bg-success/15 text-success',
+  byollm: 'bg-info/15 text-info',
 };
 
 /**
@@ -182,7 +182,7 @@ export const NotificationBell: React.FC<{
       {open && (
         <div
           data-testid="desktop-bell-panel"
-          className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-24px)] surface-overlay border z-50 overflow-hidden"
+          className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-24px)] surface-overlay z-50 overflow-hidden"
         >
           <div className="flex items-center justify-between px-3 py-2 border-b divide-hairline">
             <span className="text-sm font-semibold text-body">{label}</span>

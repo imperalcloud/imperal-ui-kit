@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface WorkspaceShellProps {
+  /** Optional 54px top navigation strip spanning Zone 1 (Home) + Zone 2 (Search/Chats/Automations/Routines/Space). */
+  leftTopBar?: React.ReactNode;
   /** Left Zone 1: Icon Rail (50px, 44px compact). */
   rail: React.ReactNode;
   /** Left Zone 2: Resizable & collapsible Sidebar (240–480px, default 346px). */
@@ -47,6 +49,7 @@ function clamp(value: number, min: number, max: number): number {
  * Zone 4: Collapsible Right Summary/Inspector (312px, collapsed by default)
  */
 export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
+  leftTopBar,
   rail,
   sidebar,
   children,
@@ -149,6 +152,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
   const rootClassName = [
     'imp-ws-app',
+    leftTopBar ? 'has-left-topbar' : '',
     sidebarCollapsed ? 'is-sidebar-collapsed' : '',
     rightCollapsed || !rightDrawer ? 'is-right-collapsed' : '',
     dragging ? 'is-resizing' : '',
@@ -165,6 +169,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
   return (
     <div className={rootClassName} style={rootStyle} data-testid={testId}>
+      {leftTopBar}
       {rail}
 
       <aside

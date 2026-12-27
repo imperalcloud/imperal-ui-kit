@@ -31,7 +31,7 @@ export const CloudSyncBadge: React.FC<{
   const subject = what ?? tx('cloudSyncBadge.projects_and_access');
   if (mode == null) {
     return (
-      <span data-testid={testId ?? 'cloud-sync-checking'} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-medium normal-case tracking-normal border border-hair text-muted">
+      <span data-testid={testId ?? 'cloud-sync-checking'} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-medium normal-case tracking-normal bg-card text-muted">
         <Loader2 className="h-2.5 w-2.5 animate-spin" />
         {tx('cloudSyncBadge.checking_cloud_sync')}
       </span>
@@ -44,7 +44,7 @@ export const CloudSyncBadge: React.FC<{
         title={
           tx('cloudSyncBadge.are_stored_in_imperal_cloud', { subject })
         }
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-medium normal-case tracking-normal bg-success/12 text-success border border-success/30"
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-medium normal-case tracking-normal bg-success/12 text-success"
       >
         <Cloud className="h-2.5 w-2.5" />
         {compact ? (tx('cloudSyncBadge.in_the_cloud')) : tx('cloudSyncBadge.synced_with_the_cloud')}
@@ -61,7 +61,7 @@ export const CloudSyncBadge: React.FC<{
     .join('\n');
   return (
     <span data-testid={testId ?? 'cloud-sync-local'} className="inline-flex items-center gap-1 normal-case tracking-normal" title={tip}>
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-medium normal-case tracking-normal bg-warning/12 text-warning dark:text-warning border border-warning/30">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-medium normal-case tracking-normal bg-warning/12 text-warning dark:text-warning">
         <CloudOff className="h-2.5 w-2.5" />
         {compact
           ? tx('cloudSyncBadge.this_device_only')

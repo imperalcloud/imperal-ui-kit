@@ -141,7 +141,7 @@ export const ApprovalsPanel: React.FC<ApprovalsPanelProps> = ({
     <section
       data-testid="approvals-panel"
       aria-label={copy.title}
-      className={`min-w-0 max-w-full overflow-hidden rounded-[var(--imp-radius-lg)] border border-hair bg-surface-card shadow-sm ${
+      className={`min-w-0 max-w-full overflow-hidden rounded-[var(--imp-radius-lg)] bg-surface-card shadow-sm ${
  compact ? 'p-3' : 'p-4 sm:p-5'
  }`}
     >
@@ -174,7 +174,7 @@ export const ApprovalsPanel: React.FC<ApprovalsPanelProps> = ({
       {hasMoneyGate && (
         <div
           data-testid="money-gate-notice"
-          className="mt-4 flex flex-col gap-3 rounded-[var(--imp-radius-md)] border border-[var(--imp-gate-money-ink)]/25 bg-[var(--imp-gate-money-bg)] p-3.5 sm:flex-row sm:items-center sm:justify-between"
+          className="mt-4 flex flex-col gap-3 rounded-[var(--imp-radius-md)] bg-[var(--imp-gate-money-bg)] p-3.5 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[var(--imp-gate-money-ink)]">
@@ -199,7 +199,7 @@ export const ApprovalsPanel: React.FC<ApprovalsPanelProps> = ({
       {feedback && (
         <div className="mt-3" data-testid="approvals-feedback" role="status" aria-live="polite">
           {feedback.kind === 'success' ? (
-            <div className="flex items-start gap-2 rounded-[var(--imp-radius-md)] border border-success/30 bg-success/10 px-3 py-2.5 text-xs text-body">
+            <div className="flex items-start gap-2 rounded-[var(--imp-radius-md)] bg-success/10 px-3 py-2.5 text-xs text-body">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
               <span>{feedback.message}</span>
             </div>
@@ -215,7 +215,7 @@ export const ApprovalsPanel: React.FC<ApprovalsPanelProps> = ({
       <div className="mt-4 space-y-3">
         {children}
         {gates.length === 0 && (extraCount > 0 || hideEmpty) ? null : gates.length === 0 ? (
-          <div className="rounded-[var(--imp-radius-md)] border border-dashed border-hair bg-app/50 py-2">
+          <div className="rounded-[var(--imp-radius-md)] bg-app/50 py-2">
             <UiEmpty title={copy.emptyTitle} description={copy.emptyDesc} />
           </div>
         ) : (

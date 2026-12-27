@@ -13,6 +13,7 @@ import {
   WorkspaceAgentIcon,
   WorkspaceAutomationIcon,
   WorkspaceBellIcon,
+  WorkspaceChatOutline,
   WorkspaceChatThread,
   WorkspaceComposerIsland,
   WorkspaceComposerSettingsPopover,
@@ -30,7 +31,9 @@ import {
   WorkspaceRailPopover,
   WorkspaceRightDrawer,
   WorkspaceSearchModal,
+  WorkspaceSecurityCenter,
   WorkspaceShell,
+  WorkspaceShieldIcon,
   WorkspaceSidebarHeader,
   WorkspaceSidebarScroll,
   WorkspaceSidebarSection,
@@ -40,6 +43,7 @@ import {
   WorkspaceSummaryCard,
   WorkspaceSummaryMetrics,
   WorkspaceSummarySection,
+  WorkspaceTandemPopover,
   WorkspaceTopbar,
   WorkspaceTopbarSpent,
   WorkspaceVoiceEqualizer,
@@ -1199,6 +1203,179 @@ describe('WorkspaceSpentControl, WorkspaceSummaryMetrics & WorkspaceRailPopover'
     expect(css).toMatch(/\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*invert\(0\.62\)\s+brightness\(1\.45\)/);
     expect(css).toMatch(/\[data-theme="light"\]\s+\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*invert\(0\.35\)\s+brightness\(0\.62\)/);
     expect(css).toMatch(/\[data-theme="dark"\]\s+\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*invert\(0\.62\)\s+brightness\(1\.45\)/);
+  });
+});
+
+describe('Variant A parity (Action Center, 2-layer Composer Glow, Voice EQ, Tandem, Chat Outline, Security Center)', () => {
+  it('renders 2-group WorkspaceRail Action Center with 8px pulsing dots and shieldWave motion', () => {
+    render(
+      <WorkspaceRail
+        top={<WorkspaceRailButton icon={<WorkspaceHomeIcon />} label="Home" active />}
+        actionCenter={
+          <>
+            <WorkspaceRailButton
+              icon={<WorkspaceActivityPulseIcon active />}
+              label="Activity"
+              badgeDot
+              badgeVariant="activity"
+              data-testid="ac-activity"
+            />
+            <WorkspaceRailButton
+              icon={<WorkspaceBellIcon />}
+              label="Notifications"
+              badgeDot
+              badgeVariant="notifications"
+              bellRattle
+              data-testid="ac-notif"
+            />
+            <WorkspaceRailButton
+              icon={<WorkspaceShieldIcon />}
+              label="Security Center"
+              badgeDot
+              badgeVariant="security"
+              shieldWave
+              data-testid="ac-security"
+            />
+          </>
+        }
+        bottom={<WorkspaceRailByoButton />}
+      />,
+    );
+
+    expect(screen.getByTestId('workspace-rail-action-center')).toBeTruthy();
+    expect(screen.getByTestId('ac-activity').querySelector('.imp-ws-rail-badge--dot.imp-ws-rail-badge--activity')).toBeTruthy();
+    expect(screen.getByTestId('ac-notif').querySelector('.imp-ws-rail-badge--dot.imp-ws-rail-badge--notifications')).toBeTruthy();
+    const secBtn = screen.getByTestId('ac-security');
+    expect(secBtn.querySelector('.imp-ws-rail-badge--dot.imp-ws-rail-badge--security')).toBeTruthy();
+    expect(secBtn.querySelector('.imp-ws-shield-wave')).toBeTruthy();
+  });
+
+  it('renders 2-layer Composer Glow, Voice EQ bars, Tandem bar, and Pair button', () => {
+    const onPair = vi.fn();
+    const onClear = vi.fn();
+    const onVoice = vi.fn();
+    render(
+      <WorkspaceComposerIsland
+        value="Ship Variant A"
+        onChange={() => {}}
+        onSubmit={() => {}}
+        onVoice={onVoice}
+        voiceActive
+        tandem={{
+          agent: { id: 'a2', name: 'QA Auditor', role: 'WCAG & Tests' },
+          instructions: 'Verify contrast',
+        }}
+        onPairAgent={onPair}
+        onTandemClear={onClear}
+        modes={[
+          { id: 'plan', label: 'Plan', description: 'Outline steps first' },
+          { id: 'ask', label: 'Ask', description: 'Confirm before changes' },
+          { id: 'auto', label: 'Auto', description: 'Balanced autonomy' },
+          { id: 'no-asking', label: 'No Asking', description: 'Full autonomous run', danger: true },
+        ]}
+        mode="no-asking"
+      />,
+    );
+
+    const shell = screen.getByTestId('workspace-composer-shell');
+    expect(shell.className).toContain('is-recording');
+    expect(shell.querySelector('.imp-ws-composer-glow-core')).toBeTruthy();
+    expect(shell.querySelector('.imp-ws-composer-glow-edge')).toBeTruthy();
+    expect(screen.getByTestId('workspace-composer-voice-eq').querySelectorAll('.imp-ws-voice-eq-bar')).toHaveLength(4);
+    expect(screen.getByTestId('workspace-composer-mode-btn').className).toContain('is-danger');
+
+    expect(screen.getByTestId('workspace-composer-tandem-bar').textContent).toContain('QA Auditor');
+    fireEvent.click(screen.getByTestId('workspace-composer-pair-btn'));
+    expect(onPair).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId('workspace-composer-tandem-clear'));
+    expect(onClear).toHaveBeenCalledTimes(1);
+  });
+
+  it('toggles WorkspaceChatOutline between compact bars and expanded Google Docs panel and selects entries', async () => {
+    const onSelect = vi.fn();
+    const items = [
+      { id: 'p1', label: 'Audit tokens', time: '14:02', level: 1 as const },
+      { id: 'p2', label: 'OKLCH contrast check', level: 2 as const },
+    ];
+    const { container } = render(
+      <WorkspaceChatOutline items={items} activeId="p1" onSelect={onSelect} />,
+    );
+
+    expect(screen.getByTestId('workspace-chat-outline-compact')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('workspace-chat-outline-tick-p2'));
+    expect(onSelect).toHaveBeenCalledWith(items[1]);
+
+    fireEvent.click(screen.getByTestId('workspace-chat-outline-toggle'));
+    expect(screen.getByTestId('workspace-chat-outline-panel')).toBeTruthy();
+    expect(screen.getByTestId('workspace-chat-outline-row-p1').getAttribute('aria-current')).toBe('location');
+    expect(await axe(container)).toHaveNoViolations();
+
+    fireEvent.click(screen.getByTestId('workspace-chat-outline-close'));
+    expect(screen.getByTestId('workspace-chat-outline-compact')).toBeTruthy();
+  });
+
+  it('filters, pairs, unpairs agents in WorkspaceTandemPopover and approves/rejects alerts in WorkspaceSecurityCenter with zero axe violations', async () => {
+    const onApply = vi.fn();
+    const onUnpair = vi.fn();
+    const onCloseTandem = vi.fn();
+    const onApprove = vi.fn();
+    const onReject = vi.fn();
+
+    const agents = [
+      { id: 'eng', name: 'Frontend Engineer', role: 'UI Kit' },
+      { id: 'sec', name: 'Security Reviewer', role: 'Policy' },
+    ];
+    const alerts = [
+      {
+        id: 'sec-1',
+        title: 'Approve local token sync',
+        description: 'Writes vendor/design-tokens/tokens.css',
+        severity: 'critical' as const,
+        timestamp: '1m ago',
+        source: 'imperal-ui-kit',
+      },
+    ];
+
+    const tandemView = render(
+      <WorkspaceTandemPopover
+        open
+        onClose={onCloseTandem}
+        agents={agents}
+        value={{ agent: agents[0], instructions: 'Check parity' }}
+        onApply={onApply}
+        onUnpair={onUnpair}
+      />,
+    );
+
+    fireEvent.change(screen.getByTestId('workspace-tandem-popover-search'), { target: { value: 'Security' } });
+    fireEvent.click(screen.getByTestId('workspace-tandem-popover-agent-sec'));
+    fireEvent.change(screen.getByTestId('workspace-tandem-popover-instructions'), { target: { value: 'Audit badges' } });
+    fireEvent.click(screen.getByTestId('workspace-tandem-popover-apply'));
+    expect(onApply).toHaveBeenCalledWith({ agent: agents[1], instructions: 'Audit badges' });
+    expect(onCloseTandem).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByTestId('workspace-tandem-popover-unpair'));
+    expect(onUnpair).toHaveBeenCalledTimes(1);
+    expect(await axe(tandemView.container)).toHaveNoViolations();
+    tandemView.unmount();
+
+    const securityView = render(
+      <WorkspaceSecurityCenter
+        open
+        onClose={() => {}}
+        alerts={alerts}
+        onApprove={onApprove}
+        onReject={onReject}
+        showCloseButton
+      />,
+    );
+
+    expect(screen.getByTestId('workspace-security-center-count').textContent).toBe('1');
+    fireEvent.click(screen.getByTestId('workspace-security-center-approve-sec-1'));
+    expect(onApprove).toHaveBeenCalledWith(alerts[0]);
+    fireEvent.click(screen.getByTestId('workspace-security-center-reject-sec-1'));
+    expect(onReject).toHaveBeenCalledWith(alerts[0]);
+    expect(await axe(securityView.container)).toHaveNoViolations();
   });
 });
 

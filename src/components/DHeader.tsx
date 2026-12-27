@@ -17,11 +17,11 @@ export interface HeaderBadge {
 }
 
 const BADGE_TONES: Record<NonNullable<HeaderBadge['tone']>, string> = {
-  neutral: 'bg-raised text-muted border-hair',
-  info: 'bg-[color-mix(in_srgb,var(--imp-color-info)_14%,transparent)] text-info border-[color-mix(in_srgb,var(--imp-color-info)_32%,transparent)]',
-  success: 'bg-[color-mix(in_srgb,var(--imp-color-success)_14%,transparent)] text-success border-[color-mix(in_srgb,var(--imp-color-success)_32%,transparent)]',
-  warning: 'bg-[color-mix(in_srgb,var(--imp-color-warning)_16%,transparent)] text-warning border-[color-mix(in_srgb,var(--imp-color-warning)_36%,transparent)]',
-  danger: 'bg-[color-mix(in_srgb,var(--imp-color-danger)_14%,transparent)] text-danger border-[color-mix(in_srgb,var(--imp-color-danger)_32%,transparent)]',
+  neutral: 'bg-raised text-muted',
+  info: 'bg-[color-mix(in_srgb,var(--imp-color-info)_14%,transparent)] text-info',
+  success: 'bg-[color-mix(in_srgb,var(--imp-color-success)_14%,transparent)] text-success',
+  warning: 'bg-[color-mix(in_srgb,var(--imp-color-warning)_16%,transparent)] text-warning',
+  danger: 'bg-[color-mix(in_srgb,var(--imp-color-danger)_14%,transparent)] text-danger',
 };
 
 export const DHeader: UIComponent = ({ node, onAction }) => {
@@ -84,7 +84,7 @@ export const DHeader: UIComponent = ({ node, onAction }) => {
     <div className="flex flex-wrap items-start justify-between gap-3 min-w-0">
       <div className="flex items-start gap-2.5 min-w-[min(100%,14rem)] flex-1">
         {icon && (
-          <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-raised border border-hair text-body">
+          <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-raised text-body">
             <DIcon node={{ type: 'icon', props: { name: icon, size: 'md' } }} />
           </span>
         )}
@@ -94,7 +94,7 @@ export const DHeader: UIComponent = ({ node, onAction }) => {
             {badges.map((badge, index) => (
               <span
                 key={`${badge.label}-${index}`}
-                className={`inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium ${BADGE_TONES[badge.tone ?? 'neutral']}`}
+                className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${BADGE_TONES[badge.tone ?? 'neutral']}`}
               >
                 {badge.label}
               </span>
@@ -106,7 +106,7 @@ export const DHeader: UIComponent = ({ node, onAction }) => {
               {summaryItems.map((item) => (
                 <span
                   key={item.key}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-hair bg-card px-2 py-0.5 text-xs text-muted"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-2 py-0.5 text-xs text-muted"
                 >
                   <span
                     aria-hidden="true"

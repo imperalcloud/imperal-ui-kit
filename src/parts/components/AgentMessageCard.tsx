@@ -34,7 +34,7 @@ export const AgentMessageCard: React.FC<{
       <div className={AVATAR_GUTTER} aria-hidden="true" />
       <div
         data-testid={out ? 'agent-message-out' : 'agent-message-card'}
-        className={`group ${ANSWER_COLUMN} max-w-full overflow-hidden rounded-2xl rounded-bl-sm border border-hair bg-panel/70 px-3.5 py-2.5 select-text`}
+        className={`group ${ANSWER_COLUMN} max-w-full overflow-hidden rounded-2xl rounded-bl-sm bg-panel/70 px-3.5 py-2.5 select-text`}
       >
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-2xs min-w-0 max-w-full text-muted">
           <Icon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />

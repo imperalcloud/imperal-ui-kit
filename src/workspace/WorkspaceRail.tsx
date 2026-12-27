@@ -13,8 +13,16 @@ function hasRenderableChildren(node: React.ReactNode): boolean {
 }
 
 export interface WorkspaceRailProps {
-  /** Top navigation icons (Home, Activity, Notifications, Security Center, Marketplace). */
+  /** Top navigation icons (Home, Marketplace). */
   top?: React.ReactNode;
+  /**
+   * Optional dedicated Action Center group (Activity, Notifications, Security Center)
+   * matching the canonical 2-group left rail in Webbee Desktop UX (`index.html`).
+   * Rendered directly beneath `top` with a subtle divider when present.
+   */
+  actionCenter?: React.ReactNode;
+  /** Accessible label for the action center group. */
+  actionCenterAriaLabel?: string;
   /**
    * Middle scrollable slot for pinned/installed apps (1-to-1 across Webbee Desktop and Web Panel,
    * e.g. populated from `/v1/me/extensions`). Strictly monochrome `currentColor` icons (or
@@ -37,10 +45,12 @@ export interface WorkspaceRailProps {
  * Zone 1: Left Icon Rail (50px desktop, 44px compact `<=640px`).
  * Shared 1-to-1 by Webbee Desktop and Imperal Web Panel.
  * Pure monochrome `currentColor` chrome with semantic exceptions for
- * pulsing Activity/Notifications badges, gold Credits icon, and BYO LLM text.
+ * pulsing Activity/Notifications/Security badges, gold Credits icon, and BYO LLM text.
  */
 export const WorkspaceRail: React.FC<WorkspaceRailProps> = ({
   top,
+  actionCenter,
+  actionCenterAriaLabel = 'Action center',
   apps,
   appsAriaLabel = 'Installed apps',
   bottom,
@@ -48,6 +58,7 @@ export const WorkspaceRail: React.FC<WorkspaceRailProps> = ({
   className,
   'data-testid': testId = 'workspace-rail',
 }) => {
+  const hasActionCenter = hasRenderableChildren(actionCenter);
   const hasApps = hasRenderableChildren(apps);
   return (
     <nav
@@ -58,6 +69,20 @@ export const WorkspaceRail: React.FC<WorkspaceRailProps> = ({
       <div className="imp-ws-rail-group imp-ws-rail-top" data-testid={`${testId}-top`}>
         {top}
       </div>
+
+      {hasActionCenter ? (
+        <>
+          <WorkspaceRailDivider />
+          <div
+            className="imp-ws-rail-group imp-ws-rail-action-center"
+            role="group"
+            aria-label={actionCenterAriaLabel}
+            data-testid={`${testId}-action-center`}
+          >
+            {actionCenter}
+          </div>
+        </>
+      ) : null}
 
       {hasApps ? (
         <>
@@ -100,10 +125,14 @@ export interface WorkspaceRailButtonProps {
   disabled?: boolean;
   /** Optional numeric badge (e.g. active runs or unread notifications). */
   badgeCount?: number;
-  /** Badge visual tone + pulse animation. */
-  badgeVariant?: 'activity' | 'notifications';
+  /** Renders the canonical 8px pulsing status dot (green/yellow/red) instead of a numeric pill. */
+  badgeDot?: boolean;
+  /** Badge visual tone + pulse animation (`activity` green, `notifications` yellow, `security` red). */
+  badgeVariant?: 'activity' | 'notifications' | 'security';
   /** Enables subtle bell-rattle motion when unread notifications are present. */
   bellRattle?: boolean;
+  /** Enables shield-wave alert motion when Security Center has pending approvals/alerts. */
+  shieldWave?: boolean;
   /** Optional ref to the underlying button (useful for anchoring WorkspaceRailPopover). */
   buttonRef?: React.Ref<HTMLButtonElement>;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
@@ -120,8 +149,10 @@ export const WorkspaceRailButton: React.FC<WorkspaceRailButtonProps> = ({
   hasPopup,
   disabled = false,
   badgeCount,
+  badgeDot = false,
   badgeVariant,
   bellRattle = false,
+  shieldWave = false,
   buttonRef,
   onClick,
   className,
@@ -129,8 +160,14 @@ export const WorkspaceRailButton: React.FC<WorkspaceRailButtonProps> = ({
 }) => {
   const inAppsSlot = useContext(WorkspaceRailAppsContext);
   const resolvedTip = tooltip ?? label;
-  const showBadge = typeof badgeCount === 'number' && badgeCount > 0;
-  const formattedBadge = showBadge ? (badgeCount > 99 ? '99+' : String(badgeCount)) : null;
+  const showCountBadge = !badgeDot && typeof badgeCount === 'number' && badgeCount > 0;
+  const showDotBadge = badgeDot && (badgeCount === undefined || badgeCount > 0);
+  const formattedBadge = showCountBadge ? (badgeCount! > 99 ? '99+' : String(badgeCount)) : null;
+  const motionClass = bellRattle
+    ? 'imp-ws-bell-rattle'
+    : shieldWave
+      ? 'imp-ws-shield-wave'
+      : undefined;
 
   return (
     <button
@@ -147,7 +184,7 @@ export const WorkspaceRailButton: React.FC<WorkspaceRailButtonProps> = ({
       onClick={onClick}
       data-testid={testId}
     >
-      <span className={bellRattle ? 'imp-ws-bell-rattle' : undefined} aria-hidden="true">
+      <span className={motionClass} aria-hidden="true">
         {icon}
       </span>
       {formattedBadge ? (
@@ -162,6 +199,17 @@ export const WorkspaceRailButton: React.FC<WorkspaceRailButtonProps> = ({
         >
           {formattedBadge}
         </span>
+      ) : showDotBadge ? (
+        <span
+          className={[
+            'imp-ws-rail-badge',
+            'imp-ws-rail-badge--dot',
+            badgeVariant ? `imp-ws-rail-badge--${badgeVariant}` : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          aria-hidden="true"
+        />
       ) : null}
     </button>
   );
@@ -170,10 +218,17 @@ export const WorkspaceRailButton: React.FC<WorkspaceRailButtonProps> = ({
 export interface WorkspaceRailCreditsProps {
   /** Formatted balance string (e.g. "4.2k", "$12.50", "1240"). */
   amount: string;
+  /** Optional currency / icon override (defaults to gold coin icon). */
+  icon?: React.ReactNode;
   label?: string;
   tooltip?: string;
   active?: boolean;
+  expanded?: boolean;
+  hasPopup?: React.AriaAttributes['aria-haspopup'];
+  buttonRef?: React.Ref<HTMLButtonElement>;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onPointerEnter?: React.PointerEventHandler<HTMLButtonElement>;
+  onPointerLeave?: React.PointerEventHandler<HTMLButtonElement>;
   className?: string;
   'data-testid'?: string;
 }
@@ -181,24 +236,35 @@ export interface WorkspaceRailCreditsProps {
 /** Rail footer Credits control — semantic gold coin icon exception (--imp-ws-gold). */
 export const WorkspaceRailCredits: React.FC<WorkspaceRailCreditsProps> = ({
   amount,
+  icon,
   label = 'Credits balance',
   tooltip,
   active = false,
+  expanded,
+  hasPopup,
+  buttonRef,
   onClick,
+  onPointerEnter,
+  onPointerLeave,
   className,
   'data-testid': testId = 'workspace-rail-credits',
 }) => (
   <button
+    ref={buttonRef}
     type="button"
     className={['imp-ws-credits-btn', active ? 'is-active' : '', className].filter(Boolean).join(' ')}
     aria-label={`${label}: ${amount}`}
     aria-current={active ? 'page' : undefined}
-    data-tip={tooltip ?? `${label}: ${amount}`}
+    aria-expanded={expanded}
+    aria-haspopup={hasPopup}
+    data-tip={tooltip === '' ? undefined : (tooltip ?? `${label}: ${amount}`)}
     onClick={onClick}
+    onPointerEnter={onPointerEnter}
+    onPointerLeave={onPointerLeave}
     data-testid={testId}
   >
     <span className="imp-ws-credits-icon" aria-hidden="true">
-      <WorkspaceCoinIcon size={17} />
+      {icon ?? <WorkspaceCoinIcon size={17} />}
     </span>
     <span className="imp-ws-credits-value">{amount}</span>
   </button>
@@ -211,7 +277,12 @@ export interface WorkspaceRailByoButtonProps {
   ariaLabel?: string;
   tooltip?: string;
   active?: boolean;
+  expanded?: boolean;
+  hasPopup?: React.AriaAttributes['aria-haspopup'];
+  buttonRef?: React.Ref<HTMLButtonElement>;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onPointerEnter?: React.PointerEventHandler<HTMLButtonElement>;
+  onPointerLeave?: React.PointerEventHandler<HTMLButtonElement>;
   className?: string;
   'data-testid'?: string;
 }
@@ -223,17 +294,27 @@ export const WorkspaceRailByoButton: React.FC<WorkspaceRailByoButtonProps> = ({
   ariaLabel = 'BYO LLM routing',
   tooltip = 'BYO LLM',
   active = false,
+  expanded,
+  hasPopup,
+  buttonRef,
   onClick,
+  onPointerEnter,
+  onPointerLeave,
   className,
   'data-testid': testId = 'workspace-rail-byo',
 }) => (
   <button
+    ref={buttonRef}
     type="button"
     className={['imp-ws-byo-btn', active ? 'is-active' : '', className].filter(Boolean).join(' ')}
     aria-label={ariaLabel}
     aria-current={active ? 'page' : undefined}
-    data-tip={tooltip}
+    aria-expanded={expanded}
+    aria-haspopup={hasPopup}
+    data-tip={tooltip === '' ? undefined : tooltip}
     onClick={onClick}
+    onPointerEnter={onPointerEnter}
+    onPointerLeave={onPointerLeave}
     data-testid={testId}
   >
     <span className="imp-ws-byo-label">
@@ -251,7 +332,12 @@ export interface WorkspaceRailAvatarProps {
   label?: string;
   tooltip?: string;
   active?: boolean;
+  expanded?: boolean;
+  hasPopup?: React.AriaAttributes['aria-haspopup'];
+  buttonRef?: React.Ref<HTMLButtonElement>;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  onPointerEnter?: React.PointerEventHandler<HTMLButtonElement>;
+  onPointerLeave?: React.PointerEventHandler<HTMLButtonElement>;
   className?: string;
   'data-testid'?: string;
 }
@@ -262,19 +348,29 @@ export const WorkspaceRailAvatar: React.FC<WorkspaceRailAvatarProps> = ({
   label = 'Account',
   tooltip,
   active = false,
+  expanded,
+  hasPopup,
+  buttonRef,
   onClick,
+  onPointerEnter,
+  onPointerLeave,
   className,
   'data-testid': testId = 'workspace-rail-avatar',
 }) => (
   <button
+    ref={buttonRef}
     type="button"
     className={['imp-ws-rail-btn', 'imp-ws-rail-avatar-btn', active ? 'is-active' : '', className]
       .filter(Boolean)
       .join(' ')}
     aria-label={label}
     aria-current={active ? 'page' : undefined}
-    data-tip={tooltip ?? label}
+    aria-expanded={expanded}
+    aria-haspopup={hasPopup}
+    data-tip={tooltip === '' ? undefined : (tooltip ?? label)}
     onClick={onClick}
+    onPointerEnter={onPointerEnter}
+    onPointerLeave={onPointerLeave}
     data-testid={testId}
   >
     {src ? (

@@ -151,7 +151,7 @@ export const DBulkUpload: UIComponent = ({ node }) => {
         onDragOver={e => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={e => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files); }}
-        className={`border-2 border-dashed rounded-lg p-5 text-center cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus/70 ${dragOver ? 'border-primary bg-primary/10' : 'border-default hover:border-strong'}`}
+        className={`rounded-xl border border-dashed p-5 text-center cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus/70 ${dragOver ? 'border-primary bg-primary/10' : 'divide-hairline bg-panel hover:bg-card'}`}
       >
         <Upload className="w-7 h-7 text-muted mx-auto mb-1.5" />
         <p className="text-sm text-body">Drop files or click to add — hundreds or thousands at once</p>
@@ -219,7 +219,7 @@ export const DBulkUpload: UIComponent = ({ node }) => {
               {it.status === 'done' && <CheckCircle2 className="w-4 h-4 text-success shrink-0" />}
               {it.status === 'error' && <XCircle className="w-4 h-4 text-danger shrink-0" />}
               {it.status === 'uploading' && <Loader2 className="w-4 h-4 text-primary shrink-0 animate-spin" />}
-              {it.status === 'queued' && <div className="w-4 h-4 shrink-0 rounded-full border border-strong" />}
+              {it.status === 'queued' && <div className="w-4 h-4 shrink-0 rounded-full bg-raised" />}
               <span className="text-body truncate flex-1">{it.name}</span>
               {it.status === 'error' && it.error
                 ? <span className="text-danger text-xs shrink-0 truncate max-w-[40%]" title={String(it.error)}>{String(it.error)}</span>

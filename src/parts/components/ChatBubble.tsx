@@ -47,6 +47,8 @@ export interface ChatBubbleProps {
   /** the line under the bubble (where, when, details) and anything after it (suggested replies); since 0.13.2 it
    *  stands in one row after the copy and read-aloud actions */
   footer?: React.ReactNode;
+  /** extra action icon buttons placed inline next to Copy & Speak inside the message actions bar */
+  actionsExtra?: React.ReactNode;
   /** the last answer of the chat: its actions stay in sight (others show on hover, focus and always on touch) */
   isLast?: boolean;
   onHoverChange?: (hovered: boolean) => void;
@@ -73,6 +75,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
   extra,
   userContent,
   footer,
+  actionsExtra,
   isLast = false,
   onHoverChange,
   testId,
@@ -128,6 +131,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
  }`}
           >
             <CopyMessageButton content={content || ''} plainOnly={isUser} />
+            {actionsExtra}
             {onSpeak && (
               <button
                 type="button"

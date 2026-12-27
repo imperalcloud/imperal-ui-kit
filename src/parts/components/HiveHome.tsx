@@ -60,7 +60,7 @@ const WaitingCard: React.FC<{
   return (
     <div
       data-testid="hive-waiting-card"
-      className="flex flex-wrap items-start gap-3 rounded-xl border border-[var(--imp-status-wait-border)] bg-[var(--imp-status-wait-bg)] px-3 py-2.5"
+      className="flex flex-wrap items-start gap-3 rounded-xl bg-[var(--imp-status-wait-bg)] px-3 py-2.5"
     >
       <HiveCell resident={r} size={30} />
       <div className="min-w-0 flex-1">
@@ -92,7 +92,7 @@ const WaitingCard: React.FC<{
           aria-expanded={canReply ? replyOpen : undefined}
           onClick={canReply ? onToggleReply : r.onOpen}
           data-size="xs"
-          className="button-base button-primary border shrink-0"
+          className="button-base button-primary shrink-0"
         >
           {tx('hiveHome.answer')}
         </button>

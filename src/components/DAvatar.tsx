@@ -65,8 +65,8 @@ export const DAvatar: UIComponent = ({ node }) => {
         <img src={src} alt={displayName} className="w-full h-full object-cover" onError={() => setImgError(true)} />
       ) : (
         <div
-          className={`w-full h-full ${shapeClass} border flex items-center justify-center font-semibold`}
-          style={{ backgroundColor: tone.bg, color: tone.fg, borderColor: tone.border }}
+          className={`w-full h-full ${shapeClass} flex items-center justify-center font-semibold`}
+          style={{ backgroundColor: tone.bg, color: tone.fg }}
         >
           {getInitials(displayName)}
         </div>

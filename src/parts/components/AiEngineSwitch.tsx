@@ -43,10 +43,10 @@ export const AiEngineSwitch: React.FC<{
   };
 
   const card = (selected: boolean) =>
-    `relative w-full rounded-xl border text-left transition-colors ${compact ? 'px-2.5 py-2' : 'px-3.5 py-3'} ${
+    `relative w-full rounded-xl text-left transition-colors ${compact ? 'px-2.5 py-2' : 'px-3.5 py-3'} ${
       selected
         ? 'state-selected text-body'
-        : 'border-hair bg-app/70 text-muted hover:text-body hover:border-primary/40'
+        : 'bg-app/70 text-muted hover:text-body hover:bg-card'
     } disabled:opacity-60`;
   const small = compact ? 'text-2xs' : 'text-xs';
 
@@ -89,7 +89,7 @@ export const AiEngineSwitch: React.FC<{
       </div>
 
       {pending && !embedded && (
-        <div data-testid="ai-engine-pending" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2">
+        <div data-testid="ai-engine-pending" className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warning/10 px-3 py-2">
           <span className={`${small} text-body`}>
             {draft
               ? tx('aiEngineSwitch.new_messages_will_be_answered')
@@ -104,7 +104,7 @@ export const AiEngineSwitch: React.FC<{
               data-testid="ai-engine-save"
               disabled={busy}
               onClick={() => (draft ? onChooseOwnKey() : onChooseImperal())}
-              data-size="xs" className="button-base button-primary border"
+              data-size="xs" className="button-base button-primary"
             >
               {tx('aiEngineSwitch.save')}
             </button>

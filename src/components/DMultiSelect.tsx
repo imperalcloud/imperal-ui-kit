@@ -69,7 +69,7 @@ export const DMultiSelect: UIComponent = ({ node }) => {
             return (
               <span
                 key={v}
-                className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary/15 border border-primary/25 text-primary text-xs rounded-full"
+                className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary/15 text-primary text-xs rounded-full"
               >
                 {opt?.label || v}
                 <button type="button" onClick={() => toggle(v)} aria-label={`Remove ${opt?.label || v}`}>
@@ -91,7 +91,7 @@ export const DMultiSelect: UIComponent = ({ node }) => {
             if (e.target.value) toggle(e.target.value);
             e.target.value = '';
           }}
-          className="field-chrome w-full border rounded-md px-3 py-2 text-sm text-body focus:border-primary focus:ring-1 focus:ring-focus focus:outline-none"
+          className="field-chrome w-full rounded-md px-3 py-2 text-sm text-body focus:ring-2 focus:ring-focus focus:outline-none"
         >
           <option value="">{placeholder || 'Add...'}</option>
           {available.map(o => (

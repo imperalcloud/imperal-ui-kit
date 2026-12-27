@@ -90,7 +90,7 @@ const CollapsedServiceBlock: React.FC<ServiceBlockProps> = ({ msg, kind, locale,
       data-message-kind={kind}
       data-message-layout="service"
       data-collapsed={expanded ? 'false' : 'true'}
-      className="rounded-lg border border-[var(--imp-msg-tool-border)] bg-[var(--imp-msg-tool-bg)] text-[var(--imp-color-text-muted)]"
+      className="rounded-lg bg-[var(--imp-msg-tool-bg)] text-[var(--imp-color-text-muted)]"
     >
       <button
         type="button"
@@ -115,7 +115,7 @@ const CollapsedServiceBlock: React.FC<ServiceBlockProps> = ({ msg, kind, locale,
         )}
         {expanded && <span className="flex-1" />}
         {surfaceText && (
-          <span className="shrink-0 rounded border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 text-[10px] text-[var(--imp-color-text-muted)]">
+          <span className="shrink-0 rounded bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 text-[10px] text-[var(--imp-color-text-muted)]">
             {surfaceText}
           </span>
         )}
@@ -127,7 +127,7 @@ const CollapsedServiceBlock: React.FC<ServiceBlockProps> = ({ msg, kind, locale,
       </button>
 
       {expanded && (
-        <div className="border-t border-[var(--imp-color-border-card)] px-3 py-2.5 text-xs text-[var(--imp-color-text)]">
+        <div className="border-t divide-hairline px-3 py-2.5 text-xs text-[var(--imp-color-text)]">
           {msg.content && <MarkdownMessage content={msg.content} />}
           {Array.isArray(msg.cards) && msg.cards.length > 0 && (
             <div className="mt-2.5 flex flex-col gap-2">
@@ -183,7 +183,7 @@ export const DMessageFeed: UIComponent = ({ node, onAction }) => {
             disabled={busyLoadMore || !on_load_more}
             aria-busy={busyLoadMore}
             onClick={handleLoadMore}
-            className="inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-[var(--imp-color-border)] bg-[var(--imp-color-surface-2)] px-3.5 py-1.5 text-xs font-medium text-[var(--imp-color-text)] transition-colors hover:bg-[var(--imp-color-surface-3)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--imp-color-primary)]"
+            className="inline-flex min-h-[36px] items-center gap-2 rounded-lg bg-[var(--imp-color-surface-2)] px-3.5 py-1.5 text-xs font-medium text-[var(--imp-color-text)] transition-colors hover:bg-[var(--imp-color-surface-3)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--imp-color-primary)]"
           >
             {busyLoadMore && <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
             <span>{busyLoadMore ? ui.messages.loading : ui.messages.loadMore}</span>
@@ -192,7 +192,7 @@ export const DMessageFeed: UIComponent = ({ node, onAction }) => {
       )}
 
       {Boolean(action.error) && (
-        <div role="alert" className="rounded-lg border border-[var(--imp-status-fail-border)] bg-[var(--imp-status-fail-bg)] px-3 py-2 text-xs text-[var(--imp-status-fail-ink)]">
+        <div role="alert" className="rounded-lg bg-[var(--imp-status-fail-bg)] px-3 py-2 text-xs text-[var(--imp-status-fail-ink)]">
           {action.error instanceof Error ? action.error.message : ui.messages.sectionFailed}
         </div>
       )}
@@ -200,7 +200,7 @@ export const DMessageFeed: UIComponent = ({ node, onAction }) => {
       {messages.length === 0 ? (
         <div
           data-testid="messagefeed-empty"
-          className="rounded-xl border border-dashed border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] px-4 py-8 text-center text-sm text-[var(--imp-color-text-muted)]"
+          className="rounded-xl bg-[var(--imp-color-surface-card)] px-4 py-8 text-center text-sm text-[var(--imp-color-text-muted)]"
         >
           {ui.messages.noData}
         </div>
@@ -233,7 +233,7 @@ export const DMessageFeed: UIComponent = ({ node, onAction }) => {
                   data-testid={`feed-message-${msg.id}`}
                   data-message-kind="agent"
                   data-message-layout="agent"
-                  className="rounded-xl border border-[var(--imp-color-primary)]/35 bg-[var(--imp-color-surface-2)] px-4 py-3 text-[var(--imp-color-text)]"
+                  className="rounded-xl bg-[var(--imp-color-surface-2)] px-4 py-3 text-[var(--imp-color-text)]"
                 >
                   <header className="mb-1.5 flex flex-wrap items-center gap-2 text-xs">
                     <span className="inline-flex items-center gap-1 rounded-md bg-[var(--imp-color-primary)]/15 px-1.5 py-0.5 font-medium text-[var(--imp-color-primary)]">
@@ -244,7 +244,7 @@ export const DMessageFeed: UIComponent = ({ node, onAction }) => {
                       <span className="font-semibold text-[var(--imp-color-text)]">{msg.author_name}</span>
                     )}
                     {surfaceText && (
-                      <span className="rounded border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 text-[11px] text-[var(--imp-color-text-muted)]">
+                      <span className="rounded bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 text-[11px] text-[var(--imp-color-text-muted)]">
                         {surfaceText}
                       </span>
                     )}
@@ -279,7 +279,7 @@ export const DMessageFeed: UIComponent = ({ node, onAction }) => {
                   data-testid={`feed-message-${msg.id}`}
                   data-message-kind={kind ?? 'user'}
                   data-message-layout="user"
-                  className="ml-auto w-full max-w-[85%] rounded-2xl border border-[var(--imp-msg-user-border)] bg-[var(--imp-msg-user-bg)] px-4 py-3 text-[var(--imp-color-text)]"
+                  className="ml-auto w-full max-w-[85%] rounded-2xl bg-[var(--imp-msg-user-bg)] px-4 py-3 text-[var(--imp-color-text)]"
                 >
                   <header className="mb-1 flex flex-wrap items-center gap-2 text-xs text-[var(--imp-color-text-muted)]">
                     <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -287,7 +287,7 @@ export const DMessageFeed: UIComponent = ({ node, onAction }) => {
                       {msg.author_name ?? (ui.locale === 'ru' ? 'Вы' : 'You')}
                     </span>
                     {surfaceText && (
-                      <span className="rounded border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 text-[10px]">
+                      <span className="rounded bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 text-[10px]">
                         {surfaceText}
                       </span>
                     )}
@@ -320,14 +320,14 @@ export const DMessageFeed: UIComponent = ({ node, onAction }) => {
                 data-testid={`feed-message-${msg.id}`}
                 data-message-kind={kind ?? 'assistant'}
                 data-message-layout="assistant"
-                className="w-full rounded-2xl border border-[var(--imp-msg-agent-border)] bg-[var(--imp-msg-agent-bg)] px-4 py-3 text-[var(--imp-color-text)]"
+                className="w-full rounded-2xl bg-[var(--imp-msg-agent-bg)] px-4 py-3 text-[var(--imp-color-text)]"
               >
                 <header className="mb-1.5 flex flex-wrap items-center gap-2 text-xs text-[var(--imp-color-text-muted)]">
                   <span className="font-semibold text-[var(--imp-color-text)]">
                     {msg.author_name ?? 'Webbee'}
                   </span>
                   {surfaceText && (
-                    <span className="rounded border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-2)] px-1.5 py-0.5 text-[10px]">
+                    <span className="rounded bg-[var(--imp-color-surface-2)] px-1.5 py-0.5 text-[10px]">
                       {surfaceText}
                     </span>
                   )}

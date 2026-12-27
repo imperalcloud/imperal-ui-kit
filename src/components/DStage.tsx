@@ -97,7 +97,7 @@ export const DStage: UIComponent = ({ node, onAction }) => {
   if (collapsed) {
     const displayText = activeReceipt || receipt || `❯ ${command}: ${title} ── [OK] ✓`;
     return (
-      <div className="my-2 px-3 py-1.5 rounded bg-panel border border-hair font-mono text-xs text-muted hover:text-body transition-colors flex items-center justify-between group">
+      <div className="my-2 px-3 py-1.5 rounded-md bg-panel font-mono text-xs text-muted hover:text-body transition-colors flex items-center justify-between group">
         <div className="flex items-center gap-2">
           <Terminal size={13} className="text-success flex-shrink-0" />
           <span className="text-body font-medium">{displayText}</span>
@@ -130,7 +130,7 @@ export const DStage: UIComponent = ({ node, onAction }) => {
 
         <div className="flex items-center gap-2">
           {Object.entries(telemetry).map(([k, v]) => (
-            <span key={k} className="font-mono text-[11px] px-2 py-0.5 rounded bg-card text-muted border border-hair">
+            <span key={k} className="font-mono text-[11px] px-2 py-0.5 rounded bg-card text-muted">
               {k}: <strong className="text-success">{String(v)}</strong>
             </span>
           ))}
@@ -168,7 +168,7 @@ export const DStage: UIComponent = ({ node, onAction }) => {
             const label = typeof act === 'string' ? act : act.action;
             return (
               <span key={key} className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 rounded bg-raised text-body border border-default text-[10px] font-bold">
+                <kbd className="px-1.5 py-0.5 rounded bg-raised text-body text-[10px] font-bold">
                   {key.toUpperCase()}
                 </kbd>
                 <span className="text-muted">{label}</span>
@@ -176,7 +176,7 @@ export const DStage: UIComponent = ({ node, onAction }) => {
             );
           })}
           <span className="ml-auto text-subtle flex items-center gap-1 text-[10px]">
-            <kbd className="px-1 py-0.5 rounded bg-raised text-muted border border-default">ESC</kbd> dismiss
+            <kbd className="px-1 py-0.5 rounded bg-raised text-muted">ESC</kbd> dismiss
           </span>
         </div>
       )}

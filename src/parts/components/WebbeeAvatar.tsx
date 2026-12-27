@@ -15,7 +15,7 @@ export const WebbeeAvatar: React.FC<{ size?: 'sm' | 'lg'; pulsing?: boolean; src
   const iconDim = size === 'lg' ? 'h-7 w-7' : 'h-3.5 w-3.5';
   return (
     <div
-      className={`${dim} rounded-full overflow-hidden bg-primary/14 border border-primary/35 flex items-center justify-center text-primary shrink-0 shadow-xs ${
+      className={`${dim} rounded-full overflow-hidden bg-primary/14 flex items-center justify-center text-primary shrink-0 shadow-xs ${
  pulsing ? 'ring-2 ring-primary/40 animate-pulse' : ''
  }`}
     >

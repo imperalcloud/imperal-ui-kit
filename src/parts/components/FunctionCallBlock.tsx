@@ -171,7 +171,7 @@ export const FunctionCallRow: React.FC<{
     return (
       <div
         data-testid="function-call-card"
-        className="w-full min-w-0 max-w-full overflow-hidden rounded-lg border border-transparent hover:border-hair/80 bg-transparent transition-colors select-text"
+        className="w-full min-w-0 max-w-full overflow-hidden rounded-lg bg-transparent transition-colors select-text"
       >
         <button
           type="button"
@@ -213,9 +213,9 @@ export const FunctionCallRow: React.FC<{
         </button>
 
         {open && hasDetails && (
-          <div className="mx-2 mb-1.5 mt-0.5 pl-3 border-l-2 border-hair/80 py-1.5 flex flex-col gap-1.5 text-xs select-text">
+          <div className="mx-2 mb-1.5 mt-0.5 pl-3 border-l-2 divide-hairline py-1.5 flex flex-col gap-1.5 text-xs select-text">
             {reasoning && (
-              <div className="rounded-md border border-hair/70 bg-panel/70 px-2 py-1 text-muted leading-relaxed whitespace-pre-wrap break-words font-sans">
+              <div className="rounded-md bg-panel/70 px-2 py-1 text-muted leading-relaxed whitespace-pre-wrap break-words font-sans">
                 <span className="inline-flex items-center gap-1 text-2xs font-semibold uppercase tracking-wider text-primary mr-1.5">
                   <Brain className="h-2.5 w-2.5" />
                   {tx('functionCallBlock.thought')}
@@ -225,13 +225,13 @@ export const FunctionCallRow: React.FC<{
             )}
 
             {cleanArgs && (
-              <pre className="p-2 rounded-md bg-panel/90 border border-hair font-mono text-[10.5px] text-body/90 overflow-x-auto whitespace-pre-wrap break-words max-h-40 overflow-y-auto">
+              <pre className="p-2 rounded-md bg-panel/90 font-mono text-[10.5px] text-body/90 overflow-x-auto whitespace-pre-wrap break-words max-h-40 overflow-y-auto">
                 {argsForDisplay(cleanArgs)}
               </pre>
             )}
 
             {call.diff && (
-              <div className="rounded-md bg-panel/90 border border-hair py-1 font-mono text-[10.5px] max-h-52 overflow-y-auto overflow-x-auto">
+              <div className="rounded-md bg-panel/90 py-1 font-mono text-[10.5px] max-h-52 overflow-y-auto overflow-x-auto">
                 {call.diff.split('\n').map((line, i) => {
                   const cls = line.startsWith('+') && !line.startsWith('+++')
                     ? 'px-2 bg-success/12 text-success whitespace-pre-wrap break-all'
@@ -251,7 +251,7 @@ export const FunctionCallRow: React.FC<{
 
             {loadLine}
 {output && (
-              <pre className="p-2 rounded-md bg-panel/90 border border-hair font-mono text-[10.5px] text-muted overflow-x-auto whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
+              <pre className="p-2 rounded-md bg-panel/90 font-mono text-[10.5px] text-muted overflow-x-auto whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
                 {output}
               </pre>
             )}
@@ -264,7 +264,7 @@ export const FunctionCallRow: React.FC<{
   return (
     <div
       data-testid="function-call-card"
-      className="w-full min-w-0 max-w-full rounded-xl border border-hair bg-panel/90 overflow-hidden select-text"
+      className="w-full min-w-0 max-w-full rounded-xl bg-panel/90 overflow-hidden select-text"
     >
       <button
         type="button"
@@ -312,9 +312,9 @@ export const FunctionCallRow: React.FC<{
       </button>
 
       {open && hasDetails && (
-        <div className="border-t border-hair px-3 py-2.5 bg-app/75 flex flex-col gap-2 text-xs select-text">
+        <div className="border-t divide-hairline px-3 py-2.5 bg-app/75 flex flex-col gap-2 text-xs select-text">
           {reasoning && (
-            <div className="rounded-lg border border-hair bg-panel/70 px-2.5 py-1.5 text-muted leading-relaxed whitespace-pre-wrap break-words">
+            <div className="rounded-lg bg-panel/70 px-2.5 py-1.5 text-muted leading-relaxed whitespace-pre-wrap break-words">
               <span className="inline-flex items-center gap-1 text-2xs font-semibold uppercase tracking-wider text-primary mr-1.5">
                 <Brain className="h-3 w-3" />
                 {tx('functionCallBlock.thought')}
@@ -328,7 +328,7 @@ export const FunctionCallRow: React.FC<{
               <div className="text-2xs font-semibold uppercase tracking-wider text-subtle">
                 {tx('functionCallBlock.arguments')}
               </div>
-              <pre className="p-2 surface border font-mono text-xs text-body/90 overflow-x-auto whitespace-pre-wrap break-words max-h-44 overflow-y-auto">
+              <pre className="p-2 surface font-mono text-xs text-body/90 overflow-x-auto whitespace-pre-wrap break-words max-h-44 overflow-y-auto">
                 {argsForDisplay(cleanArgs)}
               </pre>
             </div>
@@ -339,7 +339,7 @@ export const FunctionCallRow: React.FC<{
               <div className="text-2xs font-semibold uppercase tracking-wider text-subtle">
                 Diff
               </div>
-              <div className="surface border py-1 font-mono text-xs max-h-56 overflow-y-auto overflow-x-auto">
+              <div className="surface py-1 font-mono text-xs max-h-56 overflow-y-auto overflow-x-auto">
                 {call.diff.split('\n').map((line, i) => {
                   const cls = line.startsWith('+') && !line.startsWith('+++')
                     ? 'px-2.5 bg-success/12 text-success whitespace-pre-wrap break-all'
@@ -364,7 +364,7 @@ export const FunctionCallRow: React.FC<{
               <div className="text-2xs font-semibold uppercase tracking-wider text-subtle">
                 {tx('functionCallBlock.output')}
               </div>
-              <pre className="p-2 surface border font-mono text-xs text-muted overflow-x-auto whitespace-pre-wrap break-words max-h-56 overflow-y-auto">
+              <pre className="p-2 surface font-mono text-xs text-muted overflow-x-auto whitespace-pre-wrap break-words max-h-56 overflow-y-auto">
                 {output}
               </pre>
             </div>
@@ -486,7 +486,7 @@ export const AgentActivityGroup: React.FC<{
     <div
       data-testid="codex-activity-group"
       data-variant={variant}
-      className={`w-full min-w-0 max-w-full rounded-xl border border-hair/85 bg-panel/70 overflow-hidden select-text ${
+      className={`w-full min-w-0 max-w-full rounded-xl bg-panel/70 overflow-hidden select-text ${
  compact ? 'text-xs' : 'text-xs'
  }`}
     >
@@ -519,7 +519,7 @@ export const AgentActivityGroup: React.FC<{
           {stepCountLabel !== headline && (
             <span className="hidden sm:inline text-subtle tabular-nums">{stepCountLabel}</span>
           )}
-          <span className="px-1.5 py-0.5 surface border text-2xs text-subtle">
+          <span className="px-1.5 py-0.5 surface text-2xs text-subtle">
             {open ? (tx('functionCallBlock.hide')) : (tx('functionCallBlock.steps'))}
           </span>
         </span>
@@ -531,7 +531,7 @@ export const AgentActivityGroup: React.FC<{
         <div
           ref={bodyScrollRef}
           data-testid="codex-activity-body"
-          className={`border-t border-hair/70 bg-app/60 flex flex-col ${
+          className={`border-t divide-hairline bg-app/60 flex flex-col ${
  isTerminal
  ? 'px-1.5 py-1.5 gap-0.5 max-h-72 overflow-y-auto'
  : 'px-3 py-2.5 gap-2'
@@ -602,7 +602,7 @@ export const AgentActivityGroup: React.FC<{
                 <div
                   key={entry.id}
                   data-testid="activity-thinking-item"
-                  className="rounded-lg border border-hair/80 bg-panel/70 px-3 py-2 text-xs leading-relaxed select-text"
+                  className="rounded-lg bg-panel/70 px-3 py-2 text-xs leading-relaxed select-text"
                 >
                   <div className="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-primary mb-1">
                     <Brain className="h-3 w-3" />
@@ -638,7 +638,7 @@ export const AgentActivityGroup: React.FC<{
                 <div
                   key={entry.id}
                   data-testid="activity-guide-item"
-                  className="rounded-lg border border-accent/30 bg-accent/8 px-3 py-1.5 text-xs leading-relaxed select-text"
+                  className="rounded-lg bg-accent/8 px-3 py-1.5 text-xs leading-relaxed select-text"
                 >
                   <div className="inline-flex items-center gap-1.5 text-2xs font-semibold text-accent">
                     <Compass className="h-3 w-3" />

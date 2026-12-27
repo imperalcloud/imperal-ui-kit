@@ -1,5 +1,5 @@
 import React__default, { ReactNode } from 'react';
-export { C as ChatAttachmentChipItem, a as ChatAttachmentChips, b as ChatAttachmentChipsProps, c as ChatAutomationCard, d as ChatAutomationCardProps, e as ChatAutomationStatus, f as ChatFeed, g as ChatFeedDensity, h as ChatFeedItem, i as ChatFeedItemWrapper, j as ChatFeedItemWrapperProps, k as ChatFeedLayout, l as ChatFeedProps, m as ChatFeedSkeleton, n as ChatFeedSkeletonProps, o as ChatMessageMetaBar, p as ChatMessageMetaBarProps, q as ChatMessageSurface, r as ChatStreamingIndicator, s as ChatStreamingIndicatorProps, t as ChatSystemMessage, u as ChatSystemMessageProps, v as formatChatSurfaceLabel, w as useExclusivePopover } from './popover-C79vKE6O.js';
+export { C as ChatAttachmentChipItem, a as ChatAttachmentChips, b as ChatAttachmentChipsProps, c as ChatAutomationCard, d as ChatAutomationCardProps, e as ChatAutomationStatus, f as ChatFeed, g as ChatFeedDensity, h as ChatFeedItem, i as ChatFeedItemWrapper, j as ChatFeedItemWrapperProps, k as ChatFeedLayout, l as ChatFeedProps, m as ChatFeedSkeleton, n as ChatFeedSkeletonProps, o as ChatMessageMetaBar, p as ChatMessageMetaBarProps, q as ChatMessageSurface, r as ChatStreamingIndicator, s as ChatStreamingIndicatorProps, t as ChatSystemMessage, u as ChatSystemMessageProps, v as formatChatSurfaceLabel, w as useExclusivePopover } from './popover-CrKFz59W.js';
 import './index-Bzuu4Obf.js';
 
 /** Five canonical sidebar sections (Files intentionally excluded per Variant A + Sidebar Vlad v4). */
@@ -11,10 +11,20 @@ declare const WORKSPACE_PROJECT_SUBGROUP_ORDER: readonly WorkspaceItemKind[];
 /** Canonical top-level sidebar section order (5 sections, no Files). */
 declare const WORKSPACE_SECTION_ORDER: readonly WorkspaceSectionId[];
 /**
- * Live status for sidebar items.
- * Priority rule: `error` overrides `unseen` and `working`.
+ * Live status for sidebar items (4 canonical signals: working, unseen, attention, error).
+ * Priority rule: `error` overrides `attention`, `unseen`, and `working`.
  */
-type WorkspaceItemStatus = 'idle' | 'working' | 'unseen' | 'error';
+type WorkspaceItemStatus = 'idle' | 'working' | 'unseen' | 'attention' | 'error';
+/** Top-level mode tab rendered in the 54px WorkspaceLeftTopBar. */
+interface WorkspaceTopNavTab {
+    id: string;
+    label: string;
+    icon: ReactNode;
+    active?: boolean;
+    /** Mode tabs (Chats, Automations, Routines, Space) get raised active state; action tabs (Search) do not. */
+    isMode?: boolean;
+    onClick?: () => void;
+}
 /** Project execution environment icon slot (optional). */
 type WorkspaceProjectEnvironment = 'cloud' | 'local';
 /** Canonical execution locality for agent rows (aligned with Gateway ICNLI 2.1 live-sessions). */
@@ -24,9 +34,40 @@ type WorkspaceShareRole = 'owner' | 'manager' | 'decider' | 'editor' | 'viewer';
 /** Drag-and-drop drop indicator position relative to a row or folder target. */
 type WorkspaceDropPosition = 'before' | 'after' | 'inside' | null;
 /** Badge tone on left rail buttons. */
-type WorkspaceRailBadgeTone = 'activity' | 'notifications' | 'neutral';
+type WorkspaceRailBadgeTone = 'activity' | 'notifications' | 'security' | 'neutral';
 /** Motion preset for left rail buttons. */
-type WorkspaceRailMotion = 'none' | 'ecg' | 'bell-rattle';
+type WorkspaceRailMotion = 'none' | 'ecg' | 'bell-rattle' | 'shield-wave';
+/** Agent candidate for Tandem / Pair Another Agent workflow. */
+interface WorkspaceTandemAgent {
+    id: string;
+    name: string;
+    role?: string;
+    icon?: ReactNode;
+}
+/** Active Tandem pairing configuration shown in the composer bar & popover. */
+interface WorkspaceTandemConfig {
+    agent: WorkspaceTandemAgent;
+    instructions?: string;
+    memberNotes?: Record<string, string>;
+}
+/** Single entry in the Google Docs-style left-docked Chat Outline. */
+interface WorkspaceOutlineItem {
+    id: string;
+    label: string;
+    time?: string;
+    /** 1 = top-level user prompt / section, 2 = sub-heading inside response. */
+    level?: 1 | 2;
+    active?: boolean;
+}
+/** Pending approval or security alert item inside WorkspaceSecurityCenter. */
+interface WorkspaceSecurityAlert {
+    id: string;
+    title: string;
+    description?: string;
+    severity?: 'critical' | 'warning' | 'info';
+    timestamp?: string;
+    source?: string;
+}
 /** Breadcrumb segment in the floating topbar. */
 interface WorkspaceBreadcrumbItem {
     id?: string;
@@ -229,6 +270,12 @@ declare const WorkspaceTokensInIcon: React__default.FC<WorkspaceIconProps>;
 declare const WorkspaceCacheIcon: React__default.FC<WorkspaceIconProps>;
 declare const WorkspaceTokensOutIcon: React__default.FC<WorkspaceIconProps>;
 declare const WorkspaceShareIcon: React__default.FC<WorkspaceIconProps>;
+declare const WorkspaceTandemIcon: React__default.FC<WorkspaceIconProps>;
+declare const WorkspaceOutlineIcon: React__default.FC<WorkspaceIconProps>;
+declare const WorkspacePinIcon: React__default.FC<WorkspaceIconProps>;
+declare const WorkspaceSpaceIcon: React__default.FC<WorkspaceIconProps>;
+declare const WorkspaceAttentionIcon: React__default.FC<WorkspaceIconProps>;
+declare const WorkspaceStoppedCircleIcon: React__default.FC<WorkspaceIconProps>;
 declare const WorkspaceTrashIcon: React__default.FC<WorkspaceIconProps>;
 declare const WorkspaceLoaderIcon: React__default.FC<WorkspaceIconProps>;
 declare const WorkspaceReturnIcon: React__default.FC<WorkspaceIconProps>;
@@ -240,6 +287,8 @@ declare function renderItemKindIcon(kind: WorkspaceItemKind, size?: number): Rea
 declare function renderProjectEnvironmentIcon(env: WorkspaceProjectEnvironment, size?: number): React__default.ReactNode;
 
 interface WorkspaceShellProps {
+    /** Optional 54px top navigation strip spanning Zone 1 (Home) + Zone 2 (Search/Chats/Automations/Routines/Space). */
+    leftTopBar?: React__default.ReactNode;
     /** Left Zone 1: Icon Rail (50px, 44px compact). */
     rail: React__default.ReactNode;
     /** Left Zone 2: Resizable & collapsible Sidebar (240–480px, default 346px). */
@@ -282,9 +331,42 @@ interface WorkspaceShellProps {
  */
 declare const WorkspaceShell: React__default.FC<WorkspaceShellProps>;
 
+interface WorkspaceLeftTopBarProps {
+    /** Whether Home is currently active. */
+    homeActive?: boolean;
+    /** Called when the Home button in the left 50px rail cell is clicked. */
+    onHomeClick?: () => void;
+    homeLabel?: string;
+    /** Navigation tabs rendered across the sidebar strip (Search, Chats, Automations, Routines, Space). */
+    tabs?: readonly WorkspaceTopNavTab[];
+    /** Convenience active mode id when using default canonical tabs. */
+    activeTabId?: string;
+    /** Convenience handler when using default canonical tabs. */
+    onTabSelect?: (tabId: string) => void;
+    /** Stacks vertically into the 50px rail column (used on Home or when sidebar is collapsed). */
+    stacked?: boolean;
+    ariaLabel?: string;
+    className?: string;
+    'data-testid'?: string;
+}
+/**
+ * Canonical 54px Left Top Navigation Bar (1420 / 4173 parity).
+ * Spans Zone 1 (50px Home cell) + Zone 2 (sidebar width strip with Search, Chats, Automations, Routines, Space).
+ * Stacks vertically into the 50px rail column when `stacked` is true or on narrow viewports.
+ */
+declare const WorkspaceLeftTopBar: React__default.FC<WorkspaceLeftTopBarProps>;
+
 interface WorkspaceRailProps {
-    /** Top navigation icons (Home, Activity, Notifications, Security Center, Marketplace). */
+    /** Top navigation icons (Home, Marketplace). */
     top?: React__default.ReactNode;
+    /**
+     * Optional dedicated Action Center group (Activity, Notifications, Security Center)
+     * matching the canonical 2-group left rail in Webbee Desktop UX (`index.html`).
+     * Rendered directly beneath `top` with a subtle divider when present.
+     */
+    actionCenter?: React__default.ReactNode;
+    /** Accessible label for the action center group. */
+    actionCenterAriaLabel?: string;
     /**
      * Middle scrollable slot for pinned/installed apps (1-to-1 across Webbee Desktop and Web Panel,
      * e.g. populated from `/v1/me/extensions`). Strictly monochrome `currentColor` icons (or
@@ -306,7 +388,7 @@ interface WorkspaceRailProps {
  * Zone 1: Left Icon Rail (50px desktop, 44px compact `<=640px`).
  * Shared 1-to-1 by Webbee Desktop and Imperal Web Panel.
  * Pure monochrome `currentColor` chrome with semantic exceptions for
- * pulsing Activity/Notifications badges, gold Credits icon, and BYO LLM text.
+ * pulsing Activity/Notifications/Security badges, gold Credits icon, and BYO LLM text.
  */
 declare const WorkspaceRail: React__default.FC<WorkspaceRailProps>;
 declare const WorkspaceRailDivider: React__default.FC<{
@@ -322,10 +404,14 @@ interface WorkspaceRailButtonProps {
     disabled?: boolean;
     /** Optional numeric badge (e.g. active runs or unread notifications). */
     badgeCount?: number;
-    /** Badge visual tone + pulse animation. */
-    badgeVariant?: 'activity' | 'notifications';
+    /** Renders the canonical 8px pulsing status dot (green/yellow/red) instead of a numeric pill. */
+    badgeDot?: boolean;
+    /** Badge visual tone + pulse animation (`activity` green, `notifications` yellow, `security` red). */
+    badgeVariant?: 'activity' | 'notifications' | 'security';
     /** Enables subtle bell-rattle motion when unread notifications are present. */
     bellRattle?: boolean;
+    /** Enables shield-wave alert motion when Security Center has pending approvals/alerts. */
+    shieldWave?: boolean;
     /** Optional ref to the underlying button (useful for anchoring WorkspaceRailPopover). */
     buttonRef?: React__default.Ref<HTMLButtonElement>;
     onClick?: (e: React__default.MouseEvent<HTMLButtonElement>) => void;
@@ -336,10 +422,17 @@ declare const WorkspaceRailButton: React__default.FC<WorkspaceRailButtonProps>;
 interface WorkspaceRailCreditsProps {
     /** Formatted balance string (e.g. "4.2k", "$12.50", "1240"). */
     amount: string;
+    /** Optional currency / icon override (defaults to gold coin icon). */
+    icon?: React__default.ReactNode;
     label?: string;
     tooltip?: string;
     active?: boolean;
+    expanded?: boolean;
+    hasPopup?: React__default.AriaAttributes['aria-haspopup'];
+    buttonRef?: React__default.Ref<HTMLButtonElement>;
     onClick?: (e: React__default.MouseEvent<HTMLButtonElement>) => void;
+    onPointerEnter?: React__default.PointerEventHandler<HTMLButtonElement>;
+    onPointerLeave?: React__default.PointerEventHandler<HTMLButtonElement>;
     className?: string;
     'data-testid'?: string;
 }
@@ -352,7 +445,12 @@ interface WorkspaceRailByoButtonProps {
     ariaLabel?: string;
     tooltip?: string;
     active?: boolean;
+    expanded?: boolean;
+    hasPopup?: React__default.AriaAttributes['aria-haspopup'];
+    buttonRef?: React__default.Ref<HTMLButtonElement>;
     onClick?: (e: React__default.MouseEvent<HTMLButtonElement>) => void;
+    onPointerEnter?: React__default.PointerEventHandler<HTMLButtonElement>;
+    onPointerLeave?: React__default.PointerEventHandler<HTMLButtonElement>;
     className?: string;
     'data-testid'?: string;
 }
@@ -365,7 +463,12 @@ interface WorkspaceRailAvatarProps {
     label?: string;
     tooltip?: string;
     active?: boolean;
+    expanded?: boolean;
+    hasPopup?: React__default.AriaAttributes['aria-haspopup'];
+    buttonRef?: React__default.Ref<HTMLButtonElement>;
     onClick?: (e: React__default.MouseEvent<HTMLButtonElement>) => void;
+    onPointerEnter?: React__default.PointerEventHandler<HTMLButtonElement>;
+    onPointerLeave?: React__default.PointerEventHandler<HTMLButtonElement>;
     className?: string;
     'data-testid'?: string;
 }
@@ -401,6 +504,8 @@ interface WorkspaceSidebarSectionProps {
     divider?: boolean;
     /** Optional muted empty message shown when open and children is empty. */
     emptyLabel?: string;
+    /** Canonical pointer-DnD drop-zone id (e.g. 'section:chats'). Applied to body when open, head when collapsed (4173 parity). */
+    dropZoneId?: string;
     /** Highlights the section as an active drag-and-drop container target (e.g. dropping an item out of a project). */
     dropActive?: boolean;
     onDragOver?: React__default.DragEventHandler<HTMLElement>;
@@ -444,6 +549,13 @@ interface WorkspaceProjectRowProps {
     settingsLabel?: string;
     addLabel?: string;
     renameLabel?: string;
+    /** Canonical pointer-DnD drop-zone id for the project block (e.g. `project:${id}`). */
+    dropZoneId?: string;
+    /** Pointer-event drag-and-drop starter (4173 parity). */
+    onPointerDown?: React__default.PointerEventHandler<HTMLDivElement>;
+    /** Keyboard reorder callbacks (Alt+ArrowUp / Alt+ArrowDown). */
+    onMoveUp?: () => void;
+    onMoveDown?: () => void;
     /** Drag-and-drop state & handlers (ordering only). */
     draggable?: boolean;
     dragging?: boolean;
@@ -499,8 +611,14 @@ interface WorkspaceItemRowProps {
     settingsLabel?: string;
     workingLabel?: string;
     unseenTooltip?: string;
+    attentionTooltip?: string;
     errorTooltip?: string;
     renameLabel?: string;
+    /** Pointer-event drag-and-drop starter (4173 parity). */
+    onPointerDown?: React__default.PointerEventHandler<HTMLDivElement>;
+    /** Keyboard reorder callbacks (Alt+ArrowUp / Alt+ArrowDown). */
+    onMoveUp?: () => void;
+    onMoveDown?: () => void;
     /** Drag-and-drop state & handlers. */
     draggable?: boolean;
     dragging?: boolean;
@@ -623,6 +741,17 @@ interface WorkspaceComposerIslandProps {
     modelPrefix?: string;
     onOpenSettings?: (e: React__default.MouseEvent<HTMLButtonElement>) => void;
     settingsOpen?: boolean;
+    /** Optional active Tandem (paired agent) configuration rendered as a bar inside the composer. */
+    tandem?: WorkspaceTandemConfig | null;
+    onTandemClick?: (e: React__default.MouseEvent<HTMLButtonElement>) => void;
+    onTandemClear?: (e: React__default.MouseEvent<HTMLButtonElement>) => void;
+    /** Optional Pair Another Agent button in the bottom-left bar. */
+    onPairAgent?: (e: React__default.MouseEvent<HTMLButtonElement>) => void;
+    pairOpen?: boolean;
+    pairLabel?: string;
+    pairPrefix?: string;
+    clearTandemLabel?: string;
+    /** Optional desktop extension controls placed in the bottom-left bar after mode/model/pair. */
     /** Default open state for the built-in canonical settings popover (uncontrolled mode). */
     defaultSettingsOpen?: boolean;
     /** Open-state change callback for the built-in canonical settings popover. */
@@ -872,6 +1001,7 @@ interface WorkspaceSummaryMetricsProps {
  */
 declare const WorkspaceSummaryMetrics: React__default.FC<WorkspaceSummaryMetricsProps>;
 
+type WorkspaceRailPopoverVariant = 'default' | 'island';
 interface WorkspaceRailPopoverProps {
     /** Controls visibility (default: true so it can also wrap content inside an external portal). */
     open?: boolean;
@@ -879,41 +1009,235 @@ interface WorkspaceRailPopoverProps {
     onClose?: () => void;
     /** Vertical anchor alignment relative to the left rail (`top` or `bottom`). */
     position?: WorkspaceRailPopoverPosition;
-    /** Canonical width preset (`sm`: 280px, `md`: 360px, `lg`: 440px). */
+    /** Canonical width preset (`sm`: 280px / 256px island, `md`: 360px, `lg`: 440px). */
     size?: WorkspaceRailPopoverSize;
+    /** Visual density preset: `default` (standard panel) or `island` (compact 256px hover island). */
+    variant?: WorkspaceRailPopoverVariant;
     /** Positions the popover beside the left rail automatically; set false when positioned by an external portal. */
     floating?: boolean;
-    /** Optional trigger element ref excluded from outside-click detection. */
+    /** Render into `document.body` via React portal when floating in browser environments. */
+    portal?: boolean;
+    /** Optional trigger element ref excluded from outside-click detection (and used when `alignToAnchor` is true). */
     anchorRef?: React__default.RefObject<HTMLElement | null>;
+    /** Direct trigger element (alternative to `anchorRef`) for precise anchor-relative positioning. */
+    anchorEl?: HTMLElement | null;
+    /** Align beside `anchorEl` / `anchorRef` (right + 10px, bottom-aligned, viewport-clamped — 4173 parity). */
+    alignToAnchor?: boolean;
     /** Join the global one-popover-at-a-time bus (default: true when `onClose` is provided). */
     exclusive?: boolean;
     /** Diagnostic name passed to `useExclusivePopover`. */
     exclusiveName?: string;
     /** Optional custom header node; overrides `title` / `headerActions`. */
     header?: React__default.ReactNode;
-    /** Standard header title rendered when `header` is not provided. */
+    /** Standard header title. */
     title?: React__default.ReactNode;
-    /** Optional right-aligned actions in the standard header. */
+    /** Actions rendered on the right side of the standard header. */
     headerActions?: React__default.ReactNode;
-    /** Renders a close button in the standard header when `onClose` is provided (default: false). */
+    /** Shows a canonical close button in the standard header when `onClose` is provided. */
     showCloseButton?: boolean;
     closeLabel?: string;
-    /** Optional footer slot pinned below the scrollable body. */
+    /** Optional footer slot. */
     footer?: React__default.ReactNode;
-    /** ARIA role (default: 'dialog'). */
-    role?: React__default.AriaRole;
     ariaLabel?: string;
+    role?: 'dialog' | 'menu' | 'region';
+    onPointerEnter?: React__default.PointerEventHandler<HTMLDivElement>;
+    onPointerLeave?: React__default.PointerEventHandler<HTMLDivElement>;
     children: React__default.ReactNode;
     className?: string;
-    bodyClassName?: string;
     style?: React__default.CSSProperties;
     'data-testid'?: string;
 }
 /**
- * Canonical rich popover container for left-rail panels (Activity, Notifications,
- * Security Center, BYOLLM, Account) shared 1-to-1 across Webbee Desktop and Web Panel.
- * Enforces canonical 12px inner padding, radius, elevated surface, border, and dialog shadow.
+ * Canonical Rail Popover Container (`WorkspaceRailPopover`).
+ *
+ * Renders the floating elevated popover shell anchored beside the left rail,
+ * while accepting arbitrary inner content (`children`) or structured island slots
+ * (`WorkspacePopoverHeader`, `WorkspacePopoverMeta`, `WorkspacePopoverActions`, etc.).
  */
 declare const WorkspaceRailPopover: React__default.FC<WorkspaceRailPopoverProps>;
+interface WorkspacePopoverHeaderProps {
+    title: React__default.ReactNode;
+    value?: React__default.ReactNode;
+    valueTone?: 'default' | 'gold' | 'accent';
+    className?: string;
+}
+declare const WorkspacePopoverHeader: React__default.FC<WorkspacePopoverHeaderProps>;
+declare const WorkspacePopoverMeta: React__default.FC<{
+    children: React__default.ReactNode;
+    className?: string;
+}>;
+declare const WorkspacePopoverMetaRow: React__default.FC<{
+    label: React__default.ReactNode;
+    value: React__default.ReactNode;
+    className?: string;
+}>;
+declare const WorkspacePopoverDivider: React__default.FC<{
+    className?: string;
+}>;
+declare const WorkspacePopoverActions: React__default.FC<{
+    children: React__default.ReactNode;
+    className?: string;
+}>;
+interface WorkspacePopoverActionProps extends React__default.ButtonHTMLAttributes<HTMLButtonElement> {
+    selected?: boolean;
+    danger?: boolean;
+    leading?: React__default.ReactNode;
+    trailing?: React__default.ReactNode;
+}
+declare const WorkspacePopoverAction: React__default.FC<WorkspacePopoverActionProps>;
+interface UseWorkspaceHoverPopoverOptions<K extends string> {
+    /** Delay before opening on mouse hover (default: 90ms — 4173 parity). */
+    openDelayMs?: number;
+    /** Delay before closing after pointer leaves trigger/popover (default: 160ms — 4173 parity). */
+    closeDelayMs?: number;
+    /** Optional callback invoked whenever a popover opens (via hover or click). */
+    onOpen?: (kind: K) => void;
+}
+interface WorkspaceHoverPopoverController<K extends string> {
+    openKind: K | null;
+    pinnedKind: K | null;
+    anchorEl: HTMLElement | null;
+    open: (kind: K, anchor?: HTMLElement | null, pin?: boolean) => void;
+    togglePin: (kind: K, anchor?: HTMLElement | null) => void;
+    close: () => void;
+    getTriggerProps: (kind: K) => {
+        onPointerEnter: (e: React__default.PointerEvent<HTMLElement>) => void;
+        onPointerLeave: (e: React__default.PointerEvent<HTMLElement>) => void;
+    };
+    getPopoverProps: (kind: K) => {
+        onPointerEnter: () => void;
+        onPointerLeave: () => void;
+    };
+}
+declare function useWorkspaceHoverPopover<K extends string>(options?: UseWorkspaceHoverPopoverOptions<K>): WorkspaceHoverPopoverController<K>;
 
-export { DEFAULT_WORKSPACE_MODELS, DEFAULT_WORKSPACE_MODES, WORKSPACE_PROJECT_SUBGROUP_ORDER, WORKSPACE_SECTION_ORDER, type WorkspaceAccessMember, WorkspaceActivityPulseIcon, type WorkspaceAddExistingItem, WorkspaceAddToProjectModal, type WorkspaceAddToProjectModalProps, WorkspaceAgentIcon, type WorkspaceAgentLocality, WorkspaceAutomationIcon, WorkspaceBellIcon, WorkspaceBoardIcon, type WorkspaceBreadcrumbItem, WorkspaceCacheIcon, WorkspaceChatIcon, WorkspaceChatThread, type WorkspaceChatThreadProps, WorkspaceChevronDownIcon, WorkspaceChevronRightIcon, WorkspaceChevronUpIcon, WorkspaceClockIcon, WorkspaceCloseIcon, WorkspaceCloudIcon, WorkspaceCoinIcon, type WorkspaceComposerGlowBehavior, type WorkspaceComposerGlowVariant, WorkspaceComposerIsland, type WorkspaceComposerIslandProps, type WorkspaceComposerSendShortcut, type WorkspaceComposerSettingsLabels, WorkspaceComposerSettingsPopover, type WorkspaceComposerSettingsPopoverProps, type WorkspaceComposerSettingsPreferences, type WorkspaceComposerTtsMode, type WorkspaceComposerVoiceLabels, type WorkspaceComposerVoiceState, type WorkspaceDropPosition, WorkspaceErrorTriangleIcon, type WorkspaceExistingItem, WorkspaceFolderIcon, WorkspaceFolderOpenIcon, WorkspaceHomeIcon, type WorkspaceIconProps, type WorkspaceItemKind, WorkspaceItemRow, type WorkspaceItemRowProps, type WorkspaceItemStatus, WorkspaceLoaderIcon, WorkspaceMarketplaceIcon, WorkspaceMessage, type WorkspaceMessageProps, type WorkspaceMetricIconKind, type WorkspaceMetricRow, WorkspaceMicIcon, WorkspaceModal, type WorkspaceModalProps, type WorkspaceModeOption, type WorkspaceModelOption, WorkspaceMonitorIcon, WorkspaceOrchestraIcon, WorkspacePlusIcon, WorkspaceProjectAccessPopover, type WorkspaceProjectAccessPopoverProps, type WorkspaceProjectEnvironment, WorkspaceProjectRow, type WorkspaceProjectRowProps, WorkspaceRail, WorkspaceRailAvatar, type WorkspaceRailAvatarProps, type WorkspaceRailBadgeTone, WorkspaceRailButton, type WorkspaceRailButtonProps, WorkspaceRailByoButton, type WorkspaceRailByoButtonProps, WorkspaceRailCredits, type WorkspaceRailCreditsProps, WorkspaceRailDivider, type WorkspaceRailMotion, WorkspaceRailPopover, type WorkspaceRailPopoverPosition, type WorkspaceRailPopoverProps, type WorkspaceRailPopoverSize, type WorkspaceRailProps, WorkspaceReturnIcon, WorkspaceRightDrawer, type WorkspaceRightDrawerProps, WorkspaceRightDrawerToggleIcon, WorkspaceSearchIcon, type WorkspaceSearchItem, WorkspaceSearchModal, type WorkspaceSearchModalProps, type WorkspaceSearchResult, type WorkspaceSectionId, WorkspaceSendIcon, WorkspaceSettingsIcon, WorkspaceShareIcon, type WorkspaceShareRole, WorkspaceShell, type WorkspaceShellProps, WorkspaceShieldIcon, WorkspaceSidebarHeader, type WorkspaceSidebarHeaderProps, WorkspaceSidebarScroll, type WorkspaceSidebarScrollProps, WorkspaceSidebarSection, type WorkspaceSidebarSectionProps, WorkspaceSidebarToggleIcon, WorkspaceSpentControl, type WorkspaceSpentControlProps, WorkspaceStageBody, type WorkspaceStageBodyProps, WorkspaceStepsIcon, WorkspaceStopIcon, WorkspaceSubgroupHeader, type WorkspaceSubgroupHeaderProps, WorkspaceSummaryCard, type WorkspaceSummaryCardProps, WorkspaceSummaryMetrics, type WorkspaceSummaryMetricsProps, WorkspaceSummarySection, type WorkspaceSummarySectionProps, WorkspaceTokensInIcon, WorkspaceTokensOutIcon, WorkspaceTopbar, type WorkspaceTopbarProps, WorkspaceTopbarSpent, type WorkspaceTopbarSpentProps, WorkspaceTrashIcon, type WorkspaceUsageMetricLabels, type WorkspaceUsageMetrics, WorkspaceUsersIcon, WorkspaceVoiceEqualizer, type WorkspaceVoiceEqualizerProps, WorkspaceVolumeIcon, WorkspaceVolumeOffIcon, buildWorkspaceMetricRows, renderItemKindIcon, renderMetricIcon, renderProjectEnvironmentIcon, renderSectionIcon, resampleVoiceBands };
+interface WorkspacePointerDragItem {
+    type: 'item' | 'project';
+    id: string;
+    /** Item kind (e.g. 'chat', 'automation', 'orchestra', 'agent') when `type === 'item'`. */
+    kind?: string;
+    /** Origin drop-zone identifier (e.g. 'project:p1' or 'section:chats'). */
+    originZoneId: string;
+}
+interface WorkspacePointerDropResult {
+    dragged: WorkspacePointerDragItem;
+    /** Non-null when dropped onto a different valid `[data-drop-zone]` container. */
+    targetZoneId: string | null;
+    /** Target sibling item/project ID if dropped over a specific row. */
+    targetSiblingId: string | null;
+    /** Insertion position relative to `targetSiblingId` (`before` | `after`). */
+    position: 'before' | 'after';
+}
+interface StartWorkspacePointerDragOptions {
+    event: React__default.PointerEvent<HTMLElement>;
+    /** The visible row element being dragged (used to build the floating `.imp-ws-drag-ghost`). */
+    rowEl: HTMLElement;
+    /** The reorderable unit element (usually `rowEl` for items, or `.imp-ws-project-block` for projects). */
+    unitEl: HTMLElement;
+    /** Scrollable sidebar container (`[data-testid="ws-sidebar-scroll"]` or `.imp-ws-sidebar-scroll`). */
+    scrollContainerEl: HTMLElement | null;
+    item: WorkspacePointerDragItem;
+    /** Predicate deciding whether another `[data-drop-zone]` element accepts this dragged item. */
+    canDropInZone?: (targetZoneId: string, dragged: WorkspacePointerDragItem) => boolean;
+    /** Called once when the user releases the pointer over a valid target. */
+    onCommit: (result: WorkspacePointerDropResult) => void;
+    /** Movement threshold in px before activating drag (default: 5 — exact 4173 parity). */
+    thresholdPx?: number;
+    /** Render compact square ghost (e.g. for rail / top-nav icons). */
+    compactGhost?: boolean;
+}
+/**
+ * Canonical Imperal Design System pointer-event drag-and-drop controller for Sidebar items
+ * and projects (1-to-1 parity with 4173 reference):
+ *  - 5px pointer threshold before starting drag (preserves clicks & double-click rename)
+ *  - Cloned floating `.imp-ws-drag-ghost` rotated `1.4deg` scaled `1.02`
+ *  - Dimmed `.is-drag-source` (opacity 0.28)
+ *  - Emerald `.is-drop-zone-valid` & `.is-drop-zone-over` outlines for cross-zone targets
+ *  - Crisp `.drop-before` / `.drop-after` insertion bars inside both own and cross-zone lists
+ *  - 32px edge auto-scroll at ±9px/frame inside the sidebar scroll container
+ *  - Escape / blur / pointercancel safe abort + post-drag click suppression
+ */
+declare function startWorkspacePointerDrag(options: StartWorkspacePointerDragOptions): void;
+
+interface WorkspaceChatOutlineProps {
+    /** Heading / prompt entries rendered in the compact bar track and expanded panel. */
+    items: readonly WorkspaceOutlineItem[];
+    /** Currently active item id (highlights bar and bolds row). */
+    activeId?: string;
+    /** Called when the user selects an outline entry to jump to a message/section. */
+    onSelect?: (item: WorkspaceOutlineItem) => void;
+    /** Controlled expanded state of the Google Docs-style left-docked panel. */
+    expanded?: boolean;
+    defaultExpanded?: boolean;
+    onExpandedChange?: (expanded: boolean) => void;
+    /** Optional Pinned Messages button rendered beside the Outline toggle (1420 parity). */
+    pinnedCount?: number;
+    pinsActive?: boolean;
+    onTogglePins?: () => void;
+    pinsLabel?: string;
+    /** Accessible / visible header title when expanded. */
+    title?: string;
+    openLabel?: string;
+    closeLabel?: string;
+    ariaLabel?: string;
+    className?: string;
+    'data-testid'?: string;
+}
+/**
+ * Canonical Google Docs-style Left-Docked Chat Outline (Webbee Desktop UX `1420` / `4173` parity).
+ *
+ * - Collapsed mode: horizontal Outline + Pins action buttons above subtle left-edge tick bars
+ *   with hover label preview.
+ * - Expanded mode: borderless, shadowless 252px panel backed by a 200% horizontal
+ *   gradient veil (`--imp-ws-outline-fade-94` -> `transparent`) and soft stage dimming.
+ */
+declare const WorkspaceChatOutline: React__default.FC<WorkspaceChatOutlineProps>;
+
+interface WorkspaceTandemPopoverProps {
+    open: boolean;
+    onClose: () => void;
+    agents: readonly WorkspaceTandemAgent[];
+    value?: WorkspaceTandemConfig | null;
+    onApply: (config: WorkspaceTandemConfig) => void;
+    onUnpair?: () => void;
+    /** Optional voice-dictation hook for the shared instructions field. */
+    onVoiceInstructions?: () => void;
+    voiceRecording?: boolean;
+    /** Optional trigger element ref excluded from outside-click detection. */
+    anchorRef?: React__default.RefObject<HTMLElement | null>;
+    title?: string;
+    searchPlaceholder?: string;
+    instructionsLabel?: string;
+    instructionsPlaceholder?: string;
+    unpairLabel?: string;
+    cancelLabel?: string;
+    applyLabel?: string;
+    emptyLabel?: string;
+    voiceLabel?: string;
+    className?: string;
+    'data-testid'?: string;
+}
+/**
+ * Canonical Pair Another Agent (Tandem) Popover (Webbee Desktop UX `index.html`).
+ * Synchronized with `useExclusivePopover` so strictly one popover stays open.
+ */
+declare const WorkspaceTandemPopover: React__default.FC<WorkspaceTandemPopoverProps>;
+
+interface WorkspaceSecurityCenterProps extends Omit<WorkspaceRailPopoverProps, 'children' | 'title'> {
+    title?: React__default.ReactNode;
+    alerts: readonly WorkspaceSecurityAlert[];
+    onApprove?: (alert: WorkspaceSecurityAlert) => void;
+    onReject?: (alert: WorkspaceSecurityAlert) => void;
+    onInspect?: (alert: WorkspaceSecurityAlert) => void;
+    approveLabel?: string;
+    rejectLabel?: string;
+    emptyLabel?: string;
+}
+/**
+ * Canonical Security Center Rail Popover (Webbee Desktop UX `index.html`).
+ * Built on `WorkspaceRailPopover`, showing critical/warning/info approvals and alerts
+ * paired with the pulsing red Security rail badge and `shieldWave` motion.
+ */
+declare const WorkspaceSecurityCenter: React__default.FC<WorkspaceSecurityCenterProps>;
+
+export { DEFAULT_WORKSPACE_MODELS, DEFAULT_WORKSPACE_MODES, type StartWorkspacePointerDragOptions, type UseWorkspaceHoverPopoverOptions, WORKSPACE_PROJECT_SUBGROUP_ORDER, WORKSPACE_SECTION_ORDER, type WorkspaceAccessMember, WorkspaceActivityPulseIcon, type WorkspaceAddExistingItem, WorkspaceAddToProjectModal, type WorkspaceAddToProjectModalProps, WorkspaceAgentIcon, type WorkspaceAgentLocality, WorkspaceAttentionIcon, WorkspaceAutomationIcon, WorkspaceBellIcon, WorkspaceBoardIcon, type WorkspaceBreadcrumbItem, WorkspaceCacheIcon, WorkspaceChatIcon, WorkspaceChatOutline, type WorkspaceChatOutlineProps, WorkspaceChatThread, type WorkspaceChatThreadProps, WorkspaceChevronDownIcon, WorkspaceChevronRightIcon, WorkspaceChevronUpIcon, WorkspaceClockIcon, WorkspaceCloseIcon, WorkspaceCloudIcon, WorkspaceCoinIcon, type WorkspaceComposerGlowBehavior, type WorkspaceComposerGlowVariant, WorkspaceComposerIsland, type WorkspaceComposerIslandProps, type WorkspaceComposerSendShortcut, type WorkspaceComposerSettingsLabels, WorkspaceComposerSettingsPopover, type WorkspaceComposerSettingsPopoverProps, type WorkspaceComposerSettingsPreferences, type WorkspaceComposerTtsMode, type WorkspaceComposerVoiceLabels, type WorkspaceComposerVoiceState, type WorkspaceDropPosition, WorkspaceErrorTriangleIcon, type WorkspaceExistingItem, WorkspaceFolderIcon, WorkspaceFolderOpenIcon, WorkspaceHomeIcon, type WorkspaceHoverPopoverController, type WorkspaceIconProps, type WorkspaceItemKind, WorkspaceItemRow, type WorkspaceItemRowProps, type WorkspaceItemStatus, WorkspaceLeftTopBar, type WorkspaceLeftTopBarProps, WorkspaceLoaderIcon, WorkspaceMarketplaceIcon, WorkspaceMessage, type WorkspaceMessageProps, type WorkspaceMetricIconKind, type WorkspaceMetricRow, WorkspaceMicIcon, WorkspaceModal, type WorkspaceModalProps, type WorkspaceModeOption, type WorkspaceModelOption, WorkspaceMonitorIcon, WorkspaceOrchestraIcon, WorkspaceOutlineIcon, type WorkspaceOutlineItem, WorkspacePinIcon, WorkspacePlusIcon, type WorkspacePointerDragItem, type WorkspacePointerDropResult, WorkspacePopoverAction, type WorkspacePopoverActionProps, WorkspacePopoverActions, WorkspacePopoverDivider, WorkspacePopoverHeader, type WorkspacePopoverHeaderProps, WorkspacePopoverMeta, WorkspacePopoverMetaRow, WorkspaceProjectAccessPopover, type WorkspaceProjectAccessPopoverProps, type WorkspaceProjectEnvironment, WorkspaceProjectRow, type WorkspaceProjectRowProps, WorkspaceRail, WorkspaceRailAvatar, type WorkspaceRailAvatarProps, type WorkspaceRailBadgeTone, WorkspaceRailButton, type WorkspaceRailButtonProps, WorkspaceRailByoButton, type WorkspaceRailByoButtonProps, WorkspaceRailCredits, type WorkspaceRailCreditsProps, WorkspaceRailDivider, type WorkspaceRailMotion, WorkspaceRailPopover, type WorkspaceRailPopoverPosition, type WorkspaceRailPopoverProps, type WorkspaceRailPopoverSize, type WorkspaceRailPopoverVariant, type WorkspaceRailProps, WorkspaceReturnIcon, WorkspaceRightDrawer, type WorkspaceRightDrawerProps, WorkspaceRightDrawerToggleIcon, WorkspaceSearchIcon, type WorkspaceSearchItem, WorkspaceSearchModal, type WorkspaceSearchModalProps, type WorkspaceSearchResult, type WorkspaceSectionId, type WorkspaceSecurityAlert, WorkspaceSecurityCenter, type WorkspaceSecurityCenterProps, WorkspaceSendIcon, WorkspaceSettingsIcon, WorkspaceShareIcon, type WorkspaceShareRole, WorkspaceShell, type WorkspaceShellProps, WorkspaceShieldIcon, WorkspaceSidebarHeader, type WorkspaceSidebarHeaderProps, WorkspaceSidebarScroll, type WorkspaceSidebarScrollProps, WorkspaceSidebarSection, type WorkspaceSidebarSectionProps, WorkspaceSidebarToggleIcon, WorkspaceSpaceIcon, WorkspaceSpentControl, type WorkspaceSpentControlProps, WorkspaceStageBody, type WorkspaceStageBodyProps, WorkspaceStepsIcon, WorkspaceStopIcon, WorkspaceStoppedCircleIcon, WorkspaceSubgroupHeader, type WorkspaceSubgroupHeaderProps, WorkspaceSummaryCard, type WorkspaceSummaryCardProps, WorkspaceSummaryMetrics, type WorkspaceSummaryMetricsProps, WorkspaceSummarySection, type WorkspaceSummarySectionProps, type WorkspaceTandemAgent, type WorkspaceTandemConfig, WorkspaceTandemIcon, WorkspaceTandemPopover, type WorkspaceTandemPopoverProps, WorkspaceTokensInIcon, WorkspaceTokensOutIcon, type WorkspaceTopNavTab, WorkspaceTopbar, type WorkspaceTopbarProps, WorkspaceTopbarSpent, type WorkspaceTopbarSpentProps, WorkspaceTrashIcon, type WorkspaceUsageMetricLabels, type WorkspaceUsageMetrics, WorkspaceUsersIcon, WorkspaceVoiceEqualizer, type WorkspaceVoiceEqualizerProps, WorkspaceVolumeIcon, WorkspaceVolumeOffIcon, buildWorkspaceMetricRows, renderItemKindIcon, renderMetricIcon, renderProjectEnvironmentIcon, renderSectionIcon, resampleVoiceBands, startWorkspacePointerDrag, useWorkspaceHoverPopover };

@@ -18,22 +18,22 @@ const VARIANT_STYLES: Record<
   { container: string; icon: string; IconComp: React.FC<{ className?: string }> }
 > = {
   info: {
-    container: 'bg-primary/10 border-primary/20 text-primary',
+    container: 'bg-primary/12 text-primary',
     icon: 'text-primary',
     IconComp: Info,
   },
   success: {
-    container: 'bg-success/10 border-success/20 text-success',
+    container: 'bg-success/12 text-success',
     icon: 'text-success',
     IconComp: CheckCircle2,
   },
   warn: {
-    container: 'bg-warning/10 border-warning/20 text-warning',
+    container: 'bg-warning/12 text-warning',
     icon: 'text-warning',
     IconComp: AlertTriangle,
   },
   error: {
-    container: 'bg-danger/10 border-danger/20 text-danger',
+    container: 'bg-danger/12 text-danger',
     icon: 'text-danger',
     IconComp: XCircle,
   },
@@ -70,7 +70,7 @@ export const DAlert: UIComponent = ({ node }) => {
 
   return (
     <div
-      className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${container}`}
+      className={`flex items-start gap-3 rounded-lg px-4 py-3 text-sm ${container}`}
       role="alert"
     >
       <IconComp className={`w-4 h-4 flex-shrink-0 mt-0.5 ${icon}`} />

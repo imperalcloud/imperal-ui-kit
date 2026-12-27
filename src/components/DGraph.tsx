@@ -66,7 +66,7 @@ export const DGraph: UIComponent = ({ node, onAction }) => {
       <figcaption className="sr-only">
         {title}. {description || `${totalNodes} nodes and ${totalEdges} relationships.`}
       </figcaption>
-      <details className="border-b border-hair p-2 text-sm text-body">
+      <details className="border-b divide-hairline p-2 text-sm text-body">
         <summary className="cursor-pointer font-medium focus-ring">Accessible graph data</summary>
         <div className="mt-2 grid gap-3 md:grid-cols-2">
           <section aria-label="Entities">

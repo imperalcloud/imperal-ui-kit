@@ -27,10 +27,10 @@ function normalizeAgentState(raw: string): CanonicalAgentState {
 }
 
 const STATE_TONE: Record<CanonicalAgentState, string> = {
-  work: 'bg-[var(--imp-status-work-bg)] text-[var(--imp-status-work-ink)] border-[var(--imp-status-work-border)]',
-  wait: 'bg-[var(--imp-status-wait-bg)] text-[var(--imp-status-wait-ink)] border-[var(--imp-status-wait-border)]',
-  fail: 'bg-[var(--imp-status-fail-bg)] text-[var(--imp-status-fail-ink)] border-[var(--imp-status-fail-border)]',
-  idle: 'bg-[var(--imp-status-idle-bg)] text-[var(--imp-status-idle-ink)] border-[var(--imp-status-idle-border)]',
+  work: 'bg-[var(--imp-status-work-bg)] text-[var(--imp-status-work-ink)]',
+  wait: 'bg-[var(--imp-status-wait-bg)] text-[var(--imp-status-wait-ink)]',
+  fail: 'bg-[var(--imp-status-fail-bg)] text-[var(--imp-status-fail-ink)]',
+  idle: 'bg-[var(--imp-status-idle-bg)] text-[var(--imp-status-idle-ink)]',
 };
 
 const STATE_DOT: Record<CanonicalAgentState, string> = {
@@ -71,7 +71,7 @@ export const DAgentPresence: UIComponent = ({ node }) => {
 
   return (
     <div
-      className={`inline-flex flex-wrap items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium backdrop-blur-sm transition-all duration-300 ${STATE_TONE[canonical]} ${className}`}
+      className={`inline-flex flex-wrap items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium backdrop-blur-sm transition-all duration-300 ${STATE_TONE[canonical]} ${className}`}
       data-testid="agent-presence"
       data-state={canonical}
     >
@@ -105,7 +105,7 @@ export const DAgentPresence: UIComponent = ({ node }) => {
       {needsCount > 0 && (
         <span
           data-testid="agent-presence-needs"
-          className="inline-flex items-center rounded-full border border-current/25 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums"
+          className="inline-flex items-center rounded-full bg-current/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums"
         >
           {needsCount}
         </span>

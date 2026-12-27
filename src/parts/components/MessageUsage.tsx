@@ -135,7 +135,7 @@ export const MessageUsage: React.FC<{ usage: MessageUsageData; className?: strin
           role="tooltip"
           data-testid="message-usage-hint"
           hidden={!open}
-          className="tooltip-pad absolute bottom-full left-0 z-[var(--imp-z-popover,60)] rounded-lg border border-hair bg-raised px-2.5 py-1.5 text-xs text-body shadow-xl whitespace-nowrap"
+          className="tooltip-pad absolute bottom-full left-0 z-[var(--imp-z-popover,60)] rounded-lg bg-raised px-2.5 py-1.5 text-xs text-body shadow-xl whitespace-nowrap"
         >
           {lines.map((line, i) => (
             <span key={i} className={line === footnote ? 'block text-muted' : 'block'}>

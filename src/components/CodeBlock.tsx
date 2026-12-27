@@ -1,23 +1,5 @@
 'use client';
-import { useState, useCallback, useEffect, lazy, Suspense } from 'react';
-
-const SyntaxHighlighter: any = lazy(
-  () => import('react-syntax-highlighter/dist/cjs/prism').then(mod => ({ default: (mod as any).default || mod })),
-);
-
-let _theme: any = null;
-let _themePromise: Promise<any> | null = null;
-
-function ensureTheme(): Promise<any> {
-  if (_theme) return Promise.resolve(_theme);
-  if (!_themePromise) {
-    _themePromise = import('react-syntax-highlighter/dist/cjs/styles/prism/one-dark').then(mod => {
-      _theme = (mod as any).default || mod;
-      return _theme;
-    });
-  }
-  return _themePromise;
-}
+import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 
 interface Props {
   language?: string;
@@ -25,86 +7,262 @@ interface Props {
   children: string;
 }
 
-function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
+const LANG_LABELS: Record<string, string> = {
+  css: 'CSS',
+  scss: 'SCSS',
+  ts: 'TypeScript',
+  tsx: 'TSX',
+  js: 'JavaScript',
+  jsx: 'JSX',
+  json: 'JSON',
+  bash: 'Bash',
+  sh: 'Shell',
+  shell: 'Shell',
+  zsh: 'Shell',
+  html: 'HTML',
+  xml: 'XML',
+  md: 'Markdown',
+  markdown: 'Markdown',
+  py: 'Python',
+  python: 'Python',
+  rs: 'Rust',
+  rust: 'Rust',
+  go: 'Go',
+  sql: 'SQL',
+  yaml: 'YAML',
+  yml: 'YAML',
+  toml: 'TOML',
+  diff: 'Diff',
+};
 
-  const copy = useCallback(() => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    });
-  }, [text]);
-
-  return (
-    <button
-      onClick={copy}
-      className="text-muted hover:text-body transition-colors p-1"
-      title="Copy code"
-    >
-      {copied ? (
-        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-        </svg>
-      ) : (
-        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-        </svg>
-      )}
-    </button>
-  );
+function formatLangLabel(lang?: string): string {
+  if (!lang) return 'Plain text';
+  const key = lang.trim().toLowerCase();
+  return LANG_LABELS[key] ?? (key.length <= 4 ? key.toUpperCase() : key[0].toUpperCase() + key.slice(1));
 }
 
-function PlainBlock({ children, language, filename }: Props) {
-  const headed = Boolean(language || filename);
-  return (
-    <div className={`imp-code-block ${headed ? 'imp-code-block--headed' : ''} relative my-2 w-full min-w-0 max-w-full`}>
-      {headed && (
-        <div className="flex min-w-0 items-center justify-between gap-2 px-3 py-1.5 bg-surface-1 border divide-hairline rounded-t-lg border-b-0">
-          <span className="min-w-0 truncate text-[.625rem] text-text-subtle uppercase tracking-wider">{filename ?? language}</span>
-          <CopyButton text={children} />
-        </div>
-      )}
-      <pre className={`max-w-full bg-surface-0 border divide-hairline ${headed ? 'rounded-b-lg' : 'rounded-lg'} p-3 overflow-x-auto max-h-[25rem] overflow-y-auto`}>
-        <code className="text-[.8125rem] text-text font-mono">{children}</code>
-      </pre>
-    </div>
-  );
+interface CodeToken {
+  text: string;
+  cls?: string;
+}
+
+/** Exact 4173 Notion Dark Mode tokenizer (highlightNotionCode) */
+function tokenizeNotionCode(source: string, lang = ''): CodeToken[] {
+  const key = (lang || '').toLowerCase();
+  const patterns = {
+    css: /(?<com>\/\*[\s\S]*?\*\/)|(?<str>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(?<kw>@(?:media|supports|layer|keyframes|import|font-face|property)\b)|(?<var>--[a-zA-Z0-9_-]+)|(?<num>#(?:[0-9a-fA-F]{3,8})\b|-?\b\d+(?:\.\d+)?(?:px|rem|em|vh|vw|%|s|ms|fr|deg)?\b)|(?<fn>\b(?:clamp|minmax|repeat|calc|var|min|max|rgb|rgba|hsl|url|linear-gradient)\b(?=\())|(?<prop>\b[a-z-]+(?=\s*:))|(?<pun>[{};:,()>])/g,
+    tsx: /(?<com>\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(?<str>`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(?<kw>\b(?:import|export|from|default|const|let|var|function|return|type|interface|extends|async|await|if|else|for|of|in|new|true|false|null|undefined|as|readonly)\b)|(?<tag><\/?[A-Za-z][A-Za-z0-9.-]*|\/>)|(?<attr>\b[a-zA-Z_:][a-zA-Z0-9_:-]*(?==))|(?<fn>\b[A-Za-z_$][A-Za-z0-9_$]*(?=\s*\())|(?<num>\b\d+(?:\.\d+)?\b)|(?<pun>[{}()[\];,.:?=>])/g,
+    json: /(?<prop>"(?:\\.|[^"\\])*"(?=\s*:))|(?<str>"(?:\\.|[^"\\])*")|(?<kw>\b(?:true|false|null)\b)|(?<num>-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|(?<pun>[{}[\]:,])/g,
+    bash: /(?<com>#[^\n]*)|(?<str>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(?<kw>\b(?:curl|npx|npm|pnpm|node|git|lighthouse|if|then|fi|for|do|done|echo|export|set)\b)|(?<var>\$[A-Za-z0-9_{}]+)|(?<prop>\s--?[a-zA-Z0-9-]+)|(?<num>\b\d+(?:\.\d+)?\b)|(?<pun>[|&;><])/g,
+  };
+  const rx =
+    key === 'css' || key === 'scss'
+      ? patterns.css
+      : key === 'json'
+        ? patterns.json
+        : key === 'bash' || key === 'sh' || key === 'shell' || key === 'zsh'
+          ? patterns.bash
+          : patterns.tsx;
+
+  rx.lastIndex = 0;
+  const out: CodeToken[] = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  const groupOrder = ['com', 'str', 'kw', 'var', 'tag', 'attr', 'fn', 'prop', 'num', 'pun'] as const;
+
+  while ((m = rx.exec(source)) !== null) {
+    if (m.index > last) {
+      out.push({ text: source.slice(last, m.index) });
+    }
+    const groups = m.groups || {};
+    let cls = '';
+    for (const k of groupOrder) {
+      if (groups[k] !== undefined) {
+        cls = `tok-${k}`;
+        break;
+      }
+    }
+    out.push(cls ? { text: m[0], cls } : { text: m[0] });
+    last = m.index + m[0].length;
+    if (m[0].length === 0) {
+      rx.lastIndex += 1;
+    }
+  }
+  if (last < source.length) {
+    out.push({ text: source.slice(last) });
+  }
+  return out;
+}
+
+function fallbackCopy(text: string) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch {
+    // ignore fallback copy errors
+  }
 }
 
 export default function CodeBlock({ language, filename, children }: Props) {
-  const [theme, setTheme] = useState<any>(_theme);
+  const [wrapped, setWrapped] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  const langLabel = useMemo(() => formatLangLabel(language), [language]);
+  const tokens = useMemo(() => tokenizeNotionCode(children, language || ''), [children, language]);
 
   useEffect(() => {
-    if (!_theme) {
-      ensureTheme().then(setTheme);
-    }
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    };
   }, []);
 
-  if (!language || !theme) {
-    return <PlainBlock language={language} filename={filename}>{children}</PlainBlock>;
-  }
+  const handleCopy = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation();
+      const onDone = () => {
+        setCopied(true);
+        if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = window.setTimeout(() => setCopied(false), 1400);
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        void navigator.clipboard
+          .writeText(children)
+          .then(onDone)
+          .catch(() => {
+            fallbackCopy(children);
+            onDone();
+          });
+      } else {
+        fallbackCopy(children);
+        onDone();
+      }
+    },
+    [children]
+  );
+
+  const handleWrap = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setWrapped((v) => !v);
+  }, []);
+
+  const handlePin = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation();
+      const next = !pinned;
+      setPinned(next);
+      const target = rootRef.current;
+      if (target) {
+        target.dispatchEvent(
+          new CustomEvent('webbee:pin-code-block', {
+            bubbles: true,
+            detail: {
+              code: children,
+              lang: langLabel,
+              filename: filename || '',
+              pinned: next,
+            },
+          })
+        );
+      }
+    },
+    [children, filename, langLabel, pinned]
+  );
 
   return (
-    <div className="imp-code-block imp-code-block--headed relative my-2 w-full min-w-0 max-w-full">
-      <div className="flex min-w-0 items-center justify-between gap-2 px-3 py-1.5 bg-surface-1 border divide-hairline rounded-t-lg border-b-0">
-        <span className="min-w-0 truncate text-[.625rem] text-text-subtle uppercase tracking-wider">{filename ?? language}</span>
-        <CopyButton text={children} />
-      </div>
-      <div className="max-w-full max-h-[25rem] overflow-y-auto overflow-x-auto border divide-hairline border-t-0 rounded-b-lg">
-        <Suspense fallback={<pre style={{ margin: 0, padding: '0.75rem', fontSize: '0.8125rem' }}>{children}</pre>}>
-          <SyntaxHighlighter
-            language={language}
-            style={theme}
-            customStyle={{
-              margin: 0,
-              padding: '0.75rem',
-              background: 'var(--imp-color-surface-0)',
-              fontSize: '0.8125rem',
-            }}
-          >
-            {children}
-          </SyntaxHighlighter>
-        </Suspense>
+    <div
+      ref={rootRef}
+      className={`imp-code-block chatCodeBlock w-full min-w-0 max-w-full${wrapped ? ' isWrapped' : ''}${pinned ? ' isPinnedBlock' : ''}`}
+      data-code-lang={langLabel}
+      data-code-file={filename || undefined}
+      data-testid="chat-code-block"
+    >
+      <div className="chatCodeSurface">
+        <div className="chatCodeHead">
+          <div className="chatCodeLangWrap">
+            <span className="chatCodeLang">
+              <span>{langLabel}</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </span>
+            {filename ? <span className="chatCodeFile">{filename}</span> : null}
+          </div>
+
+          <div className="chatCodeActions">
+            <button
+              type="button"
+              className={`chatCodeBtn${wrapped ? ' isActive' : ''}`}
+              title="Перенос строк"
+              aria-label="Перенос строк"
+              aria-pressed={wrapped}
+              onClick={handleWrap}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M3 6h18M3 12h14a3 3 0 0 1 0 6h-4m0 0l2.5-2.5M13 18l2.5 2.5M3 18h5" />
+              </svg>
+              <span>Wrap</span>
+            </button>
+
+            <button
+              type="button"
+              className={`chatCodeBtn${copied ? ' copied' : ''}`}
+              title="Скопировать код"
+              aria-label="Скопировать код"
+              onClick={handleCopy}
+            >
+              {copied ? (
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M5 13l4 4L19 7" />
+                </svg>
+              ) : (
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1ZM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+                </svg>
+              )}
+              <span>{copied ? 'Copied' : 'Copy'}</span>
+            </button>
+
+            <button
+              type="button"
+              className={`chatBlockPinBtn${pinned ? ' isPinned' : ''}`}
+              title={pinned ? 'Открепить блок кода' : 'Закрепить блок кода'}
+              aria-label={pinned ? 'Открепить блок кода' : 'Закрепить блок кода'}
+              aria-pressed={pinned}
+              onClick={handlePin}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 17v5" />
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+              </svg>
+              <span>{pinned ? 'Pinned' : 'Pin'}</span>
+            </button>
+          </div>
+        </div>
+
+        <pre className="chatCodePre">
+          <code>
+            {tokens.map((tok, i) =>
+              tok.cls ? (
+                <span key={i} className={tok.cls}>
+                  {tok.text}
+                </span>
+              ) : (
+                <React.Fragment key={i}>{tok.text}</React.Fragment>
+              )
+            )}
+          </code>
+        </pre>
       </div>
     </div>
   );

@@ -109,23 +109,23 @@ function formatTimeMs(tsMs: number | undefined, locale: string): string {
 function intentBadgeClass(intent: string | undefined): string {
   const k = (intent ?? 'read').toLowerCase();
   if (k === 'destructive') {
-    return 'border-[var(--imp-status-fail-border)] bg-[var(--imp-status-fail-bg)] text-[var(--imp-status-fail-ink)]';
+    return 'bg-[var(--imp-status-fail-bg)] text-[var(--imp-status-fail-ink)]';
   }
   if (k === 'write') {
-    return 'border-[var(--imp-status-wait-border)] bg-[var(--imp-status-wait-bg)] text-[var(--imp-status-wait-ink)]';
+    return 'bg-[var(--imp-status-wait-bg)] text-[var(--imp-status-wait-ink)]';
   }
-  return 'border-[var(--imp-status-idle-border)] bg-[var(--imp-status-idle-bg)] text-[var(--imp-status-idle-ink)]';
+  return 'bg-[var(--imp-status-idle-bg)] text-[var(--imp-status-idle-ink)]';
 }
 
 function processToneClass(status: string): string {
   const s = status.toLowerCase();
   if (s === 'running') {
-    return 'border-[var(--imp-status-work-border)] bg-[var(--imp-status-work-bg)] text-[var(--imp-status-work-ink)]';
+    return 'bg-[var(--imp-status-work-bg)] text-[var(--imp-status-work-ink)]';
   }
   if (s === 'error') {
-    return 'border-[var(--imp-status-fail-border)] bg-[var(--imp-status-fail-bg)] text-[var(--imp-status-fail-ink)]';
+    return 'bg-[var(--imp-status-fail-bg)] text-[var(--imp-status-fail-ink)]';
   }
-  return 'border-[var(--imp-status-idle-border)] bg-[var(--imp-status-idle-bg)] text-[var(--imp-status-idle-ink)]';
+  return 'bg-[var(--imp-status-idle-bg)] text-[var(--imp-status-idle-ink)]';
 }
 
 export const DTimeline: UIComponent = ({ node, onAction }) => {
@@ -204,7 +204,7 @@ export const DTimeline: UIComponent = ({ node, onAction }) => {
       {activeTasks.length > 0 && (
         <section
           data-testid="timeline-active-tasks"
-          className="rounded-2xl border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] p-3.5"
+          className="rounded-2xl bg-[var(--imp-color-surface-card)] p-3.5"
         >
           <header className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--imp-color-text-muted)]">
             <Activity className="h-3.5 w-3.5 text-[var(--imp-color-primary)]" aria-hidden="true" />
@@ -221,7 +221,7 @@ export const DTimeline: UIComponent = ({ node, onAction }) => {
                 <div
                   key={task.task_id}
                   data-testid={`timeline-task-${task.task_id}`}
-                  className="rounded-xl border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-2)] px-3 py-2.5"
+                  className="rounded-xl bg-[var(--imp-color-surface-2)] px-3 py-2.5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
@@ -229,7 +229,7 @@ export const DTimeline: UIComponent = ({ node, onAction }) => {
                         <span className="truncate text-sm font-medium text-[var(--imp-color-text)]">
                           {task.message_preview}
                         </span>
-                        <span className="rounded border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--imp-color-text-muted)]">
+                        <span className="rounded bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--imp-color-text-muted)]">
                           {task.app_id}
                         </span>
                       </div>
@@ -243,7 +243,7 @@ export const DTimeline: UIComponent = ({ node, onAction }) => {
                         data-testid={`timeline-cancel-task-${task.task_id}`}
                         disabled={cancelRunner.pending && cancellingTaskId === task.task_id}
                         onClick={() => void handleCancelTask(task.task_id)}
-                        className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-lg border border-[var(--imp-status-fail-border)] bg-[var(--imp-status-fail-bg)] px-2.5 py-1 text-xs font-medium text-[var(--imp-status-fail-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                        className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-lg bg-[var(--imp-status-fail-bg)] px-2.5 py-1 text-xs font-medium text-[var(--imp-status-fail-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
                       >
                         <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{isRu ? 'Отменить' : 'Cancel'}</span>
@@ -272,7 +272,7 @@ export const DTimeline: UIComponent = ({ node, onAction }) => {
       {processes.length > 0 && (
         <section
           data-testid="timeline-processes"
-          className="rounded-2xl border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] p-3.5"
+          className="rounded-2xl bg-[var(--imp-color-surface-card)] p-3.5"
         >
           <header className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--imp-color-text-muted)]">
             <Cpu className="h-3.5 w-3.5 text-[var(--imp-color-text-muted)]" aria-hidden="true" />
@@ -284,14 +284,14 @@ export const DTimeline: UIComponent = ({ node, onAction }) => {
               <div
                 key={`${proc.app_id ?? 'sys'}-${proc.name}`}
                 data-testid={`timeline-process-${proc.name}`}
-                className="flex flex-col gap-1 rounded-xl border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-2)] px-3 py-2"
+                className="flex flex-col gap-1 rounded-xl bg-[var(--imp-color-surface-2)] px-3 py-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate font-mono text-xs font-semibold text-[var(--imp-color-text)]">
                     {proc.name}
                   </span>
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${processToneClass(proc.status)}`}
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${processToneClass(proc.status)}`}
                   >
                     {proc.status}
                   </span>
@@ -318,7 +318,7 @@ export const DTimeline: UIComponent = ({ node, onAction }) => {
       {turns.length > 0 && (
         <section
           data-testid="timeline-turns"
-          className="rounded-2xl border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] p-3.5"
+          className="rounded-2xl bg-[var(--imp-color-surface-card)] p-3.5"
         >
           <header className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--imp-color-text-muted)]">
             <Clock className="h-3.5 w-3.5 text-[var(--imp-color-text-muted)]" aria-hidden="true" />
@@ -346,7 +346,7 @@ export const DTimeline: UIComponent = ({ node, onAction }) => {
                 <div
                   key={turn.ref}
                   data-testid={`timeline-turn-${turn.ref}`}
-                  className="overflow-hidden rounded-xl border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-2)]"
+                  className="overflow-hidden rounded-xl bg-[var(--imp-color-surface-2)]"
                 >
                   <button
                     type="button"
@@ -361,11 +361,11 @@ export const DTimeline: UIComponent = ({ node, onAction }) => {
                       <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--imp-color-text-muted)]" aria-hidden="true" />
                     )}
                     <span className="font-mono font-semibold">{turn.ref}</span>
-                    <span className="rounded border border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--imp-color-text-muted)]">
+                    <span className="rounded bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--imp-color-text-muted)]">
                       {steps.length} {isRu ? 'шаг.' : 'steps'}
                     </span>
                     {failedCount > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--imp-status-fail-border)] bg-[var(--imp-status-fail-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--imp-status-fail-ink)]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--imp-status-fail-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--imp-status-fail-ink)]">
                         <AlertCircle className="h-3 w-3" aria-hidden="true" />
                         {failedCount} {isRu ? 'ошиб.' : 'failed'}
                       </span>
@@ -379,7 +379,7 @@ export const DTimeline: UIComponent = ({ node, onAction }) => {
                   {open && steps.length > 0 && (
                     <div
                       data-testid={`timeline-turn-steps-${turn.ref}`}
-                      className="divide-y divide-[var(--imp-color-border-subtle)] border-t border-[var(--imp-color-border-card)] bg-[var(--imp-color-surface-card)]"
+                      className="divide-y divide-[var(--imp-color-border-subtle)] border-t divide-hairline bg-[var(--imp-color-surface-card)]"
                     >
                       {steps.map((step) => (
                         <div
@@ -397,7 +397,7 @@ export const DTimeline: UIComponent = ({ node, onAction }) => {
                           </span>
                           {step.intent && (
                             <span
-                              className={`rounded-full border px-1.5 py-0.5 font-mono text-[10px] ${intentBadgeClass(step.intent)}`}
+                              className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${intentBadgeClass(step.intent)}`}
                             >
                               {step.intent}
                             </span>

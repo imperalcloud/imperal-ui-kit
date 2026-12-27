@@ -315,17 +315,17 @@ export const FileAttachmentStrip: React.FC<FileAttachmentStripProps> = ({
               data-testid={`${testIdPrefix}-attachment-card-${att.id}`}
               data-file-category={category}
               data-upload-status={status}
-              className={`group relative flex items-center gap-2.5 rounded-2xl border p-2 min-w-0 transition-all overflow-hidden ${
+              className={`group relative flex items-center gap-2.5 rounded-2xl p-2 min-w-0 transition-all overflow-hidden ${
  isError
- ? 'border-danger/55 bg-danger/8'
+ ? 'bg-danger/10'
  : isUploading
- ? 'border-primary/45 bg-panel shadow-xs'
- : 'border-hair bg-panel hover:border-primary/45'
+ ? 'bg-panel shadow-xs'
+ : 'bg-panel hover:bg-card'
  }`}
             >
               {/* Typed Visual Thumbnail / Icon Box */}
               <div
-                className="relative h-10 w-10 rounded-xl border border-hair shrink-0 flex items-center justify-center overflow-hidden"
+                className="relative h-10 w-10 rounded-xl shrink-0 flex items-center justify-center overflow-hidden"
                 style={{
                   backgroundColor: `color-mix(in srgb, ${accentVar} 12%, var(--imp-color-surface-0))`,
                 }}
@@ -350,7 +350,7 @@ export const FileAttachmentStrip: React.FC<FileAttachmentStripProps> = ({
 
                 {!isUploading && category !== 'image' && (
                   <span
-                    className="absolute bottom-0.5 right-0.5 rounded px-1 py-[1px] text-2xs font-mono font-bold leading-none tracking-tight bg-app/90 text-body border border-hair/70"
+                    className="absolute bottom-0.5 right-0.5 rounded px-1 py-[1px] text-2xs font-mono font-bold leading-none tracking-tight bg-app/90 text-body"
                   >
                     {extLabel}
                   </span>
@@ -413,7 +413,7 @@ export const FileAttachmentStrip: React.FC<FileAttachmentStripProps> = ({
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={pct ?? 0}
-                    className="mt-1 h-1 w-full rounded-full bg-app overflow-hidden border border-hair/40"
+                    className="mt-1 h-1 w-full rounded-full bg-app overflow-hidden"
                   >
                     {pct !== undefined ? (
                       <div

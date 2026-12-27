@@ -99,7 +99,7 @@ export const SessionsPanel: React.FC<SessionsPanelProps> = ({
     <section
       data-testid="sessions-panel"
       aria-label={copy.title}
-      className={`min-w-0 max-w-full overflow-hidden rounded-[var(--imp-radius-lg)] border border-hair bg-surface-card shadow-sm ${
+      className={`min-w-0 max-w-full overflow-hidden rounded-[var(--imp-radius-lg)] bg-surface-card shadow-sm ${
  compact ? 'p-3' : 'p-4 sm:p-5'
  }`}
     >
@@ -157,7 +157,7 @@ export const SessionsPanel: React.FC<SessionsPanelProps> = ({
       {feedback && (
         <div className="mt-3" data-testid="sessions-feedback" role="status" aria-live="polite">
           {feedback.kind === 'success' ? (
-            <div className="flex items-start gap-2 rounded-[var(--imp-radius-md)] border border-success/30 bg-success/10 px-3 py-2.5 text-xs text-body">
+            <div className="flex items-start gap-2 rounded-[var(--imp-radius-md)] bg-success/10 px-3 py-2.5 text-xs text-body">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
               <span>{feedback.message}</span>
             </div>
@@ -169,7 +169,7 @@ export const SessionsPanel: React.FC<SessionsPanelProps> = ({
 
       <div className="mt-4 space-y-2.5">
         {sessions.length === 0 ? (
-          <div className="rounded-[var(--imp-radius-md)] border border-dashed border-hair bg-app/50 py-2">
+          <div className="rounded-[var(--imp-radius-md)] bg-app/50 py-2">
             <UiEmpty title={copy.emptyTitle} description={copy.emptyDesc} />
           </div>
         ) : (
@@ -188,7 +188,7 @@ export const SessionsPanel: React.FC<SessionsPanelProps> = ({
               <div
                 key={session.session_id}
                 data-testid={`session-row-${session.session_id}`}
-                className={`min-w-0 max-w-full flex flex-col gap-2.5 rounded-[var(--imp-radius-md)] border border-hair bg-app/60 ${
+                className={`min-w-0 max-w-full flex flex-col gap-2.5 rounded-[var(--imp-radius-md)] bg-app/60 ${
  compact ? 'p-2.5' : 'p-3.5 sm:flex-row sm:items-center sm:justify-between'
  }`}
               >

@@ -69,32 +69,27 @@ export const MorphingCard: React.FC<{
   // Dynamic visual styling based on urgency (semantic design tokens, dark & light)
   const urgencyTheme = {
     critical: {
-      border: 'border-danger',
-      badge: 'bg-[var(--imp-status-fail-bg)] text-[var(--imp-status-fail-ink)] border-[var(--imp-status-fail-border)] animate-pulse',
+      badge: 'bg-[var(--imp-status-fail-bg)] text-[var(--imp-status-fail-ink)] animate-pulse',
       icon: '🚨',
       surface: 'bg-card',
     },
     elevated: {
-      border: 'border-warning',
-      badge: 'bg-[var(--imp-status-wait-bg)] text-[var(--imp-status-wait-ink)] border-[var(--imp-status-wait-border)]',
+      badge: 'bg-[var(--imp-status-wait-bg)] text-[var(--imp-status-wait-ink)]',
       icon: '⚡',
       surface: 'bg-card',
     },
     normal: {
-      border: 'border-primary',
-      badge: 'bg-[var(--imp-status-work-bg)] text-[var(--imp-status-work-ink)] border-[var(--imp-status-work-border)]',
+      badge: 'bg-[var(--imp-status-work-bg)] text-[var(--imp-status-work-ink)]',
       icon: '🐝',
       surface: 'bg-card',
     },
     low: {
-      border: 'border-default',
-      badge: 'bg-[var(--imp-status-idle-bg)] text-[var(--imp-status-idle-ink)] border-[var(--imp-status-idle-border)]',
+      badge: 'bg-[var(--imp-status-idle-bg)] text-[var(--imp-status-idle-ink)]',
       icon: 'ℹ️',
       surface: 'bg-card',
     },
   }[urgency] || {
-    border: 'border-default',
-    badge: 'bg-[var(--imp-status-idle-bg)] text-[var(--imp-status-idle-ink)] border-[var(--imp-status-idle-border)]',
+    badge: 'bg-[var(--imp-status-idle-bg)] text-[var(--imp-status-idle-ink)]',
     icon: 'ℹ️',
     surface: 'bg-card',
   };
@@ -184,7 +179,7 @@ export const MorphingCard: React.FC<{
 
   return (
     <div
-      className={`relative overflow-hidden surface-raised ${urgencyTheme.surface} ${urgencyTheme.border} p-6 transition-all duration-300 ${className}`}
+      className={`relative overflow-hidden surface-raised ${urgencyTheme.surface} p-6 transition-all duration-300 ${className}`}
       data-testid="morphing-card"
       data-urgency={urgency}
       data-risk={risk}
@@ -199,11 +194,11 @@ export const MorphingCard: React.FC<{
           <div>
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs uppercase tracking-wider text-muted">{context}</span>
-              <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${urgencyTheme.badge}`}>
+              <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${urgencyTheme.badge}`}>
                 {urgency}
               </span>
               {risk === 'destructive' && (
-                <span className="inline-flex items-center rounded-full border border-[var(--imp-status-fail-border)] bg-[var(--imp-status-fail-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--imp-status-fail-ink)]">
+                <span className="inline-flex items-center rounded-full bg-[var(--imp-status-fail-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--imp-status-fail-ink)]">
                   destructive
                 </span>
               )}
@@ -227,7 +222,7 @@ export const MorphingCard: React.FC<{
       {Object.keys(metrics).length > 0 && (
         <div className="my-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {Object.entries(metrics).map(([key, val]) => (
-            <div key={key} className="flex flex-col rounded-xl border border-hair bg-panel p-3">
+            <div key={key} className="flex flex-col rounded-xl bg-panel p-3">
               <span className="text-[11px] font-medium uppercase tracking-wider text-muted">{key}</span>
               <span className="mt-1 font-mono text-base font-bold text-body">{val}</span>
             </div>
@@ -242,7 +237,7 @@ export const MorphingCard: React.FC<{
           {affected_entities.map((entity, i) => (
             <span
               key={i}
-              className="inline-flex items-center rounded-md border border-hair bg-panel px-2 py-0.5 font-mono text-xs text-muted"
+              className="inline-flex items-center rounded-md bg-panel px-2 py-0.5 font-mono text-xs text-muted"
             >
               {entity}
             </span>
@@ -261,10 +256,10 @@ export const MorphingCard: React.FC<{
             let btnStyle = 'button-secondary';
             if (isDestructive) {
               btnStyle = isConfirming
-                ? 'border-danger-fill bg-danger-fill text-on-danger-fill font-bold animate-pulse'
+                ? 'bg-danger-fill text-on-danger-fill font-bold animate-pulse'
                 : 'button-danger';
             } else if (aff.primary) {
-              btnStyle = 'border-primary bg-primary text-on-primary font-semibold hover:bg-primary-hover';
+              btnStyle = 'bg-primary text-on-primary font-semibold hover:bg-primary-hover';
             }
 
             return (
@@ -280,7 +275,7 @@ export const MorphingCard: React.FC<{
                 ) : null}
                 <span>{isConfirming ? `${confirmPrefix}: ${aff.label}` : aff.label}</span>
                 {aff.shortcut && (
-                  <kbd className="ml-1.5 rounded bg-panel px-1.5 py-0.5 font-mono text-[10px] text-muted border border-hair">
+                  <kbd className="ml-1.5 rounded bg-panel px-1.5 py-0.5 font-mono text-[10px] text-muted">
                     {aff.shortcut}
                   </kbd>
                 )}

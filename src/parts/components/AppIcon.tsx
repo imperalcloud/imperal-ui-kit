@@ -9,8 +9,8 @@ import { useAppIconSvg } from '../lib/appIconSvg';
 export function AppIcon({
   appId,
   name,
-  className = 'h-8 w-8 rounded-lg bg-app border border-hair p-1 shrink-0',
-  fallbackClassName = 'h-8 w-8 rounded-lg bg-primary/14 border border-primary/28 inline-flex items-center justify-center text-xs font-semibold text-primary shrink-0',
+  className = 'h-8 w-8 rounded-lg bg-app p-1 shrink-0',
+  fallbackClassName = 'h-8 w-8 rounded-lg bg-primary/14 inline-flex items-center justify-center text-xs font-semibold text-primary shrink-0',
 }: {
   appId: string;
   name?: string;

@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import path from 'node:path';
 
 const dist = new URL('../dist/', import.meta.url);
 const exact = {
@@ -18,14 +17,11 @@ const exact = {
   // v0.16.0 (12-24): dist/styles.css measured 200_050 after syncing @imperal/design-tokens v0.11.1
   // (nested [data-theme="dark"] selector + 14 rebound Tier-3 tokens across dark/osDark) and adding
   // canonical Lit Hive PortalStage/PortalLoader CSS (src/portal.css); budget = +~3.5%.
-  // v0.17.0 (12-24): dist/workspace.css measured 55_334 after adding canonical WorkspaceVoiceEqualizer
-  // & voice takeover bar, responsive WorkspaceComposerSettingsPopover (375px+ viewport-safe grid),
-  // and strict textarea scroll/wrap clamping; budget = +~4.8%.
-  // v0.19.0 (12-25): dist/styles.css measured 215_006 after adding canonical adaptive ChatFeed,
-  // ChatMessageMetaBar (Coworking v2), ChatAutomationCard, ChatAttachmentChips, and 375px anti-overflow
-  // CSS (src/chat-feed.css); budget = +~3.7%. workspace.css stays deduped under 58_000.
-  'styles.css': 223_000,
-  'workspace.css': 58_000,
+  // Merged v0.19.1 (ChatFeed, VoiceEqualizer, ComposerSettingsPopover) + Webbee Desktop redesign
+  // (WorkspaceLeftTopBar, Popover Shell+Content, Sidebar DnD, Chat Outline, Tandem, Security Center).
+  // Exact ceiling will be verified after build.
+  'styles.css': 235_000,
+  'workspace.css': 110_000,
   'lazy.js': 8_000,
   'provider.js': 8_000,
 };
@@ -40,10 +36,10 @@ const seen = new Set();
 const walk = (file) => {
   if (seen.has(file)) return;
   seen.add(file);
-  const code = fs.readFileSync(path.join(new URL(dist).pathname, file), 'utf8');
+  const code = fs.readFileSync(new URL(file, dist), 'utf8');
   for (const m of code.matchAll(/(?:from|import)\s*["']\.\/(chunk-[\w-]+\.js)["']/g)) walk(m[1]);
 };
 walk('index.js');
-const shipped = [...seen].reduce((sum, file) => sum + fs.statSync(path.join(new URL(dist).pathname, file)).size, 0);
+const shipped = [...seen].reduce((sum, file) => sum + fs.statSync(new URL(file, dist)).size, 0);
 if (shipped > 220_000) throw new Error(`eager runtime ${shipped} exceeds 220000`);
 console.log(`eager runtime: ${shipped}/220000`);

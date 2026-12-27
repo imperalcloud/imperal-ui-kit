@@ -71,10 +71,10 @@ export const DSlideOver: UIComponent = ({ node, onAction }) => {
         aria-labelledby={title ? titleId : undefined}
         aria-label={title || ui.messages.togglePanel}
         data-slideover-mode="docked"
-        className={`flex h-full min-h-0 shrink-0 flex-col border-l divide-hairline bg-panel ${DOCK_WIDTHS[width] || DOCK_WIDTHS.md} max-w-full`}
+        className={`flex h-full min-h-0 shrink-0 flex-col bg-panel ${DOCK_WIDTHS[width] || DOCK_WIDTHS.md} max-w-full`}
       >
         {(title || subtitle || on_close) && (
-          <div className="flex min-h-12 shrink-0 items-center justify-between gap-3 border-b border-hair px-4 py-3">
+          <div className="flex min-h-12 shrink-0 items-center justify-between gap-3 border-b divide-hairline px-4 py-3">
             <div className="min-w-0">
               {title && <h2 id={titleId} className="truncate text-sm font-semibold text-body">{title}</h2>}
               {subtitle && <p className="mt-0.5 truncate font-mono text-xs text-muted">{subtitle}</p>}
@@ -99,8 +99,8 @@ export const DSlideOver: UIComponent = ({ node, onAction }) => {
   return (
     <div className="fixed inset-0 z-[var(--imp-z-modal)] flex items-start justify-end" role="presentation" data-slideover-mode="modal">
       <button type="button" aria-label={ui.messages.close} className="absolute inset-0 bg-black/60" onClick={close} />
-      <aside ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={title || 'Panel'} className={`relative ${WIDTHS[width] || WIDTHS.md} flex max-h-[calc(100dvh-1rem)] h-auto w-[min(100vw,42rem)] flex-col rounded-bl-xl border-l border-b divide-hairline bg-app shadow-[var(--imp-elevation-overlay)]`}>
-        <div className="flex min-h-12 shrink-0 items-center justify-between gap-3 border-b border-hair px-4 py-3">
+      <aside ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={title || 'Panel'} className={`relative ${WIDTHS[width] || WIDTHS.md} flex max-h-[calc(100dvh-1rem)] h-auto w-[min(100vw,42rem)] flex-col rounded-bl-xl bg-app shadow-[var(--imp-elevation-overlay)]`}>
+        <div className="flex min-h-12 shrink-0 items-center justify-between gap-3 border-b divide-hairline px-4 py-3">
           <div className="min-w-0"><h2 id={titleId} className="truncate text-sm font-semibold text-body">{title}</h2>{subtitle && <p className="mt-0.5 truncate font-mono text-xs text-muted">{subtitle}</p>}</div>
           <button type="button" onClick={close} aria-label={ui.messages.close} className="icon-btn-sm grid shrink-0 place-items-center text-muted hover:bg-raised focus-ring"><X aria-hidden="true" className="h-4 w-4" /></button>
         </div>

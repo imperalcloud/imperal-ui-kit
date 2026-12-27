@@ -195,3 +195,13 @@ Sizes `xs | sm | md | lg` (28 / 32 / 36 / 44 px) come from the design-token cont
 
 The same entry has lists, choices and menus: `SegmentedControl` (a `tone` per option), `Tabs` (with counts), `Chip` (filter or removable tag), `ListRow` (actions at the end never wrap the row), `Popover`, `Menu`, `Tooltip`, `Toolbar`, `EmptyState`, `EmptySlot` (dashed "add one here"), `CountBadge` and `Skeleton`. Their looks are design-token roles you can use on your own markup too: `fill-primary`, `item-interactive`, `state-selected`, `empty-slot`, `segmented`, `chip`, `count-badge`.
 
+## 🧩 Workspace Primitives & Design Rules (`@imperal/ui-kit/workspace`)
+
+All desktop/panel workspace surfaces compose from canonical shell containers and content slots — host apps consume them directly with minimal or zero CSS overrides:
+
+- **Popover Shell + Content**: `WorkspaceRailPopover` (`variant="default" | "island"`, `portal`, `alignToAnchor`, `anchorEl`, token `--imp-ws-rail-popover-top`) handles surface elevation, 14px radius, z-index, Escape, outside-click, and exclusive bus coordination. Inner content composes from `WorkspacePopoverHeader`, `WorkspacePopoverMeta`, `WorkspacePopoverMetaRow`, `WorkspacePopoverDivider`, `WorkspacePopoverActions`, and `WorkspacePopoverAction`.
+- **Hover-First Rail Islands**: `useWorkspaceHoverPopover` provides the canonical 90ms hover open / 160ms close delay with click-to-pin for bottom rail triggers (Credits, BYO LLM, Account).
+- **Modal Shell + Content**: `WorkspaceModal` (`size="sm" | "md" | "lg"`, `title`, `description`, `footer`) provides the shared modal shell with Escape, scrim click, and focus restoration; any modal renders its own content as `children`.
+- **Sidebar Pointer DnD**: `useWorkspaceSidebarDnd` provides pointer-driven drag-and-drop (5px threshold, cloned rotated ghost, valid green drop zones for cross-project/section transfers, insertion indicators, edge auto-scroll, and `Alt+ArrowUp/Down` keyboard reordering).
+- **Design-Language Invariants**: vertical scrollbars are hidden everywhere (horizontal scrollbars appear automatically when needed); row actions and message footers are strictly hover-only; zero hardcoded hex/rgb/hsl literals in `@imperal/ui-kit`.
+

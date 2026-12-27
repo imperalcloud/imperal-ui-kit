@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  WorkspaceAttentionIcon,
   WorkspaceBoardIcon,
   WorkspaceChevronUpIcon,
-  WorkspaceErrorTriangleIcon,
   WorkspaceFolderIcon,
   WorkspaceFolderOpenIcon,
   WorkspacePlusIcon,
   WorkspaceSearchIcon,
   WorkspaceSettingsIcon,
+  WorkspaceStoppedCircleIcon,
   WorkspaceUsersIcon,
   renderItemKindIcon,
   renderProjectEnvironmentIcon,
@@ -190,6 +191,8 @@ export interface WorkspaceSidebarSectionProps {
   divider?: boolean;
   /** Optional muted empty message shown when open and children is empty. */
   emptyLabel?: string;
+  /** Canonical pointer-DnD drop-zone id (e.g. 'section:chats'). Applied to body when open, head when collapsed (4173 parity). */
+  dropZoneId?: string;
   /** Highlights the section as an active drag-and-drop container target (e.g. dropping an item out of a project). */
   dropActive?: boolean;
   onDragOver?: React.DragEventHandler<HTMLElement>;
@@ -210,6 +213,7 @@ export const WorkspaceSidebarSection: React.FC<WorkspaceSidebarSectionProps> = (
   addLabel,
   divider = false,
   emptyLabel,
+  dropZoneId,
   dropActive = false,
   onDragOver,
   onDragLeave,
@@ -220,6 +224,8 @@ export const WorkspaceSidebarSection: React.FC<WorkspaceSidebarSectionProps> = (
 }) => {
   const resolvedTestId = testId ?? `workspace-section-${id}`;
   const hasChildren = React.Children.count(children) > 0;
+  const headIsDropZone = Boolean(dropZoneId) && !open;
+  const bodyIsDropZone = Boolean(dropZoneId) && open;
 
   return (
     <section
@@ -234,7 +240,11 @@ export const WorkspaceSidebarSection: React.FC<WorkspaceSidebarSectionProps> = (
       onDrop={onDrop}
     >
       {divider ? <div className="imp-ws-divider" role="separator" /> : null}
-      <div className="imp-ws-section-head" data-testid={`${resolvedTestId}-head`}>
+      <div
+        className={['imp-ws-section-head', headIsDropZone ? 'imp-ws-drop-zone' : ''].filter(Boolean).join(' ')}
+        data-drop-zone={headIsDropZone ? dropZoneId : undefined}
+        data-testid={`${resolvedTestId}-head`}
+      >
         <button
           type="button"
           className="imp-ws-section-toggle"
@@ -276,7 +286,11 @@ export const WorkspaceSidebarSection: React.FC<WorkspaceSidebarSectionProps> = (
       </div>
 
       {open ? (
-        <div className="imp-ws-section-body" data-testid={`${resolvedTestId}-body`}>
+        <div
+          className={['imp-ws-section-body', bodyIsDropZone ? 'imp-ws-drop-zone' : ''].filter(Boolean).join(' ')}
+          data-drop-zone={bodyIsDropZone ? dropZoneId : undefined}
+          data-testid={`${resolvedTestId}-body`}
+        >
           {hasChildren ? children : emptyLabel ? <p className="imp-ws-empty">{emptyLabel}</p> : null}
         </div>
       ) : null}
@@ -319,6 +333,13 @@ export interface WorkspaceProjectRowProps {
   settingsLabel?: string;
   addLabel?: string;
   renameLabel?: string;
+  /** Canonical pointer-DnD drop-zone id for the project block (e.g. `project:${id}`). */
+  dropZoneId?: string;
+  /** Pointer-event drag-and-drop starter (4173 parity). */
+  onPointerDown?: React.PointerEventHandler<HTMLDivElement>;
+  /** Keyboard reorder callbacks (Alt+ArrowUp / Alt+ArrowDown). */
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
   /** Drag-and-drop state & handlers (ordering only). */
   draggable?: boolean;
   dragging?: boolean;
@@ -361,6 +382,10 @@ export const WorkspaceProjectRow: React.FC<WorkspaceProjectRowProps> = ({
   settingsLabel = 'Project settings',
   addLabel = 'Add to project',
   renameLabel = 'Rename project',
+  dropZoneId,
+  onPointerDown,
+  onMoveUp,
+  onMoveDown,
   draggable = false,
   dragging = false,
   dropPosition = null,
@@ -401,13 +426,17 @@ export const WorkspaceProjectRow: React.FC<WorkspaceProjectRowProps> = ({
 
   return (
     <div
-      className={['imp-ws-project-block', open ? 'is-open' : '', className].filter(Boolean).join(' ')}
+      className={['imp-ws-project-block', open ? 'is-open' : '', dropZoneId ? 'imp-ws-drop-zone' : '', className]
+        .filter(Boolean)
+        .join(' ')}
       data-project-id={id}
+      data-drop-zone={dropZoneId}
       data-testid={resolvedTestId}
     >
       <div
         className={rowClasses}
         draggable={draggable && !editing}
+        onPointerDown={!editing ? onPointerDown : undefined}
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
@@ -482,9 +511,22 @@ export const WorkspaceProjectRow: React.FC<WorkspaceProjectRowProps> = ({
             type="button"
             className="imp-ws-row-title"
             aria-expanded={open}
+            aria-keyshortcuts={onMoveUp || onMoveDown ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
             title={shared && sharedTooltip ? `${name} (${sharedTooltip})` : name}
             onClick={onToggle}
             onKeyDown={(e) => {
+              if (e.altKey && e.key === 'ArrowUp' && onMoveUp) {
+                e.preventDefault();
+                e.stopPropagation();
+                onMoveUp();
+                return;
+              }
+              if (e.altKey && e.key === 'ArrowDown' && onMoveDown) {
+                e.preventDefault();
+                e.stopPropagation();
+                onMoveDown();
+                return;
+              }
               if (e.key === 'F2' && onStartRename) {
                 e.preventDefault();
                 e.stopPropagation();
@@ -630,8 +672,14 @@ export interface WorkspaceItemRowProps {
   settingsLabel?: string;
   workingLabel?: string;
   unseenTooltip?: string;
+  attentionTooltip?: string;
   errorTooltip?: string;
   renameLabel?: string;
+  /** Pointer-event drag-and-drop starter (4173 parity). */
+  onPointerDown?: React.PointerEventHandler<HTMLDivElement>;
+  /** Keyboard reorder callbacks (Alt+ArrowUp / Alt+ArrowDown). */
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
   /** Drag-and-drop state & handlers. */
   draggable?: boolean;
   dragging?: boolean;
@@ -669,8 +717,12 @@ export const WorkspaceItemRow: React.FC<WorkspaceItemRowProps> = ({
   settingsLabel = 'Settings',
   workingLabel = 'working',
   unseenTooltip = 'New result. Open to review.',
+  attentionTooltip = 'Waiting on your input.',
   errorTooltip = 'Workflow stopped due to an error.',
   renameLabel = 'Rename item',
+  onPointerDown,
+  onMoveUp,
+  onMoveDown,
   draggable = false,
   dragging = false,
   dropPosition = null,
@@ -684,7 +736,8 @@ export const WorkspaceItemRow: React.FC<WorkspaceItemRowProps> = ({
 }) => {
   const resolvedTestId = testId ?? `workspace-item-${id}`;
   const isError = status === 'error';
-  const isUnseen = !isError && status === 'unseen';
+  const isAttention = !isError && status === 'attention';
+  const isUnseen = !isError && !isAttention && status === 'unseen';
   const isWorking = !isError && (status === 'working' || working);
   const resolvedLocalityEnv: WorkspaceProjectEnvironment | null =
     locality === 'local' ? 'local' : locality === 'cloud' || locality === 'remote' ? 'cloud' : null;
@@ -707,6 +760,7 @@ export const WorkspaceItemRow: React.FC<WorkspaceItemRowProps> = ({
     'imp-ws-item',
     shared ? 'is-shared' : '',
     active ? 'is-active' : '',
+    isAttention ? 'is-attention' : '',
     dragging ? 'is-dragging' : '',
     dropPosition === 'before' ? 'drop-before' : '',
     dropPosition === 'after' ? 'drop-after' : '',
@@ -719,6 +773,7 @@ export const WorkspaceItemRow: React.FC<WorkspaceItemRowProps> = ({
     <div
       className={rowClasses}
       draggable={draggable && !editing}
+      onPointerDown={!editing ? onPointerDown : undefined}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
@@ -739,7 +794,19 @@ export const WorkspaceItemRow: React.FC<WorkspaceItemRowProps> = ({
           onDragStart={(e) => e.preventDefault()}
           data-testid={`${resolvedTestId}-signal-error`}
         >
-          <WorkspaceErrorTriangleIcon size={11} />
+          <WorkspaceStoppedCircleIcon size={16} />
+        </span>
+      ) : isAttention ? (
+        <span
+          className="imp-ws-signal imp-ws-attention"
+          role="img"
+          aria-label={attentionTooltip}
+          data-tip={attentionTooltip}
+          draggable={false}
+          onDragStart={(e) => e.preventDefault()}
+          data-testid={`${resolvedTestId}-signal-attention`}
+        >
+          <WorkspaceAttentionIcon size={16} />
         </span>
       ) : isUnseen ? (
         <span
@@ -799,6 +866,7 @@ export const WorkspaceItemRow: React.FC<WorkspaceItemRowProps> = ({
           type="button"
           className="imp-ws-row-title"
           aria-current={active ? 'page' : undefined}
+          aria-keyshortcuts={onMoveUp || onMoveDown ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
           title={shared && itemSharedTip ? `${name} (${itemSharedTip})` : name}
           onClick={onSelect}
           onDoubleClick={(e) => {
@@ -808,6 +876,18 @@ export const WorkspaceItemRow: React.FC<WorkspaceItemRowProps> = ({
             }
           }}
           onKeyDown={(e) => {
+            if (e.altKey && e.key === 'ArrowUp' && onMoveUp) {
+              e.preventDefault();
+              e.stopPropagation();
+              onMoveUp();
+              return;
+            }
+            if (e.altKey && e.key === 'ArrowDown' && onMoveDown) {
+              e.preventDefault();
+              e.stopPropagation();
+              onMoveDown();
+              return;
+            }
             if (e.key === 'F2' && onStartRename) {
               e.preventDefault();
               e.stopPropagation();
