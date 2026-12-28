@@ -3,8 +3,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
+import { ImperalUIProvider } from './ImperalUIProvider';
+import CodeBlock from './components/CodeBlock';
 
 const here = dirname(fileURLToPath(import.meta.url));
 import {
@@ -48,6 +50,7 @@ import {
   WorkspaceTopbarSpent,
   WorkspaceVoiceEqualizer,
   buildWorkspaceMetricRows,
+  closeAllPopovers,
   resampleVoiceBands,
   useExclusivePopover,
   type WorkspaceAddExistingItem,
@@ -1561,5 +1564,139 @@ describe('WorkspaceComposerIsland scroll clamping, VoiceEqualizer takeover, and 
     expect(screen.getByText('Agent')).toBeTruthy();
     fireEvent.click(screen.getByTestId('workspace-composer-settings-popover-close'));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('localizes CodeBlock controls cleanly in RU and EN without mixed languages and supports custom labels', () => {
+    const { rerender } = render(
+      <ImperalUIProvider locale="en">
+        <CodeBlock language="ts">{'const x = 1;'}</CodeBlock>
+      </ImperalUIProvider>,
+    );
+
+    const wrapEn = screen.getByRole('button', { name: 'Toggle word wrap' });
+    expect(wrapEn.textContent).toContain('Wrap');
+    expect(screen.getByRole('button', { name: 'Copy code' }).textContent).toContain('Copy');
+    expect(screen.getByRole('button', { name: 'Pin code block' }).textContent).toContain('Pin');
+
+    rerender(
+      <ImperalUIProvider locale="ru">
+        <CodeBlock>{'plain line'}</CodeBlock>
+      </ImperalUIProvider>,
+    );
+
+    expect(screen.getByText('Текст')).toBeTruthy();
+    const wrapRu = screen.getByRole('button', { name: 'Перенос строк' });
+    expect(wrapRu.textContent).toContain('Перенос');
+    expect(screen.getByRole('button', { name: 'Скопировать код' }).textContent).toContain('Копировать');
+    const pinRu = screen.getByRole('button', { name: 'Закрепить блок кода' });
+    expect(pinRu.textContent).toContain('Закрепить');
+    fireEvent.click(pinRu);
+    expect(screen.getByRole('button', { name: 'Открепить блок кода' }).textContent).toContain('Закреплено');
+
+    rerender(
+      <ImperalUIProvider locale="ru">
+        <CodeBlock language="bash" labels={{ copy: 'В буфер', copyTitle: 'Скопировать команду' }}>
+          {'echo hi'}
+        </CodeBlock>
+      </ImperalUIProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'Скопировать команду' }).textContent).toContain('В буфер');
+  });
+
+  it('localizes default labels in workspace components for RU locale while honoring explicit prop overrides', () => {
+    render(
+      <ImperalUIProvider locale="ru">
+        <WorkspaceSearchModal open onClose={() => {}} items={[]} />
+        <WorkspaceProjectAccessPopover open onClose={() => {}} projectName="Core" members={[]} />
+        <WorkspaceChatOutline
+          expanded
+          items={[{ id: 'm1', label: 'Первый шаг' }]}
+          onTogglePins={() => {}}
+        />
+        <WorkspaceComposerIsland
+          value=""
+          onChange={() => {}}
+          onSubmit={() => {}}
+          settingsPreferences={{ sendShortcut: 'enter', onChangeSendShortcut: () => {} }}
+        />
+        <WorkspaceSecurityCenter open onClose={() => {}} showCloseButton alerts={[]} />
+        <WorkspaceTandemPopover open onClose={() => {}} onApply={() => {}} agents={[]} />
+      </ImperalUIProvider>,
+    );
+
+    expect(screen.getByText('Поиск по рабочему пространству')).toBeTruthy();
+    expect(
+      screen.getByPlaceholderText('Поиск по чатам, агентам, проектам, автоматизациям, оркестрам...'),
+    ).toBeTruthy();
+    expect(screen.getByText('Доступ к проекту')).toBeTruthy();
+    expect(screen.getByText('Оглавление чата')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Спросите Webbee о чём угодно…')).toBeTruthy();
+    expect(screen.getByText('Центр безопасности')).toBeTruthy();
+    expect(screen.getByText('Нет ожидающих подтверждений безопасности.')).toBeTruthy();
+    expect(screen.getByText('Подключить агента в тандем')).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId('workspace-composer-settings'));
+    expect(screen.getByText('Настройки ввода')).toBeTruthy();
+    expect(screen.getByText('Отправка сообщения')).toBeTruthy();
+  });
+
+  it('portals WorkspaceModal into document.body and closes open composer settings via closeAllPopovers and render-prop settingsExtraSlot', () => {
+    const onExternalAction = vi.fn();
+    const { container } = render(
+      <div style={{ overflow: 'hidden', display: 'none' }} data-testid="clipped-host">
+        <WorkspaceSearchModal open onClose={() => {}} items={[]} />
+      </div>,
+    );
+
+    const backdrop = screen.getByTestId('workspace-search-modal-backdrop');
+    expect(backdrop.parentElement).toBe(document.body);
+    expect(container.querySelector('[data-testid="workspace-search-modal-backdrop"]')).toBeNull();
+
+    cleanup();
+
+    render(
+      <WorkspaceComposerIsland
+        value=""
+        onChange={() => {}}
+        onSubmit={() => {}}
+        settingsPreferences={{ sendShortcut: 'enter', onChangeSendShortcut: () => {} }}
+        settingsExtraSlot={({ close }) => (
+          <button
+            type="button"
+            data-testid="extra-remote-control"
+            onClick={() => {
+              close();
+              onExternalAction();
+            }}
+          >
+            Remote Control
+          </button>
+        )}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('workspace-composer-settings'));
+    expect(screen.getByTestId('workspace-composer-settings-popover')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('extra-remote-control'));
+    expect(onExternalAction).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('workspace-composer-settings-popover')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('workspace-composer-settings'));
+    expect(screen.getByTestId('workspace-composer-settings-popover')).toBeTruthy();
+    act(() => {
+      closeAllPopovers();
+    });
+    expect(screen.queryByTestId('workspace-composer-settings-popover')).toBeNull();
+  });
+
+  it('defines light-theme surface borders, elevated modal z-index, and parameterized chat scroll insets in workspace.css', () => {
+    const css = readFileSync(resolve(here, 'workspace.css'), 'utf8');
+    expect(css).toMatch(/\.imp-ws-modal-backdrop\s*\{[^}]*z-index:\s*120/);
+    expect(css).toMatch(/\.imp-ws-chat-scroll\s*\{[^}]*var\(--imp-chat-inset-top/);
+    expect(css).toMatch(/\.imp-ws-chat-scroll\s*\{[^}]*var\(--imp-chat-inset-bottom/);
+    expect(css).toMatch(/\.imp-ws-chat-scroll\s*\{[^}]*scroll-padding-top:\s*var\(--imp-chat-inset-top/);
+    expect(css).toMatch(/\.imp-ws-chat-scroll\s*\{[^}]*scroll-padding-bottom:\s*var\(--imp-chat-inset-bottom/);
+    expect(css).toMatch(/\[data-theme="light"\]\s+\.imp-ws-modal/);
+    expect(css).toMatch(/\[data-theme="light"\]\s+\.imp-ws-input/);
   });
 });

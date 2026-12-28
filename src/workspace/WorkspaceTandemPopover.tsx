@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useExclusivePopover } from '../parts/lib/popover';
+import { useWorkspaceLocale, wsPick } from './i18n';
 import {
   WorkspaceAgentIcon,
   WorkspaceMicIcon,
@@ -47,18 +48,34 @@ export const WorkspaceTandemPopover: React.FC<WorkspaceTandemPopoverProps> = ({
   onVoiceInstructions,
   voiceRecording = false,
   anchorRef,
-  title = 'Pair another agent',
-  searchPlaceholder = 'Search agents...',
-  instructionsLabel = 'Shared instructions',
-  instructionsPlaceholder = 'Describe how these agents should collaborate...',
-  unpairLabel = 'Unpair',
-  cancelLabel = 'Cancel',
-  applyLabel = 'Pair agent',
-  emptyLabel = 'No matching agents',
-  voiceLabel = 'Voice',
+  title,
+  searchPlaceholder,
+  instructionsLabel,
+  instructionsPlaceholder,
+  unpairLabel,
+  cancelLabel,
+  applyLabel,
+  emptyLabel,
+  voiceLabel,
   className,
   'data-testid': testId = 'workspace-tandem-popover',
 }) => {
+  const locale = useWorkspaceLocale();
+  const resolvedTitle = title ?? wsPick(locale, 'Pair another agent', 'Подключить агента в тандем');
+  const resolvedSearchPlaceholder = searchPlaceholder ?? wsPick(locale, 'Search agents...', 'Поиск агентов...');
+  const resolvedInstructionsLabel = instructionsLabel ?? wsPick(locale, 'Shared instructions', 'Общие инструкции');
+  const resolvedInstructionsPlaceholder =
+    instructionsPlaceholder ??
+    wsPick(
+      locale,
+      'Describe how these agents should collaborate...',
+      'Опишите, как агенты должны работать вместе...',
+    );
+  const resolvedUnpairLabel = unpairLabel ?? wsPick(locale, 'Unpair', 'Отключить');
+  const resolvedCancelLabel = cancelLabel ?? wsPick(locale, 'Cancel', 'Отмена');
+  const resolvedApplyLabel = applyLabel ?? wsPick(locale, 'Pair agent', 'Подключить');
+  const resolvedEmptyLabel = emptyLabel ?? wsPick(locale, 'No matching agents', 'Подходящих агентов нет');
+  const resolvedVoiceLabel = voiceLabel ?? wsPick(locale, 'Voice', 'Голос');
   const popRef = useRef<HTMLDivElement | null>(null);
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(value?.agent.id ?? null);
@@ -101,13 +118,13 @@ export const WorkspaceTandemPopover: React.FC<WorkspaceTandemPopoverProps> = ({
       ref={popRef}
       className={['imp-ws-pair-popover', className].filter(Boolean).join(' ')}
       role="dialog"
-      aria-label={title}
+      aria-label={resolvedTitle}
       data-testid={testId}
     >
       <div className="imp-ws-pair-head">
         <div className="imp-ws-pair-title-wrap">
           <WorkspaceTandemIcon size={15} />
-          <span className="imp-ws-pair-title">{title}</span>
+          <span className="imp-ws-pair-title">{resolvedTitle}</span>
         </div>
         {value && onUnpair ? (
           <button
@@ -119,7 +136,7 @@ export const WorkspaceTandemPopover: React.FC<WorkspaceTandemPopoverProps> = ({
             }}
             data-testid={`${testId}-unpair`}
           >
-            {unpairLabel}
+            {resolvedUnpairLabel}
           </button>
         ) : null}
       </div>
@@ -130,18 +147,18 @@ export const WorkspaceTandemPopover: React.FC<WorkspaceTandemPopoverProps> = ({
           type="search"
           className="imp-ws-pair-search-input"
           value={query}
-          placeholder={searchPlaceholder}
-          aria-label={searchPlaceholder}
+          placeholder={resolvedSearchPlaceholder}
+          aria-label={resolvedSearchPlaceholder}
           onChange={(e) => setQuery(e.target.value)}
           data-testid={`${testId}-search`}
         />
       </div>
 
       <div className="imp-ws-pair-scroll">
-        <div className="imp-ws-pair-agent-list" role="listbox" aria-label={title}>
+        <div className="imp-ws-pair-agent-list" role="listbox" aria-label={resolvedTitle}>
           {filteredAgents.length === 0 ? (
             <div className="imp-ws-pair-empty" data-testid={`${testId}-empty`}>
-              {emptyLabel}
+              {resolvedEmptyLabel}
             </div>
           ) : (
             filteredAgents.map((agent) => {
@@ -179,7 +196,7 @@ export const WorkspaceTandemPopover: React.FC<WorkspaceTandemPopoverProps> = ({
           <div className="imp-ws-pair-field">
             <div className="imp-ws-pair-field-head">
               <label className="imp-ws-pair-field-label" htmlFor={`${testId}-instructions`}>
-                {instructionsLabel}
+                {resolvedInstructionsLabel}
               </label>
               {onVoiceInstructions ? (
                 <button
@@ -192,7 +209,7 @@ export const WorkspaceTandemPopover: React.FC<WorkspaceTandemPopoverProps> = ({
                   data-testid={`${testId}-voice`}
                 >
                   <WorkspaceMicIcon size={12.5} />
-                  <span>{voiceLabel}</span>
+                  <span>{resolvedVoiceLabel}</span>
                 </button>
               ) : null}
             </div>
@@ -200,7 +217,7 @@ export const WorkspaceTandemPopover: React.FC<WorkspaceTandemPopoverProps> = ({
               id={`${testId}-instructions`}
               className="imp-ws-pair-textarea"
               value={instructions}
-              placeholder={instructionsPlaceholder}
+              placeholder={resolvedInstructionsPlaceholder}
               onChange={(e) => setInstructions(e.target.value)}
               data-testid={`${testId}-instructions`}
             />
@@ -215,7 +232,7 @@ export const WorkspaceTandemPopover: React.FC<WorkspaceTandemPopoverProps> = ({
           onClick={onClose}
           data-testid={`${testId}-cancel`}
         >
-          {cancelLabel}
+          {resolvedCancelLabel}
         </button>
         <button
           type="button"
@@ -231,7 +248,7 @@ export const WorkspaceTandemPopover: React.FC<WorkspaceTandemPopoverProps> = ({
           }}
           data-testid={`${testId}-apply`}
         >
-          {applyLabel}
+          {resolvedApplyLabel}
         </button>
       </div>
     </div>

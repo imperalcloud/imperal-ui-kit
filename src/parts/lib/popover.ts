@@ -28,6 +28,14 @@ function announce(id: string) {
   for (const l of [...getBus().listeners]) l(id);
 }
 
+/**
+ * Close every currently open exclusive popover across the app (e.g. when a host action
+ * inside `settingsExtraSlot` opens a modal, or when a `WorkspaceModal` mounts).
+ */
+export function closeAllPopovers(): void {
+  announce('');
+}
+
 export function useExclusivePopover(
   name: string,
   open: boolean,

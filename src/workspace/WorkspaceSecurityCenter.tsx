@@ -1,4 +1,5 @@
 import React from 'react';
+import { useWorkspaceLocale, wsPick } from './i18n';
 import { WorkspaceRailPopover, type WorkspaceRailPopoverProps } from './WorkspaceRailPopover';
 import { WorkspaceShieldIcon } from './icons';
 import type { WorkspaceSecurityAlert } from './types';
@@ -21,26 +22,34 @@ export interface WorkspaceSecurityCenterProps
  * paired with the pulsing red Security rail badge and `shieldWave` motion.
  */
 export const WorkspaceSecurityCenter: React.FC<WorkspaceSecurityCenterProps> = ({
-  title = 'Security Center',
+  title,
   alerts,
   onApprove,
   onReject,
   onInspect,
-  approveLabel = 'Approve',
-  rejectLabel = 'Reject',
-  emptyLabel = 'No pending security approvals.',
+  approveLabel,
+  rejectLabel,
+  emptyLabel,
   exclusiveName = 'ws-rail-security',
   size = 'md',
   position = 'top',
   'data-testid': testId = 'workspace-security-center',
   ...popoverProps
-}) => (
+}) => {
+  const locale = useWorkspaceLocale();
+  const resolvedTitle = title ?? wsPick(locale, 'Security Center', 'Центр безопасности');
+  const resolvedApproveLabel = approveLabel ?? wsPick(locale, 'Approve', 'Одобрить');
+  const resolvedRejectLabel = rejectLabel ?? wsPick(locale, 'Reject', 'Отклонить');
+  const resolvedEmptyLabel =
+    emptyLabel ?? wsPick(locale, 'No pending security approvals.', 'Нет ожидающих подтверждений безопасности.');
+
+  return (
   <WorkspaceRailPopover
     {...popoverProps}
     title={
       <span className="imp-ws-sec-title">
         <WorkspaceShieldIcon size={15} />
-        <span>{title}</span>
+        <span>{resolvedTitle}</span>
         {alerts.length > 0 ? (
           <span className="imp-ws-sec-count" data-testid={`${testId}-count`}>
             {alerts.length}
@@ -55,7 +64,7 @@ export const WorkspaceSecurityCenter: React.FC<WorkspaceSecurityCenterProps> = (
   >
     {alerts.length === 0 ? (
       <div className="imp-ws-modal-empty" data-testid={`${testId}-empty`}>
-        {emptyLabel}
+        {resolvedEmptyLabel}
       </div>
     ) : (
       <div className="imp-ws-sec-list" role="list" data-testid={`${testId}-list`}>
@@ -97,7 +106,7 @@ export const WorkspaceSecurityCenter: React.FC<WorkspaceSecurityCenterProps> = (
                       onClick={() => onReject(alert)}
                       data-testid={`${testId}-reject-${alert.id}`}
                     >
-                      {rejectLabel}
+                      {resolvedRejectLabel}
                     </button>
                   ) : null}
                   {onApprove ? (
@@ -107,7 +116,7 @@ export const WorkspaceSecurityCenter: React.FC<WorkspaceSecurityCenterProps> = (
                       onClick={() => onApprove(alert)}
                       data-testid={`${testId}-approve-${alert.id}`}
                     >
-                      {approveLabel}
+                      {resolvedApproveLabel}
                     </button>
                   ) : null}
                 </div>
@@ -118,4 +127,5 @@ export const WorkspaceSecurityCenter: React.FC<WorkspaceSecurityCenterProps> = (
       </div>
     )}
   </WorkspaceRailPopover>
-);
+  );
+};

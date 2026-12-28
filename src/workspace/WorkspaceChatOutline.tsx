@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useWorkspaceLocale, wsPick } from './i18n';
 import { WorkspaceCloseIcon, WorkspaceOutlineIcon, WorkspacePinIcon } from './icons';
 import type { WorkspaceOutlineItem } from './types';
 
@@ -45,14 +46,20 @@ export const WorkspaceChatOutline: React.FC<WorkspaceChatOutlineProps> = ({
   pinnedCount,
   pinsActive = false,
   onTogglePins,
-  pinsLabel = 'Pinned messages',
-  title = 'Chat outline',
-  openLabel = 'Open chat outline',
-  closeLabel = 'Close chat outline',
-  ariaLabel = 'Chat outline',
+  pinsLabel,
+  title,
+  openLabel,
+  closeLabel,
+  ariaLabel,
   className,
   'data-testid': testId = 'workspace-chat-outline',
 }) => {
+  const locale = useWorkspaceLocale();
+  const resolvedPinsLabel = pinsLabel ?? wsPick(locale, 'Pinned messages', 'Закреплённые сообщения');
+  const resolvedTitle = title ?? wsPick(locale, 'Chat outline', 'Оглавление чата');
+  const resolvedOpenLabel = openLabel ?? wsPick(locale, 'Open chat outline', 'Открыть оглавление чата');
+  const resolvedCloseLabel = closeLabel ?? wsPick(locale, 'Close chat outline', 'Закрыть оглавление чата');
+  const resolvedAriaLabel = ariaLabel ?? resolvedTitle;
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
   const isControlled = controlledExpanded !== undefined;
   const isExpanded = isControlled ? controlledExpanded : internalExpanded;
@@ -76,7 +83,7 @@ export const WorkspaceChatOutline: React.FC<WorkspaceChatOutlineProps> = ({
         className={['imp-ws-outline', isExpanded ? 'is-expanded' : '', className]
           .filter(Boolean)
           .join(' ')}
-        aria-label={ariaLabel}
+        aria-label={resolvedAriaLabel}
         data-expanded={isExpanded ? 'true' : 'false'}
         data-testid={testId}
       >
@@ -86,9 +93,9 @@ export const WorkspaceChatOutline: React.FC<WorkspaceChatOutlineProps> = ({
               <button
                 type="button"
                 className="imp-ws-outline-toggle"
-                aria-label={openLabel}
+                aria-label={resolvedOpenLabel}
                 aria-expanded={false}
-                title={openLabel}
+                title={resolvedOpenLabel}
                 onClick={() => setExpanded(true)}
                 data-testid={`${testId}-toggle`}
               >
@@ -98,9 +105,9 @@ export const WorkspaceChatOutline: React.FC<WorkspaceChatOutlineProps> = ({
                 <button
                   type="button"
                   className={['imp-ws-outline-toggle', pinsActive ? 'is-active' : ''].filter(Boolean).join(' ')}
-                  aria-label={pinsLabel}
+                  aria-label={resolvedPinsLabel}
                   aria-pressed={pinsActive}
-                  title={pinsLabel}
+                  title={resolvedPinsLabel}
                   onClick={onTogglePins}
                   data-testid={`${testId}-pins`}
                 >
@@ -143,14 +150,14 @@ export const WorkspaceChatOutline: React.FC<WorkspaceChatOutlineProps> = ({
           <div className="imp-ws-outline-panel" data-testid={`${testId}-panel`}>
             <div className="imp-ws-outline-panel-head">
               <div className="imp-ws-outline-panel-title-wrap">
-                <span className="imp-ws-outline-panel-title">{title}</span>
+                <span className="imp-ws-outline-panel-title">{resolvedTitle}</span>
                 <span className="imp-ws-outline-panel-count">{items.length}</span>
               </div>
               <button
                 type="button"
                 className="imp-ws-outline-close"
-                aria-label={closeLabel}
-                title={closeLabel}
+                aria-label={resolvedCloseLabel}
+                title={resolvedCloseLabel}
                 onClick={() => setExpanded(false)}
                 data-testid={`${testId}-close`}
               >

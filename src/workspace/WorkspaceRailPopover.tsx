@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useExclusivePopover } from '../parts/lib/popover';
+import { useWorkspaceLocale, wsPick } from './i18n';
 import { WorkspaceCloseIcon } from './icons';
 import type { WorkspaceRailPopoverPosition, WorkspaceRailPopoverSize } from './types';
 
@@ -76,7 +77,7 @@ export const WorkspaceRailPopover: React.FC<WorkspaceRailPopoverProps> = ({
   title,
   headerActions,
   showCloseButton = false,
-  closeLabel = 'Close',
+  closeLabel,
   footer,
   ariaLabel,
   role = 'dialog',
@@ -87,6 +88,8 @@ export const WorkspaceRailPopover: React.FC<WorkspaceRailPopoverProps> = ({
   style,
   'data-testid': testId = 'workspace-rail-popover',
 }) => {
+  const locale = useWorkspaceLocale();
+  const resolvedCloseLabel = closeLabel ?? wsPick(locale, 'Close', 'Закрыть');
   const panelRef = useRef<HTMLDivElement>(null);
   const [coords, setCoords] = useState<{ left: number; top: number } | null>(null);
 
@@ -220,8 +223,8 @@ export const WorkspaceRailPopover: React.FC<WorkspaceRailPopoverProps> = ({
               <button
                 type="button"
                 className="imp-ws-icon-btn"
-                aria-label={closeLabel}
-                title={closeLabel}
+                aria-label={resolvedCloseLabel}
+                title={resolvedCloseLabel}
                 onClick={onClose}
                 data-testid={`${testId}-close`}
               >

@@ -23,4 +23,4 @@ export * from './workspace/WorkspaceChatOutline';
 export * from './workspace/WorkspaceTandemPopover';
 export * from './workspace/WorkspaceSecurityCenter';
 export * from './parts/components/ChatFeed';
-export { useExclusivePopover } from './parts/lib/popover';
+export { useExclusivePopover, closeAllPopovers } from './parts/lib/popover';

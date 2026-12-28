@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useExclusivePopover } from '../parts/lib/popover';
+import { useWorkspaceLocale, wsPick } from './i18n';
 import {
   WorkspaceChevronDownIcon,
   WorkspaceCloseIcon,
@@ -12,7 +13,10 @@ import {
   WorkspaceTandemIcon,
   WorkspaceTrashIcon,
 } from './icons';
-import { WorkspaceComposerSettingsPopover } from './WorkspaceComposerSettingsPopover';
+import {
+  WorkspaceComposerSettingsPopover,
+  type WorkspaceComposerSettingsExtraSlot,
+} from './WorkspaceComposerSettingsPopover';
 import { WorkspaceVoiceEqualizer } from './WorkspaceVoiceEqualizer';
 import type {
   WorkspaceComposerGlowBehavior,
@@ -108,8 +112,8 @@ export interface WorkspaceComposerIslandProps {
    * opens the responsive, viewport-safe popover directly above the composer box.
    */
   settingsPreferences?: WorkspaceComposerSettingsPreferences;
-  /** Extra scenario actions rendered at the bottom of the built-in settings popover. */
-  settingsExtraSlot?: React.ReactNode;
+  /** Extra scenario actions rendered at the bottom of the built-in settings popover. Supports a render prop receiving `{ close }`. */
+  settingsExtraSlot?: WorkspaceComposerSettingsExtraSlot;
   /** Full custom body rendered inside the built-in settings popover shell. */
   settingsContent?: React.ReactNode;
   /** Optional mode badge shown in the built-in settings popover header (e.g. "Chat" / "Agent"). */
@@ -151,7 +155,7 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
   isStreaming = false,
   disabled = false,
   canSend,
-  placeholder = 'Ask Webbee anything…',
+  placeholder,
   textareaRef,
   autoFocus = false,
   onPaste,
@@ -185,20 +189,39 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
   onTandemClear,
   onPairAgent,
   pairOpen = false,
-  pairLabel = 'Pair agent',
+  pairLabel,
   pairPrefix = 'tandem:',
-  clearTandemLabel = 'Unpair agent',
+  clearTandemLabel,
   leftExtras,
   rightExtras,
-  attachLabel = 'Attach file',
-  voiceLabel = 'Voice input',
-  sendLabel = 'Send message',
-  stopLabel = 'Stop generating',
-  settingsLabel = 'Chat settings',
-  composerAriaLabel = 'Message composer',
+  attachLabel,
+  voiceLabel,
+  sendLabel,
+  stopLabel,
+  settingsLabel,
+  composerAriaLabel,
   className,
   'data-testid': testId = 'workspace-composer',
 }) => {
+  const locale = useWorkspaceLocale();
+  const resolvedPlaceholder = placeholder ?? wsPick(locale, 'Ask Webbee anything…', 'Спросите Webbee о чём угодно…');
+  const resolvedPairLabel = pairLabel ?? wsPick(locale, 'Pair agent', 'Подключить агента');
+  const resolvedClearTandemLabel = clearTandemLabel ?? wsPick(locale, 'Unpair agent', 'Отключить агента');
+  const resolvedAttachLabel = attachLabel ?? wsPick(locale, 'Attach file', 'Прикрепить файл');
+  const resolvedVoiceLabel = voiceLabel ?? wsPick(locale, 'Voice input', 'Голосовой ввод');
+  const resolvedSendLabel = sendLabel ?? wsPick(locale, 'Send message', 'Отправить сообщение');
+  const resolvedStopLabel = stopLabel ?? wsPick(locale, 'Stop generating', 'Остановить генерацию');
+  const resolvedSettingsLabel = settingsLabel ?? wsPick(locale, 'Chat settings', 'Настройки чата');
+  const resolvedComposerAriaLabel = composerAriaLabel ?? wsPick(locale, 'Message composer', 'Поле ввода сообщения');
+  const voiceLabels = voice?.labels;
+  const resolvedVoiceCancel = voiceLabels?.cancel ?? wsPick(locale, 'Cancel recording', 'Отменить запись');
+  const resolvedVoiceTranscribing = voiceLabels?.transcribing ?? wsPick(locale, 'Transcribing…', 'Распознавание…');
+  const resolvedVoiceAutoSend = voiceLabels?.autoSend ?? wsPick(locale, 'Auto-send', 'Автоотправка');
+  const resolvedVoiceToDraft = voiceLabels?.toDraft ?? wsPick(locale, 'To draft', 'В черновик');
+  const resolvedVoiceStopToDraft = voiceLabels?.stopToDraft ?? wsPick(locale, 'Stop to draft', 'Остановить в черновик');
+  const resolvedVoiceStopRecording = voiceLabels?.stopToDraft ?? wsPick(locale, 'Stop recording', 'Остановить запись');
+  const resolvedVoiceFinishAndSend =
+    voiceLabels?.finishAndSend ?? wsPick(locale, 'Finish and send voice message', 'Завершить и отправить голосовое');
   const internalRef = useRef<HTMLTextAreaElement | null>(null);
   const shellRef = useRef<HTMLDivElement | null>(null);
   const modeAnchorRef = useRef<HTMLDivElement | null>(null);
@@ -238,6 +261,8 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
     setSettingsOpenState(false);
   }, [setSettingsOpenState]);
 
+  const settingsPopoverRootsRef = useRef([settingsBtnRef, settingsPanelRef]);
+
   // Strictly 1 active popover across the whole app (Desktop + Web Panel + Mobile):
   // outside-click is scoped to each popover's own anchor/panel, so clicking Settings / Attach / Voice / textarea
   // immediately closes mode/model, and opening any other popover closes settings (and vice versa).
@@ -247,7 +272,7 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
     'ws-composer-settings',
     hasBuiltInSettings && resolvedSettingsOpen,
     closeSettingsPopover,
-    [settingsBtnRef, settingsPanelRef],
+    settingsPopoverRootsRef.current,
   );
 
   const setMergedTextareaRef = useCallback(
@@ -355,8 +380,6 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
     }
   };
 
-  const voiceLabels = voice?.labels;
-
   return (
     <div className={['imp-ws-composer-wrap', className].filter(Boolean).join(' ')} data-testid={testId}>
       <div
@@ -379,7 +402,7 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
           <div className="imp-ws-composer-glow-core" />
           <div className="imp-ws-composer-glow-edge" />
         </div>
-        <div className="imp-ws-composer-box" role="region" aria-label={composerAriaLabel}>
+        <div className="imp-ws-composer-box" role="region" aria-label={resolvedComposerAriaLabel}>
           {tandem ? (
             <div className="imp-ws-tandem-bar" data-testid={`${testId}-tandem-bar`}>
               <button
@@ -400,8 +423,8 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                 <button
                   type="button"
                   className="imp-ws-tandem-clear"
-                  aria-label={clearTandemLabel}
-                  title={clearTandemLabel}
+                  aria-label={resolvedClearTandemLabel}
+                  title={resolvedClearTandemLabel}
                   onClick={onTandemClear}
                   data-testid={`${testId}-tandem-clear`}
                 >
@@ -442,8 +465,8 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                 <button
                   type="button"
                   className="imp-ws-composer-icon-btn imp-ws-voice-cancel-btn"
-                  aria-label={voiceLabels?.cancel ?? 'Cancel recording'}
-                  title={voiceLabels?.cancel ?? 'Cancel recording'}
+                  aria-label={resolvedVoiceCancel}
+                  title={resolvedVoiceCancel}
                   onClick={voice.onCancel}
                   data-testid={`${testId}-voice-cancel`}
                 >
@@ -456,7 +479,7 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                   <>
                     <WorkspaceLoaderIcon size={15} className="imp-ws-voice-spinner" />
                     <span className="imp-ws-voice-status-text" data-testid={`${testId}-voice-status`}>
-                      {voice.statusText ?? voiceLabels?.transcribing ?? 'Transcribing…'}
+                      {voice.statusText ?? resolvedVoiceTranscribing}
                     </span>
                   </>
                 ) : (
@@ -490,9 +513,7 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                       aria-pressed={Boolean(voice.autoSend)}
                       data-testid={`${testId}-voice-autosend`}
                     >
-                      {voice.autoSend
-                        ? voiceLabels?.autoSend ?? 'Auto-send'
-                        : voiceLabels?.toDraft ?? 'To draft'}
+                      {voice.autoSend ? resolvedVoiceAutoSend : resolvedVoiceToDraft}
                     </button>
                   ) : null}
 
@@ -500,8 +521,8 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                     <button
                       type="button"
                       className="imp-ws-composer-icon-btn imp-ws-voice-stop-btn"
-                      aria-label={voiceLabels?.stopToDraft ?? 'Stop to draft'}
-                      title={voiceLabels?.stopToDraft ?? 'Stop to draft'}
+                      aria-label={resolvedVoiceStopToDraft}
+                      title={resolvedVoiceStopToDraft}
                       onClick={voice.onStop}
                       data-testid={`${testId}-voice-stop-draft`}
                     >
@@ -515,13 +536,13 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                       className="imp-ws-composer-send-btn"
                       aria-label={
                         voice.onFinishAndSend
-                          ? voiceLabels?.finishAndSend ?? 'Finish and send voice message'
-                          : voiceLabels?.stopToDraft ?? 'Stop recording'
+                          ? resolvedVoiceFinishAndSend
+                          : resolvedVoiceStopRecording
                       }
                       title={
                         voice.onFinishAndSend
-                          ? voiceLabels?.finishAndSend ?? 'Finish and send voice message'
-                          : voiceLabels?.stopToDraft ?? 'Stop recording'
+                          ? resolvedVoiceFinishAndSend
+                          : resolvedVoiceStopRecording
                       }
                       onClick={voice.onFinishAndSend ?? voice.onStop}
                       data-testid={`${testId}-voice-send`}
@@ -542,8 +563,8 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                 <button
                   type="button"
                   className="imp-ws-composer-icon-btn"
-                  aria-label={attachLabel}
-                  title={attachLabel}
+                  aria-label={resolvedAttachLabel}
+                  title={resolvedAttachLabel}
                   disabled={disabled}
                   onClick={onAttach}
                   data-testid={`${testId}-attach`}
@@ -560,8 +581,8 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                   className="imp-ws-composer-textarea"
                   value={value}
                   disabled={disabled}
-                  placeholder={placeholder}
-                  aria-label={placeholder}
+                  placeholder={resolvedPlaceholder}
+                  aria-label={resolvedPlaceholder}
                   onChange={(e) => {
                     onChange(e.target.value);
                     resizeTextarea();
@@ -598,9 +619,9 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                   className={['imp-ws-composer-icon-btn', voiceActive ? 'is-active is-recording' : '']
                     .filter(Boolean)
                     .join(' ')}
-                  aria-label={voiceLabel}
+                  aria-label={resolvedVoiceLabel}
                   aria-pressed={voiceActive}
-                  title={voiceLabel}
+                  title={resolvedVoiceLabel}
                   disabled={disabled}
                   onClick={onVoice}
                   data-testid={`${testId}-voice`}
@@ -622,8 +643,8 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                 <button
                   type="button"
                   className="imp-ws-composer-send-btn is-stop"
-                  aria-label={stopLabel}
-                  title={stopLabel}
+                  aria-label={resolvedStopLabel}
+                  title={resolvedStopLabel}
                   onClick={onStop}
                   data-testid={`${testId}-stop`}
                 >
@@ -633,8 +654,8 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                 <button
                   type="button"
                   className={['imp-ws-composer-send-btn', voiceActive ? 'is-recording' : ''].filter(Boolean).join(' ')}
-                  aria-label={sendLabel}
-                  title={sendLabel}
+                  aria-label={resolvedSendLabel}
+                  title={resolvedSendLabel}
                   disabled={disabled || !sendEnabled}
                   onClick={onSubmit}
                   data-testid={`${testId}-send`}
@@ -783,7 +804,7 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                       <span className="imp-ws-select-value">{tandem.agent.name}</span>
                     </>
                   ) : (
-                    <span className="imp-ws-select-value">{pairLabel}</span>
+                    <span className="imp-ws-select-value">{resolvedPairLabel}</span>
                   )}
                 </button>
               ) : null}
@@ -800,10 +821,10 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
                   className={['imp-ws-icon-btn', resolvedSettingsOpen ? 'is-active' : '']
                     .filter(Boolean)
                     .join(' ')}
-                  aria-label={settingsLabel}
+                  aria-label={resolvedSettingsLabel}
                   aria-haspopup={hasBuiltInSettings ? 'dialog' : undefined}
                   aria-expanded={resolvedSettingsOpen}
-                  title={settingsLabel}
+                  title={resolvedSettingsLabel}
                   onClick={(e) => {
                     setOpenMenu(null);
                     if (hasBuiltInSettings) {

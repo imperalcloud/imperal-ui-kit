@@ -1,5 +1,5 @@
 import React__default, { ReactNode } from 'react';
-export { C as ChatAttachmentChipItem, a as ChatAttachmentChips, b as ChatAttachmentChipsProps, c as ChatAutomationCard, d as ChatAutomationCardProps, e as ChatAutomationStatus, f as ChatFeed, g as ChatFeedDensity, h as ChatFeedItem, i as ChatFeedItemWrapper, j as ChatFeedItemWrapperProps, k as ChatFeedLayout, l as ChatFeedProps, m as ChatFeedSkeleton, n as ChatFeedSkeletonProps, o as ChatMessageMetaBar, p as ChatMessageMetaBarProps, q as ChatMessageSurface, r as ChatStreamingIndicator, s as ChatStreamingIndicatorProps, t as ChatSystemMessage, u as ChatSystemMessageProps, v as formatChatSurfaceLabel, w as useExclusivePopover } from './popover-CrKFz59W.js';
+export { C as ChatAttachmentChipItem, a as ChatAttachmentChips, b as ChatAttachmentChipsProps, c as ChatAutomationCard, d as ChatAutomationCardProps, e as ChatAutomationStatus, f as ChatFeed, g as ChatFeedDensity, h as ChatFeedItem, i as ChatFeedItemWrapper, j as ChatFeedItemWrapperProps, k as ChatFeedLayout, l as ChatFeedProps, m as ChatFeedSkeleton, n as ChatFeedSkeletonProps, o as ChatMessageMetaBar, p as ChatMessageMetaBarProps, q as ChatMessageSurface, r as ChatStreamingIndicator, s as ChatStreamingIndicatorProps, t as ChatSystemMessage, u as ChatSystemMessageProps, v as closeAllPopovers, w as formatChatSurfaceLabel, x as useExclusivePopover } from './popover-YQq7pqyV.js';
 import './index-Bzuu4Obf.js';
 
 /** Five canonical sidebar sections (Files intentionally excluded per Variant A + Sidebar Vlad v4). */
@@ -685,6 +685,30 @@ interface WorkspaceMessageProps {
 }
 declare const WorkspaceMessage: React__default.FC<WorkspaceMessageProps>;
 
+type WorkspaceComposerSettingsExtraSlot = React__default.ReactNode | ((helpers: {
+    close: () => void;
+}) => React__default.ReactNode);
+interface WorkspaceComposerSettingsPopoverProps {
+    /** Structured composer preferences (Send shortcut, Voice dictation, TTS replies, Voice speed). */
+    preferences?: WorkspaceComposerSettingsPreferences;
+    /** Optional scenario-specific extra actions rendered below a subtle divider. Supports a render prop receiving `{ close }`. */
+    extraSlot?: WorkspaceComposerSettingsExtraSlot;
+    /** Optional full custom content (replaces default preference sections when provided). */
+    children?: React__default.ReactNode;
+    /** Optional close handler (renders a compact dismiss button in the header). */
+    onClose?: () => void;
+    /** Optional badge shown next to the title (e.g. "Chat" / "Agent"). */
+    modeBadge?: string;
+    className?: string;
+    'data-testid'?: string;
+}
+/**
+ * Canonical responsive Composer Settings popover for Desktop, Web Panel, and Mobile.
+ * Uses equal-width CSS grid segmented controls, viewport-safe width clamping (375px+),
+ * and strictly `--imp-ws-*` semantic tokens so elements never wrap or misalign on narrow screens.
+ */
+declare const WorkspaceComposerSettingsPopover: React__default.FC<WorkspaceComposerSettingsPopoverProps>;
+
 interface WorkspaceComposerIslandProps {
     value: string;
     onChange: (value: string) => void;
@@ -762,8 +786,8 @@ interface WorkspaceComposerIslandProps {
      * opens the responsive, viewport-safe popover directly above the composer box.
      */
     settingsPreferences?: WorkspaceComposerSettingsPreferences;
-    /** Extra scenario actions rendered at the bottom of the built-in settings popover. */
-    settingsExtraSlot?: React__default.ReactNode;
+    /** Extra scenario actions rendered at the bottom of the built-in settings popover. Supports a render prop receiving `{ close }`. */
+    settingsExtraSlot?: WorkspaceComposerSettingsExtraSlot;
     /** Full custom body rendered inside the built-in settings popover shell. */
     settingsContent?: React__default.ReactNode;
     /** Optional mode badge shown in the built-in settings popover header (e.g. "Chat" / "Agent"). */
@@ -816,27 +840,6 @@ declare function resampleVoiceBands(bands: readonly number[] | undefined, barCou
  */
 declare const WorkspaceVoiceEqualizer: React__default.FC<WorkspaceVoiceEqualizerProps>;
 
-interface WorkspaceComposerSettingsPopoverProps {
-    /** Structured composer preferences (Send shortcut, Voice dictation, TTS replies, Voice speed). */
-    preferences?: WorkspaceComposerSettingsPreferences;
-    /** Optional scenario-specific extra actions rendered below a subtle divider. */
-    extraSlot?: React__default.ReactNode;
-    /** Optional full custom content (replaces default preference sections when provided). */
-    children?: React__default.ReactNode;
-    /** Optional close handler (renders a compact dismiss button in the header). */
-    onClose?: () => void;
-    /** Optional badge shown next to the title (e.g. "Chat" / "Agent"). */
-    modeBadge?: string;
-    className?: string;
-    'data-testid'?: string;
-}
-/**
- * Canonical responsive Composer Settings popover for Desktop, Web Panel, and Mobile.
- * Uses equal-width CSS grid segmented controls, viewport-safe width clamping (375px+),
- * and strictly `--imp-ws-*` semantic tokens so elements never wrap or misalign on narrow screens.
- */
-declare const WorkspaceComposerSettingsPopover: React__default.FC<WorkspaceComposerSettingsPopoverProps>;
-
 interface WorkspaceRightDrawerProps {
     title?: React__default.ReactNode;
     headerActions?: React__default.ReactNode;
@@ -872,6 +875,8 @@ interface WorkspaceModalProps {
     description?: React__default.ReactNode;
     closeLabel?: string;
     size?: 'sm' | 'md' | 'lg';
+    /** Render into `document.body` via React portal (default: true in browser environments). */
+    portal?: boolean;
     children: React__default.ReactNode;
     footer?: React__default.ReactNode;
     className?: string;
@@ -1240,4 +1245,4 @@ interface WorkspaceSecurityCenterProps extends Omit<WorkspaceRailPopoverProps, '
  */
 declare const WorkspaceSecurityCenter: React__default.FC<WorkspaceSecurityCenterProps>;
 
-export { DEFAULT_WORKSPACE_MODELS, DEFAULT_WORKSPACE_MODES, type StartWorkspacePointerDragOptions, type UseWorkspaceHoverPopoverOptions, WORKSPACE_PROJECT_SUBGROUP_ORDER, WORKSPACE_SECTION_ORDER, type WorkspaceAccessMember, WorkspaceActivityPulseIcon, type WorkspaceAddExistingItem, WorkspaceAddToProjectModal, type WorkspaceAddToProjectModalProps, WorkspaceAgentIcon, type WorkspaceAgentLocality, WorkspaceAttentionIcon, WorkspaceAutomationIcon, WorkspaceBellIcon, WorkspaceBoardIcon, type WorkspaceBreadcrumbItem, WorkspaceCacheIcon, WorkspaceChatIcon, WorkspaceChatOutline, type WorkspaceChatOutlineProps, WorkspaceChatThread, type WorkspaceChatThreadProps, WorkspaceChevronDownIcon, WorkspaceChevronRightIcon, WorkspaceChevronUpIcon, WorkspaceClockIcon, WorkspaceCloseIcon, WorkspaceCloudIcon, WorkspaceCoinIcon, type WorkspaceComposerGlowBehavior, type WorkspaceComposerGlowVariant, WorkspaceComposerIsland, type WorkspaceComposerIslandProps, type WorkspaceComposerSendShortcut, type WorkspaceComposerSettingsLabels, WorkspaceComposerSettingsPopover, type WorkspaceComposerSettingsPopoverProps, type WorkspaceComposerSettingsPreferences, type WorkspaceComposerTtsMode, type WorkspaceComposerVoiceLabels, type WorkspaceComposerVoiceState, type WorkspaceDropPosition, WorkspaceErrorTriangleIcon, type WorkspaceExistingItem, WorkspaceFolderIcon, WorkspaceFolderOpenIcon, WorkspaceHomeIcon, type WorkspaceHoverPopoverController, type WorkspaceIconProps, type WorkspaceItemKind, WorkspaceItemRow, type WorkspaceItemRowProps, type WorkspaceItemStatus, WorkspaceLeftTopBar, type WorkspaceLeftTopBarProps, WorkspaceLoaderIcon, WorkspaceMarketplaceIcon, WorkspaceMessage, type WorkspaceMessageProps, type WorkspaceMetricIconKind, type WorkspaceMetricRow, WorkspaceMicIcon, WorkspaceModal, type WorkspaceModalProps, type WorkspaceModeOption, type WorkspaceModelOption, WorkspaceMonitorIcon, WorkspaceOrchestraIcon, WorkspaceOutlineIcon, type WorkspaceOutlineItem, WorkspacePinIcon, WorkspacePlusIcon, type WorkspacePointerDragItem, type WorkspacePointerDropResult, WorkspacePopoverAction, type WorkspacePopoverActionProps, WorkspacePopoverActions, WorkspacePopoverDivider, WorkspacePopoverHeader, type WorkspacePopoverHeaderProps, WorkspacePopoverMeta, WorkspacePopoverMetaRow, WorkspaceProjectAccessPopover, type WorkspaceProjectAccessPopoverProps, type WorkspaceProjectEnvironment, WorkspaceProjectRow, type WorkspaceProjectRowProps, WorkspaceRail, WorkspaceRailAvatar, type WorkspaceRailAvatarProps, type WorkspaceRailBadgeTone, WorkspaceRailButton, type WorkspaceRailButtonProps, WorkspaceRailByoButton, type WorkspaceRailByoButtonProps, WorkspaceRailCredits, type WorkspaceRailCreditsProps, WorkspaceRailDivider, type WorkspaceRailMotion, WorkspaceRailPopover, type WorkspaceRailPopoverPosition, type WorkspaceRailPopoverProps, type WorkspaceRailPopoverSize, type WorkspaceRailPopoverVariant, type WorkspaceRailProps, WorkspaceReturnIcon, WorkspaceRightDrawer, type WorkspaceRightDrawerProps, WorkspaceRightDrawerToggleIcon, WorkspaceSearchIcon, type WorkspaceSearchItem, WorkspaceSearchModal, type WorkspaceSearchModalProps, type WorkspaceSearchResult, type WorkspaceSectionId, type WorkspaceSecurityAlert, WorkspaceSecurityCenter, type WorkspaceSecurityCenterProps, WorkspaceSendIcon, WorkspaceSettingsIcon, WorkspaceShareIcon, type WorkspaceShareRole, WorkspaceShell, type WorkspaceShellProps, WorkspaceShieldIcon, WorkspaceSidebarHeader, type WorkspaceSidebarHeaderProps, WorkspaceSidebarScroll, type WorkspaceSidebarScrollProps, WorkspaceSidebarSection, type WorkspaceSidebarSectionProps, WorkspaceSidebarToggleIcon, WorkspaceSpaceIcon, WorkspaceSpentControl, type WorkspaceSpentControlProps, WorkspaceStageBody, type WorkspaceStageBodyProps, WorkspaceStepsIcon, WorkspaceStopIcon, WorkspaceStoppedCircleIcon, WorkspaceSubgroupHeader, type WorkspaceSubgroupHeaderProps, WorkspaceSummaryCard, type WorkspaceSummaryCardProps, WorkspaceSummaryMetrics, type WorkspaceSummaryMetricsProps, WorkspaceSummarySection, type WorkspaceSummarySectionProps, type WorkspaceTandemAgent, type WorkspaceTandemConfig, WorkspaceTandemIcon, WorkspaceTandemPopover, type WorkspaceTandemPopoverProps, WorkspaceTokensInIcon, WorkspaceTokensOutIcon, type WorkspaceTopNavTab, WorkspaceTopbar, type WorkspaceTopbarProps, WorkspaceTopbarSpent, type WorkspaceTopbarSpentProps, WorkspaceTrashIcon, type WorkspaceUsageMetricLabels, type WorkspaceUsageMetrics, WorkspaceUsersIcon, WorkspaceVoiceEqualizer, type WorkspaceVoiceEqualizerProps, WorkspaceVolumeIcon, WorkspaceVolumeOffIcon, buildWorkspaceMetricRows, renderItemKindIcon, renderMetricIcon, renderProjectEnvironmentIcon, renderSectionIcon, resampleVoiceBands, startWorkspacePointerDrag, useWorkspaceHoverPopover };
+export { DEFAULT_WORKSPACE_MODELS, DEFAULT_WORKSPACE_MODES, type StartWorkspacePointerDragOptions, type UseWorkspaceHoverPopoverOptions, WORKSPACE_PROJECT_SUBGROUP_ORDER, WORKSPACE_SECTION_ORDER, type WorkspaceAccessMember, WorkspaceActivityPulseIcon, type WorkspaceAddExistingItem, WorkspaceAddToProjectModal, type WorkspaceAddToProjectModalProps, WorkspaceAgentIcon, type WorkspaceAgentLocality, WorkspaceAttentionIcon, WorkspaceAutomationIcon, WorkspaceBellIcon, WorkspaceBoardIcon, type WorkspaceBreadcrumbItem, WorkspaceCacheIcon, WorkspaceChatIcon, WorkspaceChatOutline, type WorkspaceChatOutlineProps, WorkspaceChatThread, type WorkspaceChatThreadProps, WorkspaceChevronDownIcon, WorkspaceChevronRightIcon, WorkspaceChevronUpIcon, WorkspaceClockIcon, WorkspaceCloseIcon, WorkspaceCloudIcon, WorkspaceCoinIcon, type WorkspaceComposerGlowBehavior, type WorkspaceComposerGlowVariant, WorkspaceComposerIsland, type WorkspaceComposerIslandProps, type WorkspaceComposerSendShortcut, type WorkspaceComposerSettingsExtraSlot, type WorkspaceComposerSettingsLabels, WorkspaceComposerSettingsPopover, type WorkspaceComposerSettingsPopoverProps, type WorkspaceComposerSettingsPreferences, type WorkspaceComposerTtsMode, type WorkspaceComposerVoiceLabels, type WorkspaceComposerVoiceState, type WorkspaceDropPosition, WorkspaceErrorTriangleIcon, type WorkspaceExistingItem, WorkspaceFolderIcon, WorkspaceFolderOpenIcon, WorkspaceHomeIcon, type WorkspaceHoverPopoverController, type WorkspaceIconProps, type WorkspaceItemKind, WorkspaceItemRow, type WorkspaceItemRowProps, type WorkspaceItemStatus, WorkspaceLeftTopBar, type WorkspaceLeftTopBarProps, WorkspaceLoaderIcon, WorkspaceMarketplaceIcon, WorkspaceMessage, type WorkspaceMessageProps, type WorkspaceMetricIconKind, type WorkspaceMetricRow, WorkspaceMicIcon, WorkspaceModal, type WorkspaceModalProps, type WorkspaceModeOption, type WorkspaceModelOption, WorkspaceMonitorIcon, WorkspaceOrchestraIcon, WorkspaceOutlineIcon, type WorkspaceOutlineItem, WorkspacePinIcon, WorkspacePlusIcon, type WorkspacePointerDragItem, type WorkspacePointerDropResult, WorkspacePopoverAction, type WorkspacePopoverActionProps, WorkspacePopoverActions, WorkspacePopoverDivider, WorkspacePopoverHeader, type WorkspacePopoverHeaderProps, WorkspacePopoverMeta, WorkspacePopoverMetaRow, WorkspaceProjectAccessPopover, type WorkspaceProjectAccessPopoverProps, type WorkspaceProjectEnvironment, WorkspaceProjectRow, type WorkspaceProjectRowProps, WorkspaceRail, WorkspaceRailAvatar, type WorkspaceRailAvatarProps, type WorkspaceRailBadgeTone, WorkspaceRailButton, type WorkspaceRailButtonProps, WorkspaceRailByoButton, type WorkspaceRailByoButtonProps, WorkspaceRailCredits, type WorkspaceRailCreditsProps, WorkspaceRailDivider, type WorkspaceRailMotion, WorkspaceRailPopover, type WorkspaceRailPopoverPosition, type WorkspaceRailPopoverProps, type WorkspaceRailPopoverSize, type WorkspaceRailPopoverVariant, type WorkspaceRailProps, WorkspaceReturnIcon, WorkspaceRightDrawer, type WorkspaceRightDrawerProps, WorkspaceRightDrawerToggleIcon, WorkspaceSearchIcon, type WorkspaceSearchItem, WorkspaceSearchModal, type WorkspaceSearchModalProps, type WorkspaceSearchResult, type WorkspaceSectionId, type WorkspaceSecurityAlert, WorkspaceSecurityCenter, type WorkspaceSecurityCenterProps, WorkspaceSendIcon, WorkspaceSettingsIcon, WorkspaceShareIcon, type WorkspaceShareRole, WorkspaceShell, type WorkspaceShellProps, WorkspaceShieldIcon, WorkspaceSidebarHeader, type WorkspaceSidebarHeaderProps, WorkspaceSidebarScroll, type WorkspaceSidebarScrollProps, WorkspaceSidebarSection, type WorkspaceSidebarSectionProps, WorkspaceSidebarToggleIcon, WorkspaceSpaceIcon, WorkspaceSpentControl, type WorkspaceSpentControlProps, WorkspaceStageBody, type WorkspaceStageBodyProps, WorkspaceStepsIcon, WorkspaceStopIcon, WorkspaceStoppedCircleIcon, WorkspaceSubgroupHeader, type WorkspaceSubgroupHeaderProps, WorkspaceSummaryCard, type WorkspaceSummaryCardProps, WorkspaceSummaryMetrics, type WorkspaceSummaryMetricsProps, WorkspaceSummarySection, type WorkspaceSummarySectionProps, type WorkspaceTandemAgent, type WorkspaceTandemConfig, WorkspaceTandemIcon, WorkspaceTandemPopover, type WorkspaceTandemPopoverProps, WorkspaceTokensInIcon, WorkspaceTokensOutIcon, type WorkspaceTopNavTab, WorkspaceTopbar, type WorkspaceTopbarProps, WorkspaceTopbarSpent, type WorkspaceTopbarSpentProps, WorkspaceTrashIcon, type WorkspaceUsageMetricLabels, type WorkspaceUsageMetrics, WorkspaceUsersIcon, WorkspaceVoiceEqualizer, type WorkspaceVoiceEqualizerProps, WorkspaceVolumeIcon, WorkspaceVolumeOffIcon, buildWorkspaceMetricRows, renderItemKindIcon, renderMetricIcon, renderProjectEnvironmentIcon, renderSectionIcon, resampleVoiceBands, startWorkspacePointerDrag, useWorkspaceHoverPopover };

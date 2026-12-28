@@ -272,6 +272,9 @@ describe('Canonical Adaptive ChatFeed (Panel / Desktop / iOS)', () => {
     expect(css).toMatch(/\.imp-chat-item\s*\{[^}]*max-width:\s*100%/);
     expect(css).toMatch(/overflow-wrap:\s*anywhere/);
     expect(css).toMatch(/safe-area-inset-bottom/);
+    expect(css).toMatch(/scroll-padding-top:\s*var\(--imp-chat-inset-top/);
+    expect(css).toMatch(/scroll-padding-bottom:\s*var\(--imp-chat-inset-bottom/);
+    expect(css).toMatch(/--imp-chat-jump-bottom/);
     // Zero raw hex or rgb colors in chat-feed.css
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/\brgba?\(/);

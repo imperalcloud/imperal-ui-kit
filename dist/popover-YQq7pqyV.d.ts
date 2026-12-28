@@ -328,10 +328,15 @@ interface ChatFeedProps {
  */
 declare const ChatFeed: React__default.FC<ChatFeedProps>;
 
+/**
+ * Close every currently open exclusive popover across the app (e.g. when a host action
+ * inside `settingsExtraSlot` opens a modal, or when a `WorkspaceModal` mounts).
+ */
+declare function closeAllPopovers(): void;
 declare function useExclusivePopover(name: string, open: boolean, close: () => void, rootRef: RefObject<HTMLElement | null> | Array<RefObject<HTMLElement | null>>, 
 /** false: the popover keeps its own outside-click/keys (e.g. the Start launcher) and only joins the one-at-a-time rule */
 opts?: {
     outside?: boolean;
 }): void;
 
-export { type ActivityGroupEntry as A, DEFAULT_USER_RADIUS as B, type ChatAttachmentChipItem as C, DEFAULT_ASSISTANT_RADIUS as D, FunctionCallRow as E, type FunctionCallDetails as F, GuideDialogueMessage as G, extractToolPreview as H, type UnifiedFunctionCall as U, ChatAttachmentChips as a, type ChatAttachmentChipsProps as b, ChatAutomationCard as c, type ChatAutomationCardProps as d, type ChatAutomationStatus as e, ChatFeed as f, type ChatFeedDensity as g, type ChatFeedItem as h, ChatFeedItemWrapper as i, type ChatFeedItemWrapperProps as j, type ChatFeedLayout as k, type ChatFeedProps as l, ChatFeedSkeleton as m, type ChatFeedSkeletonProps as n, ChatMessageMetaBar as o, type ChatMessageMetaBarProps as p, type ChatMessageSurface as q, ChatStreamingIndicator as r, type ChatStreamingIndicatorProps as s, ChatSystemMessage as t, type ChatSystemMessageProps as u, formatChatSurfaceLabel as v, useExclusivePopover as w, AgentActivityGroup as x, ChatBubble as y, type ChatBubbleProps as z };
+export { type ActivityGroupEntry as A, type ChatBubbleProps as B, type ChatAttachmentChipItem as C, DEFAULT_ASSISTANT_RADIUS as D, DEFAULT_USER_RADIUS as E, type FunctionCallDetails as F, FunctionCallRow as G, GuideDialogueMessage as H, extractToolPreview as I, type UnifiedFunctionCall as U, ChatAttachmentChips as a, type ChatAttachmentChipsProps as b, ChatAutomationCard as c, type ChatAutomationCardProps as d, type ChatAutomationStatus as e, ChatFeed as f, type ChatFeedDensity as g, type ChatFeedItem as h, ChatFeedItemWrapper as i, type ChatFeedItemWrapperProps as j, type ChatFeedLayout as k, type ChatFeedProps as l, ChatFeedSkeleton as m, type ChatFeedSkeletonProps as n, ChatMessageMetaBar as o, type ChatMessageMetaBarProps as p, type ChatMessageSurface as q, ChatStreamingIndicator as r, type ChatStreamingIndicatorProps as s, ChatSystemMessage as t, type ChatSystemMessageProps as u, closeAllPopovers as v, formatChatSurfaceLabel as w, useExclusivePopover as x, AgentActivityGroup as y, ChatBubble as z };

@@ -5,6 +5,8 @@ import {
   formatVoiceSpeed,
   normalizeVoiceSpeed,
 } from '../parts/features/mobile/mobileVoice';
+import { closeAllPopovers } from '../parts/lib/popover';
+import { useWorkspaceLocale, wsPick } from './i18n';
 import {
   WorkspaceCloseIcon,
   WorkspaceMicIcon,
@@ -17,11 +19,15 @@ import type {
   WorkspaceComposerTtsMode,
 } from './types';
 
+export type WorkspaceComposerSettingsExtraSlot =
+  | React.ReactNode
+  | ((helpers: { close: () => void }) => React.ReactNode);
+
 export interface WorkspaceComposerSettingsPopoverProps {
   /** Structured composer preferences (Send shortcut, Voice dictation, TTS replies, Voice speed). */
   preferences?: WorkspaceComposerSettingsPreferences;
-  /** Optional scenario-specific extra actions rendered below a subtle divider. */
-  extraSlot?: React.ReactNode;
+  /** Optional scenario-specific extra actions rendered below a subtle divider. Supports a render prop receiving `{ close }`. */
+  extraSlot?: WorkspaceComposerSettingsExtraSlot;
   /** Optional full custom content (replaces default preference sections when provided). */
   children?: React.ReactNode;
   /** Optional close handler (renders a compact dismiss button in the header). */
@@ -51,8 +57,30 @@ export const WorkspaceComposerSettingsPopover: React.FC<WorkspaceComposerSetting
   className,
   'data-testid': testId = 'workspace-composer-settings-popover',
 }) => {
+  const locale = useWorkspaceLocale();
   const labels = preferences?.labels;
   const modKey = isMacPlatform() ? '⌘↵' : 'Ctrl+↵';
+
+  const resolvedTitle = labels?.title ?? wsPick(locale, 'Composer settings', 'Настройки ввода');
+  const resolvedClose = labels?.close ?? wsPick(locale, 'Close settings', 'Закрыть настройки');
+  const resolvedSendShortcut = labels?.sendShortcut ?? wsPick(locale, 'Send shortcut', 'Отправка сообщения');
+  const resolvedEnterSub = labels?.enterSub ?? wsPick(locale, 'Shift+↵ newline', 'Shift+↵ перенос');
+  const resolvedModEnterSub = labels?.modEnterSub ?? wsPick(locale, '↵ newline', '↵ перенос');
+  const resolvedVoiceDictation = labels?.voiceDictation ?? wsPick(locale, 'Voice dictation', 'Голосовой ввод');
+  const resolvedInsertToDraft = labels?.insertToDraft ?? wsPick(locale, 'Insert to draft', 'В черновик');
+  const resolvedSendImmediately = labels?.sendImmediately ?? wsPick(locale, 'Send immediately', 'Сразу отправлять');
+  const resolvedVoiceReplies = labels?.voiceReplies ?? wsPick(locale, 'Voice replies (TTS)', 'Голосовые ответы (TTS)');
+  const resolvedTtsOff = labels?.ttsOff ?? wsPick(locale, 'Off', 'Выкл');
+  const resolvedTtsOnVoice = labels?.ttsOnVoice ?? wsPick(locale, 'On voice', 'На голос');
+  const resolvedTtsAlways = labels?.ttsAlways ?? wsPick(locale, 'Always', 'Всегда');
+  const resolvedVoiceSpeed = labels?.voiceSpeed ?? wsPick(locale, 'Voice speed', 'Скорость речи');
+
+  const handleExtraClose = () => {
+    onClose?.();
+    closeAllPopovers();
+  };
+  const resolvedExtraSlot =
+    typeof extraSlot === 'function' ? extraSlot({ close: handleExtraClose }) : extraSlot;
 
   const speedOptions =
     preferences?.speedOptions && preferences.speedOptions.length > 0
@@ -78,21 +106,21 @@ export const WorkspaceComposerSettingsPopover: React.FC<WorkspaceComposerSetting
   return (
     <div
       role="dialog"
-      aria-label={labels?.title ?? 'Composer settings'}
+      aria-label={resolvedTitle}
       data-testid={testId}
       className={['imp-ws-settings-popover', className ?? ''].filter(Boolean).join(' ')}
     >
       <div className="imp-ws-settings-header">
         <div className="imp-ws-settings-title-wrap">
-          <span className="imp-ws-settings-title">{labels?.title ?? 'Composer settings'}</span>
+          <span className="imp-ws-settings-title">{resolvedTitle}</span>
           {modeBadge ? <span className="imp-ws-settings-badge">{modeBadge}</span> : null}
         </div>
         {onClose ? (
           <button
             type="button"
             className="imp-ws-settings-close"
-            aria-label={labels?.close ?? 'Close settings'}
-            title={labels?.close ?? 'Close settings'}
+            aria-label={resolvedClose}
+            title={resolvedClose}
             onClick={onClose}
             data-testid={`${testId}-close`}
           >
@@ -108,13 +136,13 @@ export const WorkspaceComposerSettingsPopover: React.FC<WorkspaceComposerSetting
               <div className="imp-ws-settings-section">
                 <span className="imp-ws-settings-label">
                   <WorkspaceReturnIcon size={12} />
-                  <span>{labels?.sendShortcut ?? 'Send shortcut'}</span>
+                  <span>{resolvedSendShortcut}</span>
                 </span>
-                <div className="imp-ws-seg imp-ws-seg--2" role="radiogroup" aria-label={labels?.sendShortcut ?? 'Send shortcut'}>
+                <div className="imp-ws-seg imp-ws-seg--2" role="radiogroup" aria-label={resolvedSendShortcut}>
                   {(
                     [
-                      ['enter', 'Enter', labels?.enterSub ?? 'Shift+↵ newline'],
-                      ['mod_enter', modKey, labels?.modEnterSub ?? '↵ newline'],
+                      ['enter', 'Enter', resolvedEnterSub],
+                      ['mod_enter', modKey, resolvedModEnterSub],
                     ] as const
                   ).map(([val, title, sub]) => {
                     const active = (preferences.sendShortcut ?? 'enter') === val;
@@ -143,13 +171,13 @@ export const WorkspaceComposerSettingsPopover: React.FC<WorkspaceComposerSetting
               <div className="imp-ws-settings-section">
                 <span className="imp-ws-settings-label">
                   <WorkspaceMicIcon size={12} />
-                  <span>{labels?.voiceDictation ?? 'Voice dictation'}</span>
+                  <span>{resolvedVoiceDictation}</span>
                 </span>
-                <div className="imp-ws-seg imp-ws-seg--2" role="radiogroup" aria-label={labels?.voiceDictation ?? 'Voice dictation'}>
+                <div className="imp-ws-seg imp-ws-seg--2" role="radiogroup" aria-label={resolvedVoiceDictation}>
                   {(
                     [
-                      [false, labels?.insertToDraft ?? 'Insert to draft'],
-                      [true, labels?.sendImmediately ?? 'Send immediately'],
+                      [false, resolvedInsertToDraft],
+                      [true, resolvedSendImmediately],
                     ] as const
                   ).map(([auto, label]) => {
                     const active = Boolean(preferences.voiceAutoSend) === auto;
@@ -179,14 +207,14 @@ export const WorkspaceComposerSettingsPopover: React.FC<WorkspaceComposerSetting
                   ) : (
                     <WorkspaceVolumeIcon size={12} />
                   )}
-                  <span>{labels?.voiceReplies ?? 'Voice replies (TTS)'}</span>
+                  <span>{resolvedVoiceReplies}</span>
                 </span>
-                <div className="imp-ws-seg imp-ws-seg--3" role="radiogroup" aria-label={labels?.voiceReplies ?? 'Voice replies (TTS)'}>
+                <div className="imp-ws-seg imp-ws-seg--3" role="radiogroup" aria-label={resolvedVoiceReplies}>
                   {(
                     [
-                      ['off', labels?.ttsOff ?? 'Off'],
-                      ['when_spoken', labels?.ttsOnVoice ?? 'On voice'],
-                      ['always', labels?.ttsAlways ?? 'Always'],
+                      ['off', resolvedTtsOff],
+                      ['when_spoken', resolvedTtsOnVoice],
+                      ['always', resolvedTtsAlways],
                     ] as const
                   ).map(([val, label]) => {
                     const active = (normalizedTtsMode ?? 'off') === val;
@@ -212,14 +240,14 @@ export const WorkspaceComposerSettingsPopover: React.FC<WorkspaceComposerSetting
               <div className="imp-ws-settings-section">
                 <div className="imp-ws-settings-label-row">
                   <span className="imp-ws-settings-label">
-                    <span>{labels?.voiceSpeed ?? 'Voice speed'}</span>
+                    <span>{resolvedVoiceSpeed}</span>
                   </span>
                   <span className="imp-ws-settings-value">{formatVoiceSpeed(activeSpeed)}</span>
                 </div>
                 <div
                   className="imp-ws-seg imp-ws-seg--5"
                   role="radiogroup"
-                  aria-label={labels?.voiceSpeed ?? 'Voice speed'}
+                  aria-label={resolvedVoiceSpeed}
                 >
                   {speedOptions.map((spd) => {
                     const active = activeSpeed === spd;
@@ -245,7 +273,7 @@ export const WorkspaceComposerSettingsPopover: React.FC<WorkspaceComposerSetting
           </>
         )}
 
-        {extraSlot ? <div className="imp-ws-settings-extra">{extraSlot}</div> : null}
+        {resolvedExtraSlot ? <div className="imp-ws-settings-extra">{resolvedExtraSlot}</div> : null}
       </div>
     </div>
   );

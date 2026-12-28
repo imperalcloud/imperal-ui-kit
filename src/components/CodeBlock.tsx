@@ -1,9 +1,24 @@
 'use client';
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import { useImperalUI } from '../ImperalUIProvider';
 
-interface Props {
+export interface CodeBlockLabels {
+  plainText?: string;
+  wrap?: string;
+  wrapTitle?: string;
+  copy?: string;
+  copied?: string;
+  copyTitle?: string;
+  pin?: string;
+  pinned?: string;
+  pinTitle?: string;
+  unpinTitle?: string;
+}
+
+export interface CodeBlockProps {
   language?: string;
   filename?: string;
+  labels?: CodeBlockLabels;
   children: string;
 }
 
@@ -111,14 +126,31 @@ function fallbackCopy(text: string) {
   }
 }
 
-export default function CodeBlock({ language, filename, children }: Props) {
+export default function CodeBlock({ language, filename, labels, children }: CodeBlockProps) {
+  const { locale } = useImperalUI();
+  const isRu = locale.toLowerCase().startsWith('ru');
   const [wrapped, setWrapped] = useState(false);
   const [copied, setCopied] = useState(false);
   const [pinned, setPinned] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
-  const langLabel = useMemo(() => formatLangLabel(language), [language]);
+  const wrapText = labels?.wrap ?? (isRu ? 'Перенос' : 'Wrap');
+  const wrapTitle = labels?.wrapTitle ?? (isRu ? 'Перенос строк' : 'Toggle word wrap');
+  const copyText = labels?.copy ?? (isRu ? 'Копировать' : 'Copy');
+  const copiedText = labels?.copied ?? (isRu ? 'Скопировано' : 'Copied');
+  const copyTitle = labels?.copyTitle ?? (isRu ? 'Скопировать код' : 'Copy code');
+  const pinText = labels?.pin ?? (isRu ? 'Закрепить' : 'Pin');
+  const pinnedText = labels?.pinned ?? (isRu ? 'Закреплено' : 'Pinned');
+  const pinTitle = labels?.pinTitle ?? (isRu ? 'Закрепить блок кода' : 'Pin code block');
+  const unpinTitle = labels?.unpinTitle ?? (isRu ? 'Открепить блок кода' : 'Unpin code block');
+
+  const langLabel = useMemo(() => {
+    if (!language || !language.trim()) {
+      return labels?.plainText ?? (isRu ? 'Текст' : 'Plain text');
+    }
+    return formatLangLabel(language);
+  }, [language, labels?.plainText, isRu]);
   const tokens = useMemo(() => tokenizeNotionCode(children, language || ''), [children, language]);
 
   useEffect(() => {
@@ -203,22 +235,22 @@ export default function CodeBlock({ language, filename, children }: Props) {
             <button
               type="button"
               className={`chatCodeBtn${wrapped ? ' isActive' : ''}`}
-              title="Перенос строк"
-              aria-label="Перенос строк"
+              title={wrapTitle}
+              aria-label={wrapTitle}
               aria-pressed={wrapped}
               onClick={handleWrap}
             >
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M3 6h18M3 12h14a3 3 0 0 1 0 6h-4m0 0l2.5-2.5M13 18l2.5 2.5M3 18h5" />
               </svg>
-              <span>Wrap</span>
+              <span>{wrapText}</span>
             </button>
 
             <button
               type="button"
               className={`chatCodeBtn${copied ? ' copied' : ''}`}
-              title="Скопировать код"
-              aria-label="Скопировать код"
+              title={copyTitle}
+              aria-label={copyTitle}
               onClick={handleCopy}
             >
               {copied ? (
@@ -230,14 +262,14 @@ export default function CodeBlock({ language, filename, children }: Props) {
                   <path d="M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1ZM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
                 </svg>
               )}
-              <span>{copied ? 'Copied' : 'Copy'}</span>
+              <span>{copied ? copiedText : copyText}</span>
             </button>
 
             <button
               type="button"
               className={`chatBlockPinBtn${pinned ? ' isPinned' : ''}`}
-              title={pinned ? 'Открепить блок кода' : 'Закрепить блок кода'}
-              aria-label={pinned ? 'Открепить блок кода' : 'Закрепить блок кода'}
+              title={pinned ? unpinTitle : pinTitle}
+              aria-label={pinned ? unpinTitle : pinTitle}
               aria-pressed={pinned}
               onClick={handlePin}
             >
@@ -245,7 +277,7 @@ export default function CodeBlock({ language, filename, children }: Props) {
                 <path d="M12 17v5" />
                 <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
               </svg>
-              <span>{pinned ? 'Pinned' : 'Pin'}</span>
+              <span>{pinned ? pinnedText : pinText}</span>
             </button>
           </div>
         </div>

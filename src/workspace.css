@@ -1598,8 +1598,10 @@ body.imp-ws-dragging {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-top: calc(var(--imp-ws-topbar-h, 54px) + 18px);
-  padding-bottom: 180px;
+  padding-top: var(--imp-chat-inset-top, calc(var(--imp-ws-topbar-h, 54px) + 18px));
+  padding-bottom: var(--imp-chat-inset-bottom, 180px);
+  scroll-padding-top: var(--imp-chat-inset-top, calc(var(--imp-ws-topbar-h, 54px) + 18px));
+  scroll-padding-bottom: var(--imp-chat-inset-bottom, 180px);
 }
 
 .imp-ws-chat-thread {
@@ -3049,7 +3051,7 @@ body.imp-ws-dragging {
 .imp-ws-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: 120;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5284,4 +5286,42 @@ body.imp-ws-dragging {
   .imp-ws-seg-btn--stacked {
     min-height: 44px;
   }
+}
+
+/* ─── Light Theme ([data-theme="light"]) Surface Definition & Contrast ────── */
+
+[data-theme="light"] .imp-ws-modal,
+[data-theme="light"] .imp-ws-popover,
+[data-theme="light"] .imp-ws-rail-popover,
+[data-theme="light"] .imp-ws-pair-popover,
+[data-theme="light"] .imp-ws-spent-popover {
+  border: 1px solid var(--imp-ws-border-dialog);
+}
+
+[data-theme="light"] .imp-ws-composer-box::before {
+  border: 1px solid var(--imp-ws-border-panel);
+}
+
+[data-theme="light"] .imp-ws-input,
+[data-theme="light"] .imp-ws-pair-search-wrap,
+[data-theme="light"] .imp-ws-pair-textarea,
+[data-theme="light"] .imp-ws-edit {
+  border: 1px solid var(--imp-ws-border-input);
+  background: var(--imp-ws-bg-surface);
+}
+
+[data-theme="light"] .imp-ws-input:focus,
+[data-theme="light"] .imp-ws-pair-search-wrap:focus-within,
+[data-theme="light"] .imp-ws-pair-textarea:focus,
+[data-theme="light"] .imp-ws-edit:focus {
+  border-color: var(--imp-ws-accent-line);
+  background: var(--imp-ws-bg-input);
+}
+
+[data-theme="light"] .imp-ws-msg-assistant {
+  color: var(--imp-ws-text-primary);
+}
+
+[data-theme="light"] .imp-ws-msg-user {
+  color: var(--imp-ws-msg-user-ink);
 }

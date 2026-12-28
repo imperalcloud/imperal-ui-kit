@@ -1,4 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { closeAllPopovers } from '../parts/lib/popover';
+import { useWorkspaceLocale, wsPick } from './i18n';
 import {
   WorkspaceAgentIcon,
   WorkspaceAutomationIcon,
@@ -15,7 +18,7 @@ import type {
   WorkspaceSearchItem,
 } from './types';
 
-/* ─── Base Accessible Modal (Escape + Scrim + Focus Restore) ─────────────── */
+/* ─── Base Accessible Modal (Escape + Scrim + Focus Restore + Portal) ────── */
 
 export interface WorkspaceModalProps {
   open: boolean;
@@ -24,6 +27,8 @@ export interface WorkspaceModalProps {
   description?: React.ReactNode;
   closeLabel?: string;
   size?: 'sm' | 'md' | 'lg';
+  /** Render into `document.body` via React portal (default: true in browser environments). */
+  portal?: boolean;
   children: React.ReactNode;
   footer?: React.ReactNode;
   className?: string;
@@ -35,13 +40,16 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
   onClose,
   title,
   description,
-  closeLabel = 'Close dialog',
+  closeLabel,
   size = 'md',
+  portal = true,
   children,
   footer,
   className,
   'data-testid': testId = 'workspace-modal',
 }) => {
+  const locale = useWorkspaceLocale();
+  const resolvedCloseLabel = closeLabel ?? wsPick(locale, 'Close dialog', 'Закрыть окно');
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const titleId = `${testId}-title`;
@@ -49,6 +57,7 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
 
   useEffect(() => {
     if (!open) return;
+    closeAllPopovers();
     previousFocusRef.current = document.activeElement as HTMLElement | null;
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -70,7 +79,7 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
 
   if (!open) return null;
 
-  return (
+  const modalNode = (
     <div
       className="imp-ws-modal-backdrop"
       role="presentation"
@@ -102,8 +111,8 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
           <button
             type="button"
             className="imp-ws-icon-btn"
-            aria-label={closeLabel}
-            title={closeLabel}
+            aria-label={resolvedCloseLabel}
+            title={resolvedCloseLabel}
             onClick={onClose}
             data-testid={`${testId}-close`}
           >
@@ -115,6 +124,11 @@ export const WorkspaceModal: React.FC<WorkspaceModalProps> = ({
       </div>
     </div>
   );
+
+  if (portal && typeof document !== 'undefined' && document.body) {
+    return createPortal(modalNode, document.body);
+  }
+  return modalNode;
 };
 
 /* ─── Workspace Search Modal ─────────────────────────────────────────────── */
@@ -139,19 +153,33 @@ export interface WorkspaceSearchModalProps {
 export const WorkspaceSearchModal: React.FC<WorkspaceSearchModalProps> = ({
   open,
   onClose,
-  title = 'Workspace search',
-  placeholder = 'Search chats, agents, projects, automations, orchestra...',
+  title,
+  placeholder,
   query,
   onQueryChange,
   items,
   onSelectItem,
-  emptyLabel = 'Type to search across your workspace.',
-  noMatchesLabel = 'No matches',
-  closeLabel = 'Close search',
+  emptyLabel,
+  noMatchesLabel,
+  closeLabel,
   children,
   className,
   'data-testid': testId = 'workspace-search-modal',
 }) => {
+  const locale = useWorkspaceLocale();
+  const resolvedTitle = title ?? wsPick(locale, 'Workspace search', 'Поиск по рабочему пространству');
+  const resolvedPlaceholder =
+    placeholder ??
+    wsPick(
+      locale,
+      'Search chats, agents, projects, automations, orchestra...',
+      'Поиск по чатам, агентам, проектам, автоматизациям, оркестрам...',
+    );
+  const resolvedEmptyLabel =
+    emptyLabel ??
+    wsPick(locale, 'Type to search across your workspace.', 'Введите запрос для поиска по рабочему пространству.');
+  const resolvedNoMatchesLabel = noMatchesLabel ?? wsPick(locale, 'No matches', 'Ничего не найдено');
+  const resolvedCloseLabel = closeLabel ?? wsPick(locale, 'Close search', 'Закрыть поиск');
   const [internalQuery, setInternalQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const currentQuery = query !== undefined ? query : internalQuery;
@@ -183,8 +211,8 @@ export const WorkspaceSearchModal: React.FC<WorkspaceSearchModalProps> = ({
     <WorkspaceModal
       open={open}
       onClose={onClose}
-      title={title}
-      closeLabel={closeLabel}
+      title={resolvedTitle}
+      closeLabel={resolvedCloseLabel}
       size="md"
       className={className}
       data-testid={testId}
@@ -198,8 +226,8 @@ export const WorkspaceSearchModal: React.FC<WorkspaceSearchModalProps> = ({
           type="search"
           className="imp-ws-input"
           value={currentQuery}
-          placeholder={placeholder}
-          aria-label={title}
+          placeholder={resolvedPlaceholder}
+          aria-label={resolvedTitle}
           onChange={(e) => setQuery(e.target.value)}
           data-testid={`${testId}-input`}
         />
@@ -208,10 +236,10 @@ export const WorkspaceSearchModal: React.FC<WorkspaceSearchModalProps> = ({
       {children ? (
         children
       ) : items ? (
-        <div className="imp-ws-search-list" role="listbox" aria-label={title} data-testid={`${testId}-list`}>
+        <div className="imp-ws-search-list" role="listbox" aria-label={resolvedTitle} data-testid={`${testId}-list`}>
           {filtered.length === 0 ? (
             <div className="imp-ws-modal-empty" data-testid={`${testId}-empty`}>
-              {currentQuery.trim() ? noMatchesLabel : emptyLabel}
+              {currentQuery.trim() ? resolvedNoMatchesLabel : resolvedEmptyLabel}
             </div>
           ) : (
             filtered.map((item) => (
@@ -284,28 +312,46 @@ export const WorkspaceAddToProjectModal: React.FC<WorkspaceAddToProjectModalProp
   onClose,
   projectName,
   canAddOrchestra = false,
-  orchestraDisabledReason = 'Add an agent to a project first.',
+  orchestraDisabledReason,
   onCreateNew,
   existingItems = [],
   onAssignExisting,
   title,
-  newChatLabel = 'New chat',
-  newAgentLabel = 'New agent',
-  newAutomationLabel = 'New automation',
-  newOrchestraLabel = 'New orchestra',
-  addExistingHeading = 'Add existing',
-  searchPlaceholder = 'Filter by name, type, or project...',
-  noMatchesLabel = 'No matches',
-  noItemsLabel = 'No other items available',
-  unassignedLabel = 'Unassigned',
-  confirmMoveTitle = 'Move to project?',
+  newChatLabel,
+  newAgentLabel,
+  newAutomationLabel,
+  newOrchestraLabel,
+  addExistingHeading,
+  searchPlaceholder,
+  noMatchesLabel,
+  noItemsLabel,
+  unassignedLabel,
+  confirmMoveTitle,
   confirmMoveDescription,
-  moveConfirmLabel = 'Move',
-  backLabel = 'Back',
-  closeLabel = 'Close dialog',
+  moveConfirmLabel,
+  backLabel,
+  closeLabel,
   className,
   'data-testid': testId = 'workspace-add-to-project-modal',
 }) => {
+  const locale = useWorkspaceLocale();
+  const resolvedOrchestraDisabledReason =
+    orchestraDisabledReason ?? wsPick(locale, 'Add an agent to a project first.', 'Сначала добавьте агента в проект.');
+  const resolvedNewChatLabel = newChatLabel ?? wsPick(locale, 'New chat', 'Новый чат');
+  const resolvedNewAgentLabel = newAgentLabel ?? wsPick(locale, 'New agent', 'Новый агент');
+  const resolvedNewAutomationLabel = newAutomationLabel ?? wsPick(locale, 'New automation', 'Новая автоматизация');
+  const resolvedNewOrchestraLabel = newOrchestraLabel ?? wsPick(locale, 'New orchestra', 'Новый оркестр');
+  const resolvedAddExistingHeading = addExistingHeading ?? wsPick(locale, 'Add existing', 'Добавить существующее');
+  const resolvedSearchPlaceholder =
+    searchPlaceholder ??
+    wsPick(locale, 'Filter by name, type, or project...', 'Фильтр по названию, типу или проекту...');
+  const resolvedNoMatchesLabel = noMatchesLabel ?? wsPick(locale, 'No matches', 'Ничего не найдено');
+  const resolvedNoItemsLabel = noItemsLabel ?? wsPick(locale, 'No other items available', 'Нет доступных элементов');
+  const resolvedUnassignedLabel = unassignedLabel ?? wsPick(locale, 'Unassigned', 'Без проекта');
+  const resolvedConfirmMoveTitle = confirmMoveTitle ?? wsPick(locale, 'Move to project?', 'Переместить в проект?');
+  const resolvedMoveConfirmLabel = moveConfirmLabel ?? wsPick(locale, 'Move', 'Переместить');
+  const resolvedBackLabel = backLabel ?? wsPick(locale, 'Back', 'Назад');
+  const resolvedCloseLabel = closeLabel ?? wsPick(locale, 'Close dialog', 'Закрыть окно');
   const [query, setQuery] = useState('');
   const [pendingMove, setPendingMove] = useState<WorkspaceAddExistingItem | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -327,11 +373,11 @@ export const WorkspaceAddToProjectModal: React.FC<WorkspaceAddToProjectModalProp
     const q = query.trim().toLowerCase();
     if (!q) return eligibleItems;
     return eligibleItems.filter((item) => {
-      const source = item.sourceProjectName ?? unassignedLabel;
+      const source = item.sourceProjectName ?? resolvedUnassignedLabel;
       const hay = `${item.name} ${item.kind} ${source}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [eligibleItems, query, unassignedLabel]);
+  }, [eligibleItems, query, resolvedUnassignedLabel]);
 
   const handleSelectExisting = (item: WorkspaceAddExistingItem) => {
     if (item.sourceProjectName) {
@@ -346,14 +392,20 @@ export const WorkspaceAddToProjectModal: React.FC<WorkspaceAddToProjectModalProp
     pendingMove &&
     (confirmMoveDescription
       ? confirmMoveDescription(pendingMove, projectName)
-      : `Move "${pendingMove.name}" from "${pendingMove.sourceProjectName}" to "${projectName}"?`);
+      : wsPick(
+          locale,
+          `Move "${pendingMove.name}" from "${pendingMove.sourceProjectName}" to "${projectName}"?`,
+          `Переместить «${pendingMove.name}» из «${pendingMove.sourceProjectName}» в «${projectName}»?`,
+        ));
+
+  const resolvedTitle = title ?? wsPick(locale, `Add to ${projectName}`, `Добавить в ${projectName}`);
 
   return (
     <WorkspaceModal
       open={open}
       onClose={onClose}
-      title={pendingMove ? confirmMoveTitle : (title ?? `Add to ${projectName}`)}
-      closeLabel={closeLabel}
+      title={pendingMove ? resolvedConfirmMoveTitle : resolvedTitle}
+      closeLabel={resolvedCloseLabel}
       size="md"
       className={className}
       data-testid={testId}
@@ -368,7 +420,7 @@ export const WorkspaceAddToProjectModal: React.FC<WorkspaceAddToProjectModalProp
               onClick={() => setPendingMove(null)}
               data-testid={`${testId}-back`}
             >
-              {backLabel}
+              {resolvedBackLabel}
             </button>
             <button
               type="button"
@@ -380,7 +432,7 @@ export const WorkspaceAddToProjectModal: React.FC<WorkspaceAddToProjectModalProp
               }}
               data-testid={`${testId}-confirm-move`}
             >
-              {moveConfirmLabel}
+              {resolvedMoveConfirmLabel}
             </button>
           </div>
         </div>
@@ -398,7 +450,7 @@ export const WorkspaceAddToProjectModal: React.FC<WorkspaceAddToProjectModalProp
                 data-testid={`${testId}-new-chat`}
               >
                 <WorkspaceChatIcon size={16} />
-                <span>{newChatLabel}</span>
+                <span>{resolvedNewChatLabel}</span>
               </button>
               <button
                 type="button"
@@ -410,7 +462,7 @@ export const WorkspaceAddToProjectModal: React.FC<WorkspaceAddToProjectModalProp
                 data-testid={`${testId}-new-agent`}
               >
                 <WorkspaceAgentIcon size={16} />
-                <span>{newAgentLabel}</span>
+                <span>{resolvedNewAgentLabel}</span>
               </button>
               <button
                 type="button"
@@ -422,13 +474,13 @@ export const WorkspaceAddToProjectModal: React.FC<WorkspaceAddToProjectModalProp
                 data-testid={`${testId}-new-automation`}
               >
                 <WorkspaceAutomationIcon size={16} />
-                <span>{newAutomationLabel}</span>
+                <span>{resolvedNewAutomationLabel}</span>
               </button>
               <button
                 type="button"
                 className="imp-ws-choice-btn"
                 disabled={!canAddOrchestra}
-                title={!canAddOrchestra ? orchestraDisabledReason : undefined}
+                title={!canAddOrchestra ? resolvedOrchestraDisabledReason : undefined}
                 aria-describedby={!canAddOrchestra ? `${testId}-orchestra-hint` : undefined}
                 onClick={() => {
                   if (!canAddOrchestra) return;
@@ -438,18 +490,18 @@ export const WorkspaceAddToProjectModal: React.FC<WorkspaceAddToProjectModalProp
                 data-testid={`${testId}-new-orchestra`}
               >
                 <WorkspaceOrchestraIcon size={16} />
-                <span>{newOrchestraLabel}</span>
+                <span>{resolvedNewOrchestraLabel}</span>
               </button>
             </div>
           ) : null}
 
           {onCreateNew && !canAddOrchestra ? (
             <p id={`${testId}-orchestra-hint`} className="imp-ws-choice-hint" data-testid={`${testId}-orchestra-hint`}>
-              {orchestraDisabledReason}
+              {resolvedOrchestraDisabledReason}
             </p>
           ) : null}
 
-          <div className="imp-ws-modal-caption">{addExistingHeading}</div>
+          <div className="imp-ws-modal-caption">{resolvedAddExistingHeading}</div>
 
           <div className="imp-ws-search-input-wrap">
             <span className="imp-ws-search-input-icon" aria-hidden="true">
@@ -460,21 +512,21 @@ export const WorkspaceAddToProjectModal: React.FC<WorkspaceAddToProjectModalProp
               type="search"
               className="imp-ws-input"
               value={query}
-              placeholder={searchPlaceholder}
-              aria-label={addExistingHeading}
+              placeholder={resolvedSearchPlaceholder}
+              aria-label={resolvedAddExistingHeading}
               onChange={(e) => setQuery(e.target.value)}
               data-testid={`${testId}-search`}
             />
           </div>
 
-          <div className="imp-ws-search-list" role="listbox" aria-label={addExistingHeading} data-testid={`${testId}-results`}>
+          <div className="imp-ws-search-list" role="listbox" aria-label={resolvedAddExistingHeading} data-testid={`${testId}-results`}>
             {filteredItems.length === 0 ? (
               <div className="imp-ws-modal-empty" data-testid={`${testId}-empty`}>
-                {query.trim() ? noMatchesLabel : noItemsLabel}
+                {query.trim() ? resolvedNoMatchesLabel : resolvedNoItemsLabel}
               </div>
             ) : (
               filteredItems.map((item) => {
-                const source = item.sourceProjectName ?? unassignedLabel;
+                const source = item.sourceProjectName ?? resolvedUnassignedLabel;
                 return (
                   <button
                     key={item.id}
@@ -525,50 +577,58 @@ export const WorkspaceProjectAccessPopover: React.FC<WorkspaceProjectAccessPopov
   onClose,
   projectName,
   members,
-  title = 'Project access',
-  emptyLabel = 'Only you have access to this project.',
-  closeLabel = 'Close project access',
+  title,
+  emptyLabel,
+  closeLabel,
   footer,
   className,
   'data-testid': testId = 'workspace-project-access',
-}) => (
-  <WorkspaceModal
-    open={open}
-    onClose={onClose}
-    title={title}
-    description={projectName}
-    closeLabel={closeLabel}
-    size="sm"
-    footer={footer}
-    className={className}
-    data-testid={testId}
-  >
-    {members.length === 0 ? (
-      <div className="imp-ws-modal-empty" data-testid={`${testId}-empty`}>
-        {emptyLabel}
-      </div>
-    ) : (
-      <ul className="imp-ws-member-list" data-testid={`${testId}-list`}>
-        {members.map((member) => {
-          const initials = member.name
-            .split(/\s+/)
-            .slice(0, 2)
-            .map((part) => part[0]?.toUpperCase() ?? '')
-            .join('');
-          return (
-            <li key={member.id} className="imp-ws-member-row" data-testid={`${testId}-member-${member.id}`}>
-              <span className="imp-ws-member-avatar" aria-hidden="true">
-                {member.avatar ?? initials}
-              </span>
-              <span className="imp-ws-member-info">
-                <span className="imp-ws-member-name">{member.name}</span>
-                {member.email ? <span className="imp-ws-member-email">{member.email}</span> : null}
-              </span>
-              {member.role ? <span className="imp-ws-member-role">{member.role}</span> : null}
-            </li>
-          );
-        })}
-      </ul>
-    )}
-  </WorkspaceModal>
-);
+}) => {
+  const locale = useWorkspaceLocale();
+  const resolvedTitle = title ?? wsPick(locale, 'Project access', 'Доступ к проекту');
+  const resolvedEmptyLabel =
+    emptyLabel ?? wsPick(locale, 'Only you have access to this project.', 'Доступ к этому проекту есть только у вас.');
+  const resolvedCloseLabel = closeLabel ?? wsPick(locale, 'Close project access', 'Закрыть доступ к проекту');
+
+  return (
+    <WorkspaceModal
+      open={open}
+      onClose={onClose}
+      title={resolvedTitle}
+      description={projectName}
+      closeLabel={resolvedCloseLabel}
+      size="sm"
+      footer={footer}
+      className={className}
+      data-testid={testId}
+    >
+      {members.length === 0 ? (
+        <div className="imp-ws-modal-empty" data-testid={`${testId}-empty`}>
+          {resolvedEmptyLabel}
+        </div>
+      ) : (
+        <ul className="imp-ws-member-list" data-testid={`${testId}-list`}>
+          {members.map((member) => {
+            const initials = member.name
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((part) => part[0]?.toUpperCase() ?? '')
+              .join('');
+            return (
+              <li key={member.id} className="imp-ws-member-row" data-testid={`${testId}-member-${member.id}`}>
+                <span className="imp-ws-member-avatar" aria-hidden="true">
+                  {member.avatar ?? initials}
+                </span>
+                <span className="imp-ws-member-info">
+                  <span className="imp-ws-member-name">{member.name}</span>
+                  {member.email ? <span className="imp-ws-member-email">{member.email}</span> : null}
+                </span>
+                {member.role ? <span className="imp-ws-member-role">{member.role}</span> : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </WorkspaceModal>
+  );
+};
