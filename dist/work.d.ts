@@ -507,6 +507,286 @@ declare function resolveEcosystemSurface(raw?: string | null): SurfaceBadgeInfo;
  */
 declare const UnifiedSessionsHub: React__default.FC<UnifiedSessionsHubProps>;
 
+type ServerQuickStatusTone = 'ok' | 'wait' | 'bad';
+type ServerQuickAuthMode = 'key' | 'password';
+interface ServerQuickItem {
+    id: string;
+    /** Optional friendly name shown as primary heading (falls back to endpoint / host). */
+    label?: string | null;
+    /** Hostname or IP address (optional when `endpoint` is provided). */
+    host?: string;
+    /** Optional SSH port (defaults to 22 when omitted). */
+    port?: number;
+    /** Combined `host` or `host:port` string (takes precedence when present). */
+    endpoint?: string;
+    /** SSH login user (`user` alias also supported). */
+    username?: string | null;
+    user?: string | null;
+    /** Raw status value (`ok`, `connected`, `ready`, `pending`, `testing`, `error`, `failed`, `offline`, etc.). */
+    status?: string | null;
+    /** Optional explicit human-readable status / last error text. */
+    statusText?: string | null;
+    lastError?: string | null;
+    /** Optional per-row external busy flags. */
+    testing?: boolean;
+    removing?: boolean;
+}
+interface ServerQuickAddInput {
+    label?: string;
+    endpoint: string;
+    host: string;
+    port?: number;
+    username: string;
+    authMode: ServerQuickAuthMode;
+    secret: string;
+}
+type ServerQuickTestResult = boolean | string | void | {
+    ok: boolean;
+    detail?: string | null;
+};
+type ServerQuickActionResult = boolean | void | {
+    ok?: boolean;
+    error?: string | null;
+};
+interface ServersQuickListProps {
+    /** Server connections provided by the host. */
+    items: readonly ServerQuickItem[];
+    /** High-level panel state (inferred as `loading` when `loading` is true, or `error` when `error` is set). */
+    state?: 'loading' | 'ok' | 'not_on_plan' | 'error';
+    loading?: boolean;
+    error?: string | null;
+    /** Per-server test results supplied by the host (merged with internal results from `onTest`). */
+    testResults?: Record<string, string>;
+    /** Tests connectivity for a server connection. */
+    onTest?: (id: string) => Promise<ServerQuickTestResult> | ServerQuickTestResult;
+    /** Removes a server connection. */
+    onRemove?: (id: string) => Promise<ServerQuickActionResult> | ServerQuickActionResult;
+    /** Adds a new SSH server connection from the inline form. */
+    onAdd?: (input: ServerQuickAddInput) => Promise<ServerQuickActionResult> | ServerQuickActionResult;
+    /** Opens full Cloud SSH management (e.g. Settings -> Cloud SSH). */
+    onManage?: () => void;
+    /** Optional retry callback rendered inside the error banner. */
+    onRetry?: () => void;
+    /** Ask for a lightweight inline confirmation before calling `onRemove` (default: true). */
+    confirmRemove?: boolean;
+    /** Initial state of the inline add form (default: false). */
+    defaultAdding?: boolean;
+    className?: string;
+    testId?: string;
+}
+/** Maps any host status string to a canonical semantic dot tone. */
+declare function serverStatusTone(status?: string | null): ServerQuickStatusTone;
+/**
+ * Purely presentational Cloud SSH quick-list for `UnifiedSessionsHub`'s `serversPanel` slot.
+ * Supports server list with status dots, test & remove actions, inline add-SSH form,
+ * and loading / empty / not-on-plan / error states strictly through props and callbacks.
+ */
+declare const ServersQuickList: React__default.FC<ServersQuickListProps>;
+
+type LocalTaskPhase = 'running' | 'done' | 'failed' | 'stopped';
+type LocalTaskSource = 'local' | 'cloud';
+type LocalTaskActionResult = boolean | void | {
+    ok?: boolean;
+    error?: string | null;
+    message?: string | null;
+};
+interface LocalTaskItem {
+    id: string;
+    title: string;
+    /** Raw status (`running`, `pending`, `queued`, `done`, `completed`, `failed`, `error`, `stopped`, `cancelled`, etc.). */
+    status: string;
+    /** Optional explicit status text override. */
+    statusLabel?: string | null;
+    /** Optional current stage / step label. */
+    stage?: string | null;
+    /** Optional secondary detail or command text. */
+    detail?: string | null;
+    /** Optional 0..100 numeric progress value. */
+    progress?: number | null;
+    /** Origin of work (`local` / `here` vs `cloud`). */
+    source?: LocalTaskSource | 'here' | string;
+    /** Optional task kind (`command`, `tool`, `job`, `agent`, `cloud`, etc.). */
+    kind?: string;
+    /** Optional owning session id and label. */
+    sessionId?: string;
+    sessionLabel?: string | null;
+    /** Optional start timestamp (unix seconds, unix ms, or ISO string). */
+    startedAt?: string | number | null;
+    /** Optional process exit code when failed. */
+    exitCode?: number | null;
+    /** Allow stopping this task (defaults to true for running tasks when `onStop` is given). */
+    canStop?: boolean;
+    /** Allow inspecting logs (defaults to true when `onLoadLog` is given). */
+    canViewLog?: boolean;
+    /** Allow removing ended task (defaults to true for ended tasks when `onRemove` is given). */
+    canRemove?: boolean;
+    /** External busy indicator while stop is in flight. */
+    stopping?: boolean;
+}
+interface LocalTasksPanelProps {
+    /** Tasks provided by the host (local jobs, agent tools, cloud background tasks). */
+    items: readonly LocalTaskItem[];
+    loading?: boolean;
+    error?: string | null;
+    onStop?: (item: LocalTaskItem) => Promise<LocalTaskActionResult> | LocalTaskActionResult;
+    onRemove?: (item: LocalTaskItem) => Promise<LocalTaskActionResult> | LocalTaskActionResult;
+    onClearEnded?: (endedItems: LocalTaskItem[]) => Promise<LocalTaskActionResult> | LocalTaskActionResult;
+    onLoadLog?: (item: LocalTaskItem) => Promise<string> | string;
+    onSelectSession?: (sessionId: string, item: LocalTaskItem) => void;
+    onRefresh?: () => Promise<void> | void;
+    showFilters?: boolean;
+    defaultPhaseFilter?: 'all' | 'running' | 'ended';
+    emptyTitle?: string;
+    emptyDescription?: string;
+    className?: string;
+    testId?: string;
+}
+declare function normalizeTaskPhase(status: string | null | undefined): LocalTaskPhase;
+/**
+ * Purely presentational active & background tasks panel for `UnifiedSessionsHub` (`tasksPanel` slot).
+ * Renders status, stage, progress bar, optional log inspection, and stop/cancel callbacks with zero network calls.
+ */
+declare const LocalTasksPanel: React__default.FC<LocalTasksPanelProps>;
+
+type RemoteControlPlaceId = 'web' | 'tg' | 'ios' | 'desktop' | (string & {});
+interface RemoteControlPlaceOption {
+    id: RemoteControlPlaceId;
+    label?: string;
+    description?: string;
+    available?: boolean;
+    unavailableReason?: string;
+    icon?: React__default.ReactNode;
+}
+type RemoteControlNodeStatus = 'online' | 'offline' | 'busy' | 'error';
+interface RemoteControlNodeItem {
+    id: string;
+    name: string;
+    /** Optional subtitle (surface, host, project, or route summary). */
+    detail?: string | null;
+    status?: RemoteControlNodeStatus | string | null;
+    statusLabel?: string | null;
+    /** Whether remote control is enabled for this node/session. */
+    enabled?: boolean;
+    /** Optional explicit busy flag while toggling this node. */
+    busy?: boolean;
+    /** Optional route / places summary for this node. */
+    routeSummary?: string | null;
+}
+type RemoteControlActionResult = boolean | void | {
+    ok?: boolean;
+    error?: string | null;
+    message?: string | null;
+};
+interface RemoteControlSavePayload {
+    /** Null when a session reverts to inheriting the account default. */
+    inheritAccount: boolean;
+    enabled: boolean;
+    places: string[];
+    sessionId?: string;
+}
+interface RemoteControlPanelProps {
+    /** Optional session id when configuring a single session instead of the whole account. */
+    sessionId?: string;
+    /** Optional display title for the session. */
+    sessionTitle?: string;
+    /** Master remote control on/off state. */
+    enabled?: boolean;
+    /** Currently selected place ids (`web`, `tg`, `ios`, `desktop`, ...). */
+    selectedPlaces?: readonly string[];
+    /** Account-level default places (used when `sessionId` inherits account settings). */
+    accountPlaces?: readonly string[];
+    /** Initial/controlled inherit-account mode when `sessionId` is provided. */
+    inheritAccount?: boolean;
+    /** Available places to toggle (defaults to Web panel, Telegram, iOS, Desktop). */
+    places?: readonly RemoteControlPlaceOption[];
+    /** Optional list of managed nodes / remote-steerable sessions. */
+    nodes?: readonly RemoteControlNodeItem[];
+    /** Optional transport / relay hint displayed at the bottom. */
+    viaLabel?: string | null;
+    /** Optional security note override. */
+    securityNote?: string | null;
+    /** Hide own heading when embedded inside a row that already labels the panel. */
+    compact?: boolean;
+    loading?: boolean;
+    saving?: boolean;
+    error?: string | null;
+    /** Immediate toggle callback for the master switch. */
+    onToggleEnabled?: (enabled: boolean) => Promise<RemoteControlActionResult> | RemoteControlActionResult;
+    /** Explicit Save callback when editing places / inherit mode. */
+    onSave?: (payload: RemoteControlSavePayload) => Promise<RemoteControlActionResult> | RemoteControlActionResult;
+    /** Per-node toggle callback for the managed nodes list. */
+    onToggleNode?: (nodeId: string, enabled: boolean) => Promise<RemoteControlActionResult> | RemoteControlActionResult;
+    /** One-click emergency disable across all sessions/places (confirmed inline). */
+    onTurnOffEverywhere?: () => Promise<RemoteControlActionResult> | RemoteControlActionResult;
+    onRetry?: () => void;
+    onDone?: () => void;
+    className?: string;
+    testId?: string;
+}
+/** Short one-line summary for the current remote-control state ("Web panel, Telegram" / "Off"). */
+declare function formatRemoteControlSummary(enabled: boolean, places: readonly string[], placeLabels?: Record<string, string>): string;
+/**
+ * RemoteControlPanel — Canonical, purely presentational Remote Control settings and managed-nodes
+ * panel for the `renderRemotePanel` slot of `UnifiedSessionsHub`.
+ */
+declare const RemoteControlPanel: React__default.FC<RemoteControlPanelProps>;
+
+type AgentReplyStatus = 'idle' | 'busy' | 'sent' | 'error';
+type AgentReplySendResult = boolean | void | {
+    ok?: boolean;
+    error?: string;
+    message?: string;
+};
+type AgentReplyDecideHandler = (confirmationId: string, decision: GateDecision, options?: DecisionRequestOptions) => Promise<{
+    ok: boolean;
+    panelOnly?: boolean;
+    alreadyResolved?: boolean;
+    error?: string;
+}>;
+interface AgentReplyBoxProps {
+    /** Agent session id (used for data attributes and optional context). */
+    sessionId?: string;
+    /** Sends a quick reply or steering instruction to the agent. */
+    onSend?: (text: string) => Promise<AgentReplySendResult> | AgentReplySendResult;
+    /** Optional question / waiting prompt shown above the input. */
+    waitingFor?: string | null;
+    /** Optional quick-choice option pills (at most 6 rendered). */
+    options?: readonly string[];
+    /** Optional pending confirmation gate attached to this agent card. */
+    pendingGate?: ConfirmationGate | null;
+    /** Optional decision handler when `pendingGate` is present. */
+    onDecideGate?: AgentReplyDecideHandler;
+    /** Whether this surface can release a human-only gate locally. */
+    canReleaseHere?: boolean;
+    /** Opens the panel / pending control queue when a gate requires panel release. */
+    onOpenPendingControl?: () => void;
+    /** Optional controlled external status (falls back to internal send lifecycle). */
+    status?: AgentReplyStatus;
+    /** Optional status message shown under the input (used for error or sent confirmation). */
+    statusMessage?: string | null;
+    /** External busy flag. */
+    busy?: boolean;
+    /** Disables the input and send action. */
+    disabled?: boolean;
+    /** Read-only view: cannot steer this session from here. */
+    readOnly?: boolean;
+    /** Reason shown when `readOnly` is true. */
+    readOnlyReason?: string;
+    /** Input placeholder override. */
+    placeholder?: string;
+    /** Send button aria-label / title override. */
+    sendLabel?: string;
+    /** Called right after a reply or gate decision completes successfully. */
+    onSent?: () => void;
+    className?: string;
+    testId?: string;
+}
+/**
+ * Compact inline quick-reply / steer box rendered inside an expanded `UnifiedSessionsHub` agent card.
+ * Purely presentational: all network/store actions are delegated through `onSend` and `onDecideGate`.
+ */
+declare const AgentReplyBox: React__default.FC<AgentReplyBoxProps>;
+
 type ProviderAvatarId = CloudByollmProviderId;
 interface ProviderMeta {
     id: ProviderAvatarId;
@@ -1446,4 +1726,4 @@ declare function usageOfTurn(evt: Record<string, unknown>, u: AgentUsage): {
  */
 declare function turnFooterLine(evt: Record<string, unknown>, u: AgentUsage, t: T): string | null;
 
-export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, AgentMessageCard, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type BellFeedState, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, CHAT_COLUMN, type CanonicalAgentState, ChangedFiles, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, CopyMessageButton, type CopyMessageOptions, DEFAULT_PANEL_URL, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, FeedCard, FeedSection, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type GateDecision, HiveCell, HiveHome, HiveResidents, type HomeOpenTarget, HomeSectionLabel, type HomeSpend, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, MESSAGE_ACTION, MESSAGE_ACTION_BASE, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, MessageUsage, type MessageUsageData, OUTCOME_MS, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, SpendChart, SpendSection, type StepLike, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, copyMessage, countFailedAutomations, createAttachmentPreviewUrl, defaultCloudByollmConfig, fileChangesOf, formatAttachmentSize, formatContextTokens, formatCredits, formatDay, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, homeGreeting, homeSummaryParts, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, isUnseen, messageClipboardHtml, messageClipboardText, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, shortSession, signInRequestExpiresAt, sinceWords, spendCredits, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageHintLines, usageOfMeta, usageOfTurn, usagePrice, usageReport, useBellFeed, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };
+export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, AgentMessageCard, AgentReplyBox, type AgentReplyBoxProps, type AgentReplyDecideHandler, type AgentReplySendResult, type AgentReplyStatus, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type BellFeedState, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, CHAT_COLUMN, type CanonicalAgentState, ChangedFiles, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, CopyMessageButton, type CopyMessageOptions, DEFAULT_PANEL_URL, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, FeedCard, FeedSection, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type GateDecision, HiveCell, HiveHome, HiveResidents, type HomeOpenTarget, HomeSectionLabel, type HomeSpend, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, type LocalTaskActionResult, type LocalTaskItem, type LocalTaskPhase, type LocalTaskSource, LocalTasksPanel, type LocalTasksPanelProps, MESSAGE_ACTION, MESSAGE_ACTION_BASE, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, MessageUsage, type MessageUsageData, OUTCOME_MS, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type RemoteControlActionResult, type RemoteControlNodeItem, type RemoteControlNodeStatus, RemoteControlPanel, type RemoteControlPanelProps, type RemoteControlPlaceId, type RemoteControlPlaceOption, type RemoteControlSavePayload, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type ServerQuickActionResult, type ServerQuickAddInput, type ServerQuickAuthMode, type ServerQuickItem, type ServerQuickStatusTone, type ServerQuickTestResult, ServersQuickList, type ServersQuickListProps, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, SpendChart, SpendSection, type StepLike, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, copyMessage, countFailedAutomations, createAttachmentPreviewUrl, defaultCloudByollmConfig, fileChangesOf, formatAttachmentSize, formatContextTokens, formatCredits, formatDay, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatRemoteControlSummary, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, homeGreeting, homeSummaryParts, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, isUnseen, messageClipboardHtml, messageClipboardText, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeTaskPhase, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, serverStatusTone, shortSession, signInRequestExpiresAt, sinceWords, spendCredits, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageHintLines, usageOfMeta, usageOfTurn, usagePrice, usageReport, useBellFeed, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };

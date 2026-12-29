@@ -21,6 +21,7 @@ import { WorkspaceVoiceEqualizer } from './WorkspaceVoiceEqualizer';
 import type {
   WorkspaceComposerGlowBehavior,
   WorkspaceComposerGlowVariant,
+  WorkspaceComposerPlacement,
   WorkspaceComposerSettingsPreferences,
   WorkspaceComposerVoiceState,
   WorkspaceModeOption,
@@ -57,6 +58,12 @@ export interface WorkspaceComposerIslandProps {
    * placeholder on marketing surfaces). Rendered with `pointer-events: none` and `aria-hidden`.
    */
   textareaOverlay?: React.ReactNode;
+  /**
+   * Layout placement of the composer wrap:
+   * - `'floating'` (default): absolute bottom overlay with 150% gradient fade.
+   * - `'docked'`: flex bottom block with a solid canvas boundary (Desktop 4173 parity, no text slides underneath).
+   */
+  placement?: WorkspaceComposerPlacement;
   /**
    * Glow color palette: `'default'` (blue/white workspace tokens) or `'tier'`
    * (Smart / SuperSmart / UltraSmart tier conic-gradient tokens `--imp-tier-*`).
@@ -162,6 +169,7 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
   onKeyDown,
   topSlot,
   textareaOverlay,
+  placement = 'floating',
   glowVariant = 'default',
   glowBehavior = 'focus',
   onAttach,
@@ -381,7 +389,13 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
   };
 
   return (
-    <div className={['imp-ws-composer-wrap', className].filter(Boolean).join(' ')} data-testid={testId}>
+    <div
+      className={['imp-ws-composer-wrap', placement === 'docked' ? 'is-docked' : '', className]
+        .filter(Boolean)
+        .join(' ')}
+      data-placement={placement}
+      data-testid={testId}
+    >
       <div
         ref={shellRef}
         className={[

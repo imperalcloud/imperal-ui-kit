@@ -233,6 +233,18 @@ export type WorkspaceRailPopoverPosition = 'top' | 'bottom';
 /** Canonical width preset for WorkspaceRailPopover. */
 export type WorkspaceRailPopoverSize = 'sm' | 'md' | 'lg';
 
+/** Pinned message entry rendered inside WorkspaceChatOutline's Pinned Library panel. */
+export interface WorkspaceOutlinePin {
+  id: string;
+  messageId: string;
+  text: string;
+  author?: string;
+  time?: string;
+}
+
+/** Layout placement for WorkspaceComposerIsland: 'floating' (overlay) or 'docked' (hard flex bottom boundary). */
+export type WorkspaceComposerPlacement = 'floating' | 'docked';
+
 /** Canonical glow color palette for WorkspaceComposerIsland. */
 export type WorkspaceComposerGlowVariant = 'default' | 'tier';
 

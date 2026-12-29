@@ -15,9 +15,14 @@ import {
 } from '../dist/shell.js';
 import { Button } from '../dist/controls.js';
 import {
+  AgentReplyBox,
   ChatAttachmentChips,
   ChatFeed,
   ChatSystemMessage,
+  LocalTasksPanel,
+  RemoteControlPanel,
+  ServersQuickList,
+  UnifiedSessionsHub,
 } from '../dist/work.js';
 import {
   WorkspaceActivityPulseIcon,
@@ -957,9 +962,305 @@ html, body { height: 100%; width: 100%; max-width: 100vw; overflow: hidden; marg
 </html>`;
 }
 
+function renderActivityCenterHtml(theme, url) {
+  const noop = () => {};
+  const asyncOk = async () => ({ ok: true });
+  const initialTab = url.searchParams.get('tab') || 'agents';
+  const locale = url.searchParams.get('locale') === 'ru' ? 'ru' : 'en';
+
+  const sampleServers = [
+    {
+      id: 'srv-prod',
+      label: 'Prod EU Gateway',
+      username: 'deploy',
+      endpoint: '66.78.41.10:22',
+      status: 'ok',
+      statusText: '14ms',
+    },
+    {
+      id: 'srv-stage',
+      label: 'Staging Worker',
+      username: 'root',
+      host: '10.20.4.18',
+      port: 2222,
+      status: 'error',
+      lastError: 'Connection timed out',
+    },
+  ];
+
+  const sampleTasks = [
+    {
+      id: 'tsk-build',
+      title: 'npm run build && npm run check (@imperal/ui-kit)',
+      status: 'running',
+      stage: 'Checking bundle budgets',
+      progress: 68,
+      source: 'local',
+      sessionLabel: 'UI Kit Agent · imperal-ui-kit',
+      startedAt: Math.floor(Date.now() / 1000) - 95,
+    },
+    {
+      id: 'tsk-deploy',
+      title: 'Deploy imperal-panel production bundle',
+      status: 'done',
+      source: 'cloud',
+      sessionLabel: 'Master Room · Imperal Cloud',
+      startedAt: Math.floor(Date.now() / 1000) - 900,
+    },
+    {
+      id: 'tsk-lint',
+      title: 'Verify iOS Capacitor sync',
+      status: 'failed',
+      exitCode: 1,
+      source: 'local',
+      sessionLabel: 'iOS Sister · webbee-ios',
+      startedAt: Math.floor(Date.now() / 1000) - 1800,
+    },
+  ];
+
+  const sampleNodes = [
+    {
+      id: 'node-mac',
+      name: 'Valentin Mac Studio',
+      detail: 'Webbee Desktop · macOS',
+      status: 'online',
+      enabled: true,
+      routeSummary: 'Telegram, Web panel',
+    },
+    {
+      id: 'node-cloud',
+      name: 'Imperal Cloud Runner',
+      detail: 'Gateway Worker · EU',
+      status: 'busy',
+      enabled: false,
+    },
+  ];
+
+  const sampleAgents = [
+    {
+      id: 'marathon-ui-kit-01',
+      name: 'Webbee UI Kit',
+      title: 'Activity Center v0.20.2 primitives',
+      project: 'imperal-ui-kit',
+      surface: 'desktop',
+      state: 'wait',
+      step: 'Waiting for release confirmation',
+      waiting_for: 'Publish @imperal/ui-kit v0.20.2 after panel sync?',
+      options: ['Keep local commit', 'Tag & publish now'],
+      updatedAt: Math.floor(Date.now() / 1000) - 35,
+    },
+    {
+      id: 'marathon-panel-02',
+      name: 'Webbee Panel',
+      title: 'Wire Activity Center slots in Panel',
+      project: 'imperal-panel',
+      surface: 'web',
+      state: 'work',
+      step: 'Connecting ServersQuickList & RemoteControlPanel',
+      updatedAt: Math.floor(Date.now() / 1000) - 12,
+    },
+  ];
+
+  const serversEl = React.createElement(ServersQuickList, {
+    items: sampleServers,
+    onTest: async () => ({ ok: true, detail: '12ms' }),
+    onRemove: asyncOk,
+    onAdd: asyncOk,
+    onManage: noop,
+    defaultAdding: url.searchParams.get('addServer') === '1',
+  });
+
+  const tasksEl = React.createElement(LocalTasksPanel, {
+    items: sampleTasks,
+    onStop: asyncOk,
+    onRemove: asyncOk,
+    onClearEnded: asyncOk,
+    onLoadLog: async () => 'vite build ok\ncheck:tokens ok',
+  });
+
+  const remoteEl = React.createElement(RemoteControlPanel, {
+    enabled: true,
+    selectedPlaces: ['web', 'tg'],
+    nodes: sampleNodes,
+    onToggleEnabled: asyncOk,
+    onToggleNode: asyncOk,
+    onSave: asyncOk,
+    onTurnOffEverywhere: asyncOk,
+    viaLabel: 'Synced through Imperal Cloud Gateway',
+  });
+
+  const body = renderToStaticMarkup(
+    React.createElement(
+      ImperalUIProvider,
+      { theme, locale, contained: false },
+      React.createElement(
+        'main',
+        { className: 'imp-ac-preview' },
+        React.createElement(
+          'section',
+          { className: 'imp-ac-col' },
+          React.createElement('h2', { className: 'imp-ac-heading' }, 'UnifiedSessionsHub (variant="popover")'),
+          React.createElement(
+            'div',
+            { className: 'imp-ac-popover-shell' },
+            React.createElement(UnifiedSessionsHub, {
+              variant: 'popover',
+              initialTab,
+              agents: sampleAgents,
+              rooms: [],
+              pendingConfirmations: [],
+              onDecideConfirmation: asyncOk,
+              onManageServers: noop,
+              localWork: { running: 1, held: 0 },
+              remote: {
+                accountOn: true,
+                accountSummary: 'Web panel, Telegram',
+                routeFor: () => 'Web panel, Telegram',
+              },
+              serversPanel: serversEl,
+              tasksPanel: tasksEl,
+              renderRemotePanel: () => remoteEl,
+              renderReplyBox: (sessionId) => {
+                const match = sampleAgents.find((a) => a.id === sessionId);
+                return React.createElement(AgentReplyBox, {
+                  sessionId,
+                  waitingFor: match?.waiting_for,
+                  options: match?.options,
+                  onSend: asyncOk,
+                });
+              },
+            }),
+          ),
+        ),
+        React.createElement(
+          'section',
+          { className: 'imp-ac-grid' },
+          React.createElement(
+            'div',
+            { className: 'imp-ac-card' },
+            React.createElement('h3', { className: 'imp-ac-heading' }, 'ServersQuickList'),
+            serversEl,
+          ),
+          React.createElement(
+            'div',
+            { className: 'imp-ac-card' },
+            React.createElement('h3', { className: 'imp-ac-heading' }, 'LocalTasksPanel'),
+            tasksEl,
+          ),
+          React.createElement(
+            'div',
+            { className: 'imp-ac-card' },
+            React.createElement('h3', { className: 'imp-ac-heading' }, 'RemoteControlPanel'),
+            remoteEl,
+          ),
+          React.createElement(
+            'div',
+            { className: 'imp-ac-card' },
+            React.createElement('h3', { className: 'imp-ac-heading' }, 'AgentReplyBox (standalone states)'),
+            React.createElement(
+              'div',
+              { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
+              React.createElement(AgentReplyBox, {
+                sessionId: 'demo-sent',
+                waitingFor: 'Approve migration on staging?',
+                options: ['Yes, run now', 'Wait for review'],
+                status: 'sent',
+                statusMessage: 'Sent to agent',
+                onSend: asyncOk,
+              }),
+              React.createElement(AgentReplyBox, {
+                sessionId: 'demo-err',
+                status: 'error',
+                statusMessage: 'Gateway unavailable, please retry',
+                onSend: asyncOk,
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  return `<!doctype html>
+<html lang="${locale}" data-theme="${theme}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Imperal Activity Center Preview (${theme})</title>
+<style>${css}
+${workspaceCss}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: var(--imp-ws-bg-canvas, var(--imp-color-surface-0));
+  color: var(--imp-ws-text-primary, var(--imp-color-text));
+  font-family: var(--imp-font-sans, system-ui, -apple-system, sans-serif);
+}
+.imp-ac-preview {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 12px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+}
+.imp-ac-heading {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--imp-ws-text-secondary, var(--imp-color-text-muted));
+}
+.imp-ac-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.imp-ac-popover-shell {
+  width: 100%;
+  max-width: 440px;
+  min-width: 0;
+  border-radius: var(--imp-ws-radius-lg, 14px);
+  border: 1px solid var(--imp-ws-border-panel, var(--imp-color-border));
+  background: var(--imp-ws-bg-elevated, var(--imp-color-surface-1));
+  box-shadow: var(--imp-ws-shadow-popover, var(--imp-shadow-lg));
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.imp-ac-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .imp-ac-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.imp-ac-card {
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--imp-ws-radius-lg, 14px);
+  border: 1px solid var(--imp-ws-border-panel, var(--imp-color-border));
+  background: var(--imp-ws-bg-surface, var(--imp-color-surface-1));
+  box-sizing: border-box;
+}
+</style>
+</head>
+<body>${body}</body>
+</html>`;
+}
+
 function renderHtml(theme, view, url) {
   if (view === 'workspace') return renderWorkspaceHtml(theme, url);
   if (view === 'chat-feed') return renderChatFeedHtml(theme, url);
+  if (view === 'activity-center') return renderActivityCenterHtml(theme, url);
   if (view === 'portal-splash' || view === 'portal-auth') return renderPortalHtml(theme, view);
   const tree = view === 'modal' ? modalTree : showcaseTree;
   const body = renderToStaticMarkup(

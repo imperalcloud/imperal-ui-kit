@@ -771,6 +771,22 @@
   transition: background-color 120ms ease, color 120ms ease;
 }
 
+.imp-ws-search-btn.is-full {
+  width: 100%;
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 11px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.imp-ws-search-btn-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .imp-ws-search-btn:hover,
 .imp-ws-search-btn:focus-visible {
   background: var(--imp-ws-bg-control-hover);
@@ -1829,6 +1845,21 @@ body.imp-ws-dragging {
   );
   pointer-events: none;
   z-index: -1;
+}
+
+.imp-ws-composer-wrap.is-docked {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  flex: none;
+  padding: 8px var(--imp-ws-chat-gutter, 24px) 14px;
+  background: var(--imp-ws-bg-canvas);
+  pointer-events: auto;
+}
+
+.imp-ws-composer-wrap.is-docked::before {
+  display: none;
 }
 
 .imp-ws-composer-shell {
@@ -3428,7 +3459,9 @@ body.imp-ws-dragging {
   padding: 4px 0 6px;
 }
 
-.imp-ws-rail-apps .imp-ws-rail-btn img {
+/* Installed extension icons preserve their real brand colors (all other rail chrome stays monochrome). */
+.imp-ws-rail-apps .imp-ws-rail-btn img,
+.imp-ws-rail-apps .imp-ws-rail-btn svg {
   width: 19px;
   height: 19px;
   display: block;
@@ -3436,25 +3469,15 @@ body.imp-ws-dragging {
   background: transparent;
   border: 0;
   pointer-events: none;
-  /* Monochrome dark/light adaptation that preserves visibility for currentColor (black),
-     white-stroke (e.g. mail), and multi-tone SVGs (e.g. tasks). */
-  filter: grayscale(1) invert(0.62) brightness(1.45);
-  opacity: 0.86;
-  transition: opacity 140ms ease, filter 140ms ease;
-}
-
-[data-theme="light"] .imp-ws-rail-apps .imp-ws-rail-btn img {
-  filter: grayscale(1) invert(0.35) brightness(0.62);
-  opacity: 0.88;
-}
-
-[data-theme="dark"] .imp-ws-rail-apps .imp-ws-rail-btn img {
-  filter: grayscale(1) invert(0.62) brightness(1.45);
-  opacity: 0.86;
+  filter: none;
+  opacity: 0.92;
+  transition: opacity 140ms ease, transform 140ms ease;
 }
 
 .imp-ws-rail-apps .imp-ws-rail-btn:hover img,
-.imp-ws-rail-apps .imp-ws-rail-btn.is-active img {
+.imp-ws-rail-apps .imp-ws-rail-btn.is-active img,
+.imp-ws-rail-apps .imp-ws-rail-btn:hover svg,
+.imp-ws-rail-apps .imp-ws-rail-btn.is-active svg {
   opacity: 1;
 }
 
@@ -4625,6 +4648,78 @@ body.imp-ws-dragging {
   display: block;
   white-space: normal;
   overflow-wrap: break-word;
+}
+
+.imp-ws-outline-panel-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.imp-ws-outline-empty {
+  margin: 0;
+  padding: 12px 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--imp-ws-text-muted);
+}
+
+.imp-ws-outline-pin-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: var(--imp-ws-radius-md, 8px);
+  background: var(--imp-ws-bg-surface);
+  border: 1px solid var(--imp-ws-divider-subtle);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.imp-ws-outline-pin-row:hover {
+  background: var(--imp-ws-bg-hover-deep);
+}
+
+.imp-ws-outline-pin-jump {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--imp-ws-text-primary);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.imp-ws-outline-pin-meta {
+  font-size: 11px;
+  color: var(--imp-ws-text-muted);
+}
+
+.imp-ws-outline-pin-remove {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--imp-ws-text-muted);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.imp-ws-outline-pin-remove:hover {
+  background: var(--imp-ws-bg-hover);
+  color: var(--imp-ws-text-primary);
 }
 
 .imp-ws-outline-panel-time {

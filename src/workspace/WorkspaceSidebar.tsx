@@ -135,25 +135,28 @@ export const WorkspaceSidebarHeader: React.FC<WorkspaceSidebarHeaderProps> = ({
   'data-testid': testId = 'workspace-sidebar-header',
 }) => (
   <div className={['imp-ws-sidebar-top', className].filter(Boolean).join(' ')} data-testid={testId}>
-    <button
-      type="button"
-      className="imp-ws-start-btn"
-      onClick={onStartNew}
-      data-testid={`${testId}-start`}
-    >
-      <WorkspacePlusIcon size={16} />
-      <span>{startLabel}</span>
-    </button>
+    {onStartNew ? (
+      <button
+        type="button"
+        className="imp-ws-start-btn"
+        onClick={onStartNew}
+        data-testid={`${testId}-start`}
+      >
+        <WorkspacePlusIcon size={16} />
+        <span>{startLabel}</span>
+      </button>
+    ) : null}
     <button
       ref={searchButtonRef}
       type="button"
-      className="imp-ws-search-btn"
+      className={['imp-ws-search-btn', !onStartNew ? 'is-full' : ''].filter(Boolean).join(' ')}
       aria-label={searchLabel}
       title={searchTooltip ?? searchLabel}
       onClick={onSearch}
       data-testid={`${testId}-search`}
     >
-      <WorkspaceSearchIcon size={18} />
+      <WorkspaceSearchIcon size={16} />
+      {!onStartNew ? <span className="imp-ws-search-btn-label">{searchLabel}</span> : null}
     </button>
   </div>
 );

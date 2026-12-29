@@ -1201,11 +1201,55 @@ describe('WorkspaceSpentControl, WorkspaceSummaryMetrics & WorkspaceRailPopover'
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('keeps adaptive monochrome dark/light img filters for installed apps in src/workspace.css', () => {
+  it('preserves full original colors (no grayscale filter) for installed extension icons in src/workspace.css', () => {
     const css = readFileSync(resolve(here, 'workspace.css'), 'utf8');
-    expect(css).toMatch(/\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*invert\(0\.62\)\s+brightness\(1\.45\)/);
-    expect(css).toMatch(/\[data-theme="light"\]\s+\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*invert\(0\.35\)\s+brightness\(0\.62\)/);
-    expect(css).toMatch(/\[data-theme="dark"\]\s+\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*invert\(0\.62\)\s+brightness\(1\.45\)/);
+    expect(css).toMatch(/\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img,\s*\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+svg\s*\{[^}]*filter:\s*none/);
+    expect(css).not.toMatch(/\.imp-ws-rail-apps\s+\.imp-ws-rail-btn\s+img\s*\{[^}]*grayscale\(/);
+  });
+
+  it('omits Start new button in WorkspaceSidebarHeader when onStartNew is not provided', () => {
+    const onSearch = vi.fn();
+    render(<WorkspaceSidebarHeader onSearch={onSearch} searchLabel="Search workspace" />);
+    expect(screen.queryByTestId('workspace-sidebar-header-start')).toBeNull();
+    const searchBtn = screen.getByTestId('workspace-sidebar-header-search');
+    expect(searchBtn.className).toContain('is-full');
+    fireEvent.click(searchBtn);
+    expect(onSearch).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports docked placement in WorkspaceComposerIsland and built-in pins panel in WorkspaceChatOutline', () => {
+    const onSelectPin = vi.fn();
+    const onRemovePin = vi.fn();
+    render(
+      <div>
+        <WorkspaceComposerIsland
+          value="hi"
+          onChange={() => {}}
+          onSubmit={() => {}}
+          placement="docked"
+          data-testid="docked-composer"
+        />
+        <WorkspaceChatOutline
+          items={[{ id: 'm1', label: 'Intro', level: 1, time: '12:00' }]}
+          activeId="m1"
+          pins={[{ id: 'p1', messageId: 'm1', text: 'Important note', time: '12:00' }]}
+          onSelectPin={onSelectPin}
+          onRemovePin={onRemovePin}
+          data-testid="pins-outline"
+        />
+      </div>,
+    );
+
+    const composer = screen.getByTestId('docked-composer');
+    expect(composer.className).toContain('is-docked');
+    expect(composer.getAttribute('data-placement')).toBe('docked');
+
+    fireEvent.click(screen.getByTestId('pins-outline-pins'));
+    expect(screen.getByTestId('pins-outline-pins-list')).toBeTruthy();
+    fireEvent.click(screen.getByText('Important note'));
+    expect(onSelectPin).toHaveBeenCalledWith(expect.objectContaining({ id: 'p1', messageId: 'm1' }));
+    fireEvent.click(screen.getByTestId('pins-outline-pin-remove-p1'));
+    expect(onRemovePin).toHaveBeenCalledWith('p1');
   });
 });
 
