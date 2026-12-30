@@ -282,4 +282,57 @@ describe('v0.21.0 6-override parity (DModal/DDialog, DDataTable, DToast, DGhost,
     expect(container.querySelector('.surface')).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'Toggle Enabled' })).toBeTruthy();
   });
+
+  it('always sandboxes DHtml inside an iframe even when wire node passes sandbox: false', () => {
+    const { container } = render(
+      <ImperalUIProvider>
+        <DeclarativeRenderer
+          node={{
+            type: 'Html',
+            props: {
+              content: '<p>Trusted copy</p><script>window.__xss = 1</script>',
+              sandbox: false,
+            },
+          }}
+        />
+      </ImperalUIProvider>,
+    );
+
+    const frame = container.querySelector('iframe');
+    expect(frame).toBeTruthy();
+    expect(frame?.getAttribute('sandbox')).toBe('allow-popups');
+    const srcdoc = frame?.getAttribute('srcdoc') || '';
+    expect(srcdoc).toContain('Trusted copy');
+    expect(srcdoc).not.toContain('<script>');
+    expect(container.querySelector('.prose')).toBeNull();
+  });
+
+  it('accepts SDK v6.20.0 upload_mode prop on DFileUpload with graceful fallback', () => {
+    const { container, rerender } = render(
+      <ImperalUIProvider>
+        <DeclarativeRenderer
+          node={{
+            type: 'FileUpload',
+            props: { title: 'Attach invoice', upload_mode: 'file_ref' },
+          }}
+        />
+      </ImperalUIProvider>,
+    );
+
+    expect(container.querySelector('[data-upload-mode="file_ref"]')).toBeTruthy();
+    expect(screen.getByText('Attach invoice')).toBeTruthy();
+
+    rerender(
+      <ImperalUIProvider>
+        <DeclarativeRenderer
+          node={{
+            type: 'FileUpload',
+            props: { title: 'Attach invoice', upload_mode: 'base64' },
+          }}
+        />
+      </ImperalUIProvider>,
+    );
+
+    expect(container.querySelector('[data-upload-mode="base64"]')).toBeTruthy();
+  });
 });

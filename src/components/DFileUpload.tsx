@@ -108,13 +108,21 @@ export const DFileUpload: UIComponent = ({ node, onAction }) => {
     accept = '*', max_size_mb = 10, multiple = false, on_upload,
     param_name = 'files', blocked_extensions = [], max_total_mb = 0, max_files = 0,
     title = '', hint = '', variant = 'default', show_previews = false,
-    statuses,
+    statuses, upload_mode = 'file_ref',
   } = node.props as {
     accept?: string; max_size_mb?: number; multiple?: boolean; on_upload?: UIAction;
     param_name?: string; blocked_extensions?: string[]; max_total_mb?: number; max_files?: number;
     title?: string; hint?: string; variant?: string; show_previews?: boolean;
     statuses?: Record<string, ServerStatus>;
+    /**
+     * SDK v6.20.0 transport hint ('file_ref' | 'base64').
+     * Host `file_ref` upload-hook transport lands in @imperal/ui-kit v0.22.0;
+     * v0.21.0 accepts the prop cleanly and falls back gracefully to the existing
+     * `data_base64` batch path so live extensions never break.
+     */
+    upload_mode?: 'file_ref' | 'base64';
   };
+  const resolvedUploadMode: 'file_ref' | 'base64' = upload_mode === 'base64' ? 'base64' : 'file_ref';
 
   const [rows, setRows] = useState<FileRow[]>([]);
   const [dragOver, setDragOver] = useState(false);
@@ -269,7 +277,7 @@ export const DFileUpload: UIComponent = ({ node, onAction }) => {
   const errored = view.filter(r => r.status === 'error').length;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" data-upload-mode={resolvedUploadMode}>
       <div
         role="button"
         tabIndex={0}

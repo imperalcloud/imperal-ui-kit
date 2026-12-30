@@ -17,7 +17,9 @@ function sanitizeHtml(content: string): string {
 }
 
 export const DHtml: UIComponent = ({ node }) => {
-  const { content = '', sandbox = true, max_height = 0, theme = 'dark' } = node.props as {
+  // Defense-in-depth (matches imperal-sdk v6.20.0): wire `sandbox: false` is
+  // intentionally ignored so untrusted HTML can never escape the iframe sandbox.
+  const { content = '', max_height = 0, theme = 'dark' } = node.props as {
     content?: string; sandbox?: boolean; max_height?: number; theme?: 'dark' | 'light';
   };
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -39,15 +41,6 @@ export const DHtml: UIComponent = ({ node }) => {
     iframe.addEventListener('load', onLoad);
     return () => { iframe.removeEventListener('load', onLoad); observer.disconnect(); };
   }, [srcdoc]);
-
-  if (!sandbox) {
-    return (
-      <div
-        className="prose prose-sm max-w-none imp-d-tx [&_*]:text-inherit"
-        dangerouslySetInnerHTML={{ __html: sanitized }}
-      />
-    );
-  }
 
   return (
     <iframe
