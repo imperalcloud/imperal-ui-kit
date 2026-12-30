@@ -6,7 +6,15 @@ registerAllComponents();
 export { DeclarativeRenderer, renderChildren, useOnConfirm, OnConfirmContext } from './DeclarativeRenderer';
 export type { DeclarativeRendererProps } from './DeclarativeRenderer';
 export { ImperalUIProvider, ImperalUIRoot, useImperalUI, useUIAction } from './ImperalUIProvider';
-export type { ImperalUIProviderProps, ImperalUIConfig, ImperalMessages, ImperalTheme, ImperalDirection } from './ImperalUIProvider';
+export type { ImperalUIProviderProps, ImperalUIConfig, ImperalMessages, ImperalTheme, ImperalDirection, ImperalEffectsMode } from './ImperalUIProvider';
+export {
+  detectLowPowerHardware,
+  shouldDisableEffects,
+  isEffectsDisabledInDom,
+  applyEffectsMode,
+  useEffectsDisabled,
+} from './effects';
+export type { LowPowerReason, LowPowerDetection, LowPowerEnv } from './effects';
 export type { OnConfirmFn } from './DeclarativeRenderer';
 export { registerComponent, getComponent, hasComponent, listRegistered } from './registry';
 export { registerAllComponents } from './register-all';
@@ -75,6 +83,50 @@ export { ViewSkeleton } from './components/ViewSkeleton';
 export type { ViewSkeletonProps } from './components/ViewSkeleton';
 export { DDeferred } from './components/DDeferred';
 export type { DeferredNodeProps } from './components/DDeferred';
+export {
+  ViewSpecRenderer,
+  sanitizeSafeNavigationUrl,
+  isSafeNavigationUrl,
+  VIEW_LAYOUTS,
+  VIEW_BLOCK_KINDS,
+  VIEW_COLUMN_KINDS,
+  VIEW_COLUMN_ALIGNS,
+  VIEW_FIELD_KINDS,
+  VIEW_ACTION_VARIANTS,
+  VIEW_ACTION_SCOPES,
+  VIEW_SOURCE_KINDS,
+  VIEW_REFRESH_MODES,
+  VIEW_PRIORITIES,
+} from './view-spec';
+export type {
+  ViewSpecRendererProps,
+  ViewLayout,
+  ViewBlockKind,
+  ViewColumnKind,
+  ViewColumnAlign,
+  ViewFieldKind,
+  ViewActionVariant,
+  ViewActionScope,
+  ViewSourceKind,
+  ViewRefreshMode,
+  ViewColumn,
+  ViewField,
+  ViewAction,
+  ViewSource,
+  ViewBlock,
+  ViewSpec,
+  CommandEffect,
+  CommandResult,
+  ViewSourceFetchContext,
+  ViewCommandContext,
+  OnFetchViewSourceFn,
+  OnExecuteViewCommandFn,
+  OnViewNavigateFn,
+  OnViewRefreshFn,
+  OnViewEmitSignalsFn,
+  OnViewFileRefsFn,
+  OnViewUploadFilesFn,
+} from './view-spec';
 export { DMarkdown } from './components/DMarkdown';
 export { DMenu } from './components/DMenu';
 export { DMultiSelect } from './components/DMultiSelect';

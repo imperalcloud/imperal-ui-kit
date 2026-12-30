@@ -1,5 +1,6 @@
 import React__default, { ReactNode } from 'react';
 export { C as ChatAttachmentChipItem, a as ChatAttachmentChips, b as ChatAttachmentChipsProps, c as ChatAutomationCard, d as ChatAutomationCardProps, e as ChatAutomationStatus, f as ChatFeed, g as ChatFeedDensity, h as ChatFeedItem, i as ChatFeedItemWrapper, j as ChatFeedItemWrapperProps, k as ChatFeedLayout, l as ChatFeedProps, m as ChatFeedSkeleton, n as ChatFeedSkeletonProps, o as ChatMessageMetaBar, p as ChatMessageMetaBarProps, q as ChatMessageSurface, r as ChatStreamingIndicator, s as ChatStreamingIndicatorProps, t as ChatSystemMessage, u as ChatSystemMessageProps, v as closeAllPopovers, w as formatChatSurfaceLabel, x as useExclusivePopover } from './popover-YQq7pqyV.js';
+export { I as ImperalEffectsMode, L as LowPowerDetection, a as LowPowerEnv, b as LowPowerReason, c as applyEffectsMode, d as detectLowPowerHardware, i as isEffectsDisabledInDom, s as shouldDisableEffects, u as useEffectsDisabled } from './effects-Bq9ZzMLg.js';
 import './index-Bzuu4Obf.js';
 
 /** Five canonical sidebar sections (Files intentionally excluded per Variant A + Sidebar Vlad v4). */
@@ -1210,17 +1211,20 @@ interface WorkspaceChatOutlineProps {
     openLabel?: string;
     closeLabel?: string;
     ariaLabel?: string;
+    /** Optional explicit safe top offset (>= chat header height) overriding `--imp-ws-outline-top`. */
+    topOffset?: number | string;
     className?: string;
     'data-testid'?: string;
 }
 /**
- * Canonical Google Docs-style Left-Docked Chat Outline & Pinned Library (Webbee Desktop UX `1420` / `4173` parity).
+ * Canonical Left-Docked Chat Outline & Pinned Library.
  *
- * - Collapsed mode: horizontal Outline + Pins action buttons above subtle left-edge tick bars
- *   with hover label preview and automatic active-tick scrolling.
- * - Expanded mode: borderless, shadowless 284px panel backed by a 200% horizontal
- *   gradient veil (`--imp-ws-outline-fade-94` -> `transparent`) and soft stage dimming.
- *   Supports both Outline headings and built-in Pinned Messages Library.
+ * - Collapsed mode: slim single-line vertical rail below the chat header containing
+ *   Outline toggle, explicit separator, Pin toggle with badge, separator, and compact tick bars.
+ *   Never overlaps chat text at rest and never shifts the chat column. Hovering or focusing a
+ *   single tick floats a preview card ONLY for that one entry.
+ * - Expanded mode: floating overlay panel with surface, border, and shadow (`--imp-ws-shadow-dialog`)
+ *   docked strictly below the chat header (`--imp-ws-outline-top >= header height`), never shifting chat text.
  */
 declare const WorkspaceChatOutline: React__default.FC<WorkspaceChatOutlineProps>;
 

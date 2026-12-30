@@ -32,14 +32,37 @@ for (const [file, max] of Object.entries(exact)) {
 }
 // eager runtime = index.js plus every chunk its static imports reach (walked), not every chunk in dist: the chunks
 // that only the shell/work/controls entries load are not shipped to a consumer of the main entry
-const seen = new Set();
-const walk = (file) => {
-  if (seen.has(file)) return;
-  seen.add(file);
-  const code = fs.readFileSync(new URL(file, dist), 'utf8');
-  for (const m of code.matchAll(/(?:from|import)\s*["']\.\/(chunk-[\w-]+\.js)["']/g)) walk(m[1]);
+const HEAVY_EXTERNALS = ['recharts', 'cytoscape', 'react-cytoscapejs', '@tiptap/', 'react-syntax-highlighter'];
+
+const walkEntry = (entryFile) => {
+  const seen = new Set();
+  const externals = new Set();
+  const walk = (file) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const code = fs.readFileSync(new URL(file, dist), 'utf8');
+    for (const m of code.matchAll(/(?:from|import)\s*["']([^"']+)["']/g)) {
+      const spec = m[1];
+      if (spec.startsWith('./chunk-')) walk(spec.slice(2));
+      else if (!spec.startsWith('./')) externals.add(spec);
+    }
+  };
+  walk(entryFile);
+  const bytes = [...seen].reduce((sum, file) => sum + fs.statSync(new URL(file, dist)).size, 0);
+  const heavyHits = [...externals].filter((ext) => HEAVY_EXTERNALS.some((h) => ext === h || ext.startsWith(h)));
+  if (heavyHits.length > 0) {
+    throw new Error(`${entryFile} statically imports heavy assets: ${heavyHits.join(', ')}`);
+  }
+  return bytes;
 };
-walk('index.js');
-const shipped = [...seen].reduce((sum, file) => sum + fs.statSync(new URL(file, dist)).size, 0);
-if (shipped > 220_000) throw new Error(`eager runtime ${shipped} exceeds 220000`);
-console.log(`eager runtime: ${shipped}/220000`);
+
+// v0.23.0: adds Zero-Worker ViewSpecRenderer (+25.4 KB) & canonical effects.ts (+2.2 KB) while moving
+// recharts into lazy DChartView chunk (0 heavy assets in eager runtime). Dedicated ./view-spec entrypoint
+// ships only ViewSpecRenderer + ViewSkeleton + DMarkdown without loading the 68 legacy declarative types.
+const shipped = walkEntry('index.js');
+if (shipped > 255_000) throw new Error(`eager runtime ${shipped} exceeds 255000`);
+console.log(`eager runtime: ${shipped}/255000 (0 heavy assets)`);
+
+const viewSpecShipped = walkEntry('view-spec.js');
+if (viewSpecShipped > 75_000) throw new Error(`view-spec runtime ${viewSpecShipped} exceeds 75000`);
+console.log(`view-spec runtime: ${viewSpecShipped}/75000 (0 heavy assets)`);

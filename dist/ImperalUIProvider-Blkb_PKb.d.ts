@@ -1,5 +1,6 @@
 import React__default, { ReactNode } from 'react';
 import { UIComponent, ActionHandler, UIAction, OnLoadDeferredFn, OnUploadFilesFn } from './types-public.js';
+import { I as ImperalEffectsMode } from './effects-Bq9ZzMLg.js';
 
 interface AppIconRenderProps {
     appId: string;
@@ -13,6 +14,7 @@ declare const DAppIcon: UIComponent;
 
 type ImperalTheme = 'light' | 'dark' | 'system';
 type ImperalDirection = 'ltr' | 'rtl' | 'auto';
+
 interface ImperalMessages {
     close: string;
     cancel: string;
@@ -80,6 +82,10 @@ interface ImperalUIConfig {
     theme?: ImperalTheme;
     locale: string;
     direction: ImperalDirection;
+    /** Visual effects mode ('on' | 'off' | 'auto'). Undefined follows documentElement attributes. */
+    effects?: ImperalEffectsMode;
+    /** Resolved flag indicating whether visual effects (blur, glow, shadows, animations) are disabled. */
+    effectsDisabled?: boolean;
     messages: ImperalMessages;
     onAction?: ActionHandler;
     onConfirm?: (message: string) => boolean | Promise<boolean>;
@@ -104,6 +110,8 @@ interface ImperalUIProviderProps {
     theme?: ImperalTheme;
     locale?: string;
     direction?: ImperalDirection;
+    /** Visual effects mode: 'off' disables all blur/glow/shadows/animations; 'auto' detects weak hardware. */
+    effects?: ImperalEffectsMode;
     messages?: Partial<ImperalMessages>;
     onAction?: ActionHandler;
     onConfirm?: ImperalUIConfig['onConfirm'];
@@ -115,7 +123,7 @@ interface ImperalUIProviderProps {
     className?: string;
     asChild?: boolean;
 }
-declare function ImperalUIProvider({ children, theme, locale, direction, messages, onAction, onConfirm, onError, onLoadDeferred, onUploadFiles, appIconRenderer, contained, className, asChild, }: ImperalUIProviderProps): React__default.JSX.Element;
+declare function ImperalUIProvider({ children, theme, locale, direction, effects, messages, onAction, onConfirm, onError, onLoadDeferred, onUploadFiles, appIconRenderer, contained, className, asChild, }: ImperalUIProviderProps): React__default.JSX.Element;
 declare function ImperalUIRoot(props: ImperalUIProviderProps): React__default.JSX.Element;
 declare function useImperalUI(): ImperalUIConfig;
 declare function useUIAction(localHandler?: ActionHandler): ActionState;

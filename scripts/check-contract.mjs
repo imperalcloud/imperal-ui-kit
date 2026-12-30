@@ -111,3 +111,101 @@ if (fs.existsSync(contractMdUrl)) {
 console.log(
   `contract ok: ${required.size} SDK visual types, ${registered.size} registered types, ${enumCount} propEnums verified${mdChecked ? ' against room-nodes-contract-v2.md' : ''}`,
 );
+
+// ─── Zero-Worker ViewSpec & CommandResult Schema Contract Gate (imperal-sdk v6.21.0+) ───
+const viewSpecSchema = JSON.parse(
+  fs.readFileSync(new URL('../contracts/view_spec.schema.json', import.meta.url), 'utf8'),
+);
+const commandResultSchema = JSON.parse(
+  fs.readFileSync(new URL('../contracts/command_result.schema.json', import.meta.url), 'utf8'),
+);
+const viewSpecTypesSrc = fs.readFileSync(new URL('../src/view-spec/types.ts', import.meta.url), 'utf8');
+const coreTypesSrc = fs.readFileSync(new URL('../src/types.ts', import.meta.url), 'utf8');
+
+if (viewSpecSchema.additionalProperties !== false) {
+  console.error('contracts/view_spec.schema.json must enforce additionalProperties: false');
+  process.exit(1);
+}
+if (commandResultSchema.additionalProperties !== false) {
+  console.error('contracts/command_result.schema.json must enforce additionalProperties: false');
+  process.exit(1);
+}
+
+const parseConstArray = (src, name) => {
+  const re = new RegExp(`export const ${name}\\s*=\\s*\\[([\\s\\S]*?)\\]\\s*as const`);
+  const m = src.match(re);
+  if (!m) {
+    console.error(`Missing exported const array ${name} in src/view-spec/types.ts`);
+    process.exit(1);
+  }
+  return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+};
+
+const viewSpecEnumChecks = [
+  ['VIEW_LAYOUTS', viewSpecSchema.properties.layout.enum],
+  ['VIEW_BLOCK_KINDS', viewSpecSchema.$defs.ViewBlock.properties.kind.enum],
+  ['VIEW_COLUMN_KINDS', viewSpecSchema.$defs.ViewColumn.properties.kind.enum],
+  ['VIEW_COLUMN_ALIGNS', viewSpecSchema.$defs.ViewColumn.properties.align.enum],
+  ['VIEW_FIELD_KINDS', viewSpecSchema.$defs.ViewField.properties.kind.enum],
+  ['VIEW_ACTION_VARIANTS', viewSpecSchema.$defs.ViewAction.properties.variant.enum],
+  ['VIEW_ACTION_SCOPES', viewSpecSchema.$defs.ViewAction.properties.scope.enum],
+  ['VIEW_SOURCE_KINDS', viewSpecSchema.$defs.ViewSource.properties.kind.enum],
+  ['VIEW_REFRESH_MODES', viewSpecSchema.properties.refresh.enum],
+  ['VIEW_PRIORITIES', viewSpecSchema.properties.priority.enum],
+];
+
+for (const [constName, expected] of viewSpecEnumChecks) {
+  const actual = parseConstArray(viewSpecTypesSrc, constName);
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    console.error(
+      `ViewSpec enum mismatch for ${constName}: ui-kit=${JSON.stringify(actual)} vs view_spec.schema.json=${JSON.stringify(expected)}`,
+    );
+    process.exit(1);
+  }
+}
+
+// Verify ViewSkeletonHint.variant in src/types.ts matches view_spec.schema.json
+const skeletonVariantExpected = viewSpecSchema.$defs.ViewSkeletonHint.properties.variant.enum;
+const skeletonTypeMatch = coreTypesSrc.match(/export type ViewSkeletonVariant\s*=([\s\S]*?);/);
+if (!skeletonTypeMatch) {
+  console.error('Missing ViewSkeletonVariant union in src/types.ts');
+  process.exit(1);
+}
+const skeletonVariantActual = [...skeletonTypeMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+if (JSON.stringify(skeletonVariantActual) !== JSON.stringify(skeletonVariantExpected)) {
+  console.error(
+    `ViewSkeletonVariant mismatch: src/types.ts=${JSON.stringify(skeletonVariantActual)} vs view_spec.schema.json=${JSON.stringify(skeletonVariantExpected)}`,
+  );
+  process.exit(1);
+}
+
+// Verify every top-level property in view_spec.schema.json and command_result.schema.json exists on ViewSpec / CommandResult
+const extractInterfaceFields = (src, ifaceName) => {
+  const re = new RegExp(`export interface ${ifaceName}\\s*\\{([\\s\\S]*?)\\n\\}`);
+  const m = src.match(re);
+  if (!m) {
+    console.error(`Missing interface ${ifaceName} in src/view-spec/types.ts`);
+    process.exit(1);
+  }
+  return new Set([...m[1].matchAll(/^\s*([a-zA-Z0-9_]+)\??\s*:/gm)].map((x) => x[1]));
+};
+
+const viewSpecFields = extractInterfaceFields(viewSpecTypesSrc, 'ViewSpec');
+for (const prop of Object.keys(viewSpecSchema.properties)) {
+  if (!viewSpecFields.has(prop)) {
+    console.error(`ViewSpec interface is missing schema property "${prop}" from view_spec.schema.json`);
+    process.exit(1);
+  }
+}
+
+const commandResultFields = extractInterfaceFields(viewSpecTypesSrc, 'CommandResult');
+for (const prop of Object.keys(commandResultSchema.properties)) {
+  if (!commandResultFields.has(prop)) {
+    console.error(`CommandResult interface is missing schema property "${prop}" from command_result.schema.json`);
+    process.exit(1);
+  }
+}
+
+console.log(
+  `view-spec contract ok: ${viewSpecEnumChecks.length + 1} enums, ${Object.keys(viewSpecSchema.properties).length} ViewSpec fields, ${Object.keys(commandResultSchema.properties).length} CommandResult fields verified`,
+);

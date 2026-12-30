@@ -1,7 +1,7 @@
 import * as React from 'react';
 import React__default from 'react';
 import { N as NavSection, D as DesktopEnabledModules, U as UserAccount, a as DesktopSettings, W as WorkspaceProject, C as CloudByollmConfig, M as McpServerConfig, E as ExtensionApp, I as InstalledExtensionItem, b as MarketplaceCategoryCount } from './index-Bzuu4Obf.js';
-export { H as HiveAtmosphere, a as HiveAtmosphereProps } from './HiveAtmosphere-ByOt_UPA.js';
+export { H as HiveAtmosphere, a as HiveAtmosphereProps } from './HiveAtmosphere-B-psmej5.js';
 export { B as BellChangeEvent, a as BellNotification, b as BellSource, c as BellTarget, N as NotificationBell, T as TextProvider, d as TextSource, e as TxParams, r as relativeTime, s as setTextSource } from './text-B1ecsHBA.js';
 import { UINode } from './types-public.js';
 

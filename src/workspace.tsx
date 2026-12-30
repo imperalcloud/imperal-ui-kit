@@ -24,3 +24,11 @@ export * from './workspace/WorkspaceTandemPopover';
 export * from './workspace/WorkspaceSecurityCenter';
 export * from './parts/components/ChatFeed';
 export { useExclusivePopover, closeAllPopovers } from './parts/lib/popover';
+export {
+  detectLowPowerHardware,
+  shouldDisableEffects,
+  isEffectsDisabledInDom,
+  applyEffectsMode,
+  useEffectsDisabled,
+} from './effects';
+export type { ImperalEffectsMode, LowPowerReason, LowPowerDetection, LowPowerEnv } from './effects';

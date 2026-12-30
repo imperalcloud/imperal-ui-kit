@@ -1,6 +1,6 @@
 {
   "name": "@imperal/ui-kit",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "description": "Imperal declarative UINode -> React renderer — the same UI components the Imperal Panel uses.",
   "type": "module",
   "bin": {
@@ -46,12 +46,18 @@
     "./workspace.css": {
       "types": "./styles.d.ts",
       "default": "./dist/workspace.css"
+    },
+    "./view-spec": {
+      "import": "./dist/view-spec.js",
+      "types": "./dist/view-spec.d.ts"
     }
   },
   "files": [
     "dist",
     "catalog/components.json",
     "contracts/imperal-sdk-ui.json",
+    "contracts/view_spec.schema.json",
+    "contracts/command_result.schema.json",
     "tools/kit-guard",
     "!tools/kit-guard/*.test.mjs",
     "vendor/design-tokens",

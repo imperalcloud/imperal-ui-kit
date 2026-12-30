@@ -6,7 +6,9 @@ interface HiveAtmosphereProps {
     position?: 'fixed' | 'absolute';
     /** 'calm' = the imperal.io page budget (6 packets); 'rich' = all 12, for a hero or the sign-in portal. */
     density?: 'calm' | 'rich';
+    /** Explicitly disable all HiveAtmosphere SVG/animation/pointer-glow work (flat obsidian backdrop only). */
+    disabled?: boolean;
 }
-declare function HiveAtmosphere({ className, position, density }: HiveAtmosphereProps): React__default.JSX.Element;
+declare function HiveAtmosphere({ className, position, density, disabled }: HiveAtmosphereProps): React__default.JSX.Element;
 
 export { HiveAtmosphere as H, type HiveAtmosphereProps as a };

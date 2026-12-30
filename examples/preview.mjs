@@ -5,7 +5,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DeclarativeRenderer, ImperalUIProvider, ViewSkeleton } from '../dist/index.js';
+import { DeclarativeRenderer, ImperalUIProvider, ViewSkeleton, ViewSpecRenderer } from '../dist/index.js';
 import {
   PortalCard,
   PortalEmblem,
@@ -30,6 +30,7 @@ import {
   WorkspaceAutomationIcon,
   WorkspaceBellIcon,
   WorkspaceChatIcon,
+  WorkspaceChatOutline,
   WorkspaceChatThread,
   WorkspaceComposerIsland,
   WorkspaceHomeIcon,
@@ -322,6 +323,8 @@ function renderWorkspaceHtml(theme, url) {
   const rightCollapsed = url.searchParams.get('right') !== 'open';
   const spentOpen = url.searchParams.get('spent') === 'open';
   const railPopoverOpen = url.searchParams.get('railPopover') === 'open';
+  const effectsOff = url.searchParams.get('effects') === 'off';
+  const outlineExpanded = url.searchParams.get('outline') === 'expanded';
   const glowVariant = url.searchParams.get('glow') === 'tier' ? 'tier' : 'default';
   const glowBehaviorParam = url.searchParams.get('glowBehavior');
   const glowBehavior =
@@ -539,6 +542,22 @@ function renderWorkspaceHtml(theme, url) {
     React.createElement(
       WorkspaceStageBody,
       null,
+      React.createElement(WorkspaceChatOutline, {
+        items: [
+          { id: 'm1', label: 'Audit Q4 renovation estimate', time: '18:30', level: 1 },
+          { id: 'm2', label: 'Threshold variance summary', time: '18:31', level: 2 },
+          { id: 'm3', label: 'Electrical panel & glazing sign-off', time: '18:32', level: 1 },
+        ],
+        activeId: 'm2',
+        pins: [
+          { id: 'pin-1', messageId: 'm2', text: 'Two items exceed Q4 threshold', time: '18:31' },
+        ],
+        defaultExpanded: outlineExpanded,
+        topOffset: 56,
+        onSelect: noop,
+        onSelectPin: noop,
+        onRemovePin: noop,
+      }),
       React.createElement(
         WorkspaceChatThread,
         null,
@@ -586,6 +605,8 @@ function renderWorkspaceHtml(theme, url) {
         : {
             onAttach: noop,
             onVoice: noop,
+            onPairAgent: noop,
+            onOpenSettings: noop,
             voiceActive: composerVoice === 'recording',
             ...(composerVoice === 'recording' || composerVoice === 'transcribing'
               ? {
@@ -699,7 +720,7 @@ function renderWorkspaceHtml(theme, url) {
   );
 
   return `<!doctype html>
-<html lang="en" data-theme="${theme}">
+<html lang="en" data-theme="${theme}"${effectsOff ? ' data-effects="off" data-reduce-effects="true"' : ''}>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1343,8 +1364,95 @@ main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 56px; }
 </html>`;
 }
 
+function renderViewSpecHtml(theme, url) {
+  const effectsOff = url.searchParams.get('effects') === 'off';
+  const spec = {
+    schema_version: 1,
+    view_id: 'cluster_status',
+    title: 'Zero-Worker Cluster Status',
+    subtitle: 'Declarative ViewSpecRenderer preview (imperal-sdk v6.21.0 contract)',
+    layout: 'dashboard',
+    actions: [
+      { id: 'refresh', label: 'Refresh', command: 'refresh_cluster', variant: 'secondary', scope: 'global' },
+      { id: 'deploy', label: 'Deploy Release', command: 'deploy_release', variant: 'primary', scope: 'global' },
+    ],
+    blocks: [
+      {
+        id: 'kpis',
+        kind: 'metrics',
+        title: 'Live Health',
+        priority: 'critical',
+        source: {
+          kind: 'static',
+          data: [
+            { label: 'Active Workers', value: 14, delta: '+2 today', progress: 88, sparkline: [8, 10, 11, 13, 14] },
+            { label: 'P95 Latency', value: '42 ms', delta: '-6 ms', progress: 24, sparkline: [58, 52, 49, 45, 42] },
+            { label: 'Success Rate', value: '99.94%', delta: '+0.02%', progress: 99, sparkline: [99.8, 99.9, 99.92, 99.94] },
+          ],
+        },
+      },
+      {
+        id: 'nodes',
+        kind: 'table',
+        title: 'Compute Nodes',
+        priority: 'normal',
+        columns: [
+          { key: 'name', label: 'Node', kind: 'code' },
+          { key: 'region', label: 'Region', kind: 'text' },
+          { key: 'status', label: 'Status', kind: 'badge' },
+          { key: 'cost', label: 'Monthly', kind: 'currency', align: 'right' },
+        ],
+        source: {
+          kind: 'static',
+          data: [
+            { name: 'edge-eu-01', region: 'Frankfurt', status: 'healthy', cost: 48.0 },
+            { name: 'edge-us-02', region: 'Virginia', status: 'healthy', cost: 52.5 },
+            { name: 'worker-ap-01', region: 'Singapore', status: 'draining', cost: 34.0 },
+          ],
+        },
+      },
+      {
+        id: 'events',
+        kind: 'timeline',
+        title: 'Recent Deployments',
+        priority: 'deferred',
+        source: {
+          kind: 'static',
+          data: [
+            { id: 'e1', title: 'v0.23.0 ViewSpecRenderer preview', description: 'Zero-Worker contract verified', timestamp: '20:40' },
+            { id: 'e2', title: 'v0.22.0 ViewSkeleton & DDeferred', description: 'Progressive hydration shipped', timestamp: '11:45' },
+          ],
+        },
+      },
+    ],
+  };
+
+  const body = renderToStaticMarkup(
+    React.createElement(
+      ImperalUIProvider,
+      { theme, locale: 'en', contained: false, effects: effectsOff ? 'off' : 'on' },
+      React.createElement(ViewSpecRenderer, { spec }),
+    ),
+  );
+
+  return `<!doctype html>
+<html lang="en" data-theme="${theme}"${effectsOff ? ' data-effects="off" data-reduce-effects="true"' : ''}>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Imperal UI Kit ViewSpec Preview (${theme})</title>
+<style>${css}
+html, body { margin: 0; padding: 0; background: var(--imp-color-surface-0); color: var(--imp-color-text); font-family: var(--imp-font-sans, system-ui, -apple-system, sans-serif); }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 56px; }
+</style>
+</head>
+<body><main>${body}</main></body>
+</html>`;
+}
+
 function renderHtml(theme, view, url) {
   if (view === 'deferred') return renderDeferredHtml(theme);
+  if (view === 'view-spec') return renderViewSpecHtml(theme, url);
   if (view === 'workspace') return renderWorkspaceHtml(theme, url);
   if (view === 'chat-feed') return renderChatFeedHtml(theme, url);
   if (view === 'activity-center') return renderActivityCenterHtml(theme, url);

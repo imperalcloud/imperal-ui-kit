@@ -1,6 +1,6 @@
 import { UINode, ActionHandler, OnLoadDeferredFn, OnUploadFilesFn } from './types-public.js';
 import React__default from 'react';
-import { e as ImperalUIProviderProps } from './ImperalUIProvider-D5MpRnJd.js';
+import { e as ImperalUIProviderProps } from './ImperalUIProvider-Blkb_PKb.js';
 
 type OnConfirmFn = (message: string) => boolean | Promise<boolean>;
 declare const OnConfirmContext: React__default.Context<OnConfirmFn>;

@@ -263,6 +263,7 @@ export function ViewSkeleton({
       role="status"
       aria-busy="true"
       aria-label={statusLabel}
+      data-testid="view-skeleton"
       data-skeleton-variant={variant}
       className={`space-y-2 ${className}`.trim()}
       style={safeHeight ? { minHeight: safeHeight } : undefined}

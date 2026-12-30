@@ -845,12 +845,15 @@ export const UnifiedPromptComposer: React.FC<UnifiedPromptComposerProps> = ({
 
             {/* Scenario-Specific Bottom Control Strip (e.g. Webbee Code Mode, Tier, Tandem/Share) */}
             {hasBottomBar && (
-              <div className="flex flex-wrap items-center justify-between gap-1.5 px-1 pt-1.5 border-t divide-hairline">
-                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              <div
+                data-testid={`${testIdPrefix}-bottom-bar`}
+                className="flex flex-nowrap items-center justify-between gap-1.5 px-1 pt-1.5 border-t divide-hairline min-w-0 w-full"
+              >
+                <div className="flex flex-1 flex-wrap items-center gap-1.5 min-w-0">
                   {resolvedBottomStart}
                 </div>
                 {resolvedBottomEnd && (
-                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <div className="flex shrink-0 ml-auto items-center justify-end gap-1.5">
                     {resolvedBottomEnd}
                   </div>
                 )}

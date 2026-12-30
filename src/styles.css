@@ -68,3 +68,75 @@
 *::after {
   box-sizing: border-box;
 }
+
+/* ── Canonical "disable all effects" mode ───────────────────────────────────
+ * Activated by `<html data-effects="off">` or `<html data-reduce-effects="true">`
+ * (or on any `.imperal-ui` subtree via `<ImperalUIProvider effects="off">`).
+ * Kept global by scripts/scope-css.mjs so a root attribute on `<html>` reliably
+ * disables backdrop blur, glows, shadows, animations, transitions, and HiveAtmosphere. */
+:root[data-effects="off"],
+:root[data-reduce-effects="true"],
+[data-effects="off"],
+[data-reduce-effects="true"] {
+  --imp-duration-fast: 0ms;
+  --imp-duration-normal: 0ms;
+  --imp-duration-slow: 0ms;
+  --imp-blur-sm: 0px;
+  --imp-blur-md: 0px;
+  --imp-blur-lg: 0px;
+  --imp-shadow-sm: none;
+  --imp-shadow-md: none;
+  --imp-shadow-lg: none;
+  --imp-shadow-xl: none;
+  --imp-elevation-overlay: none;
+  --imp-ws-dur-composer-lift: 0ms;
+  --imp-ws-dur-outline: 0ms;
+  --imp-ws-shadow-popover: none;
+  --imp-ws-shadow-dialog: none;
+  --imp-ws-shadow-tooltip: none;
+  --imp-ws-shadow-composer: none;
+  --imp-ws-shadow-composer-focus: none;
+  --imp-ws-shadow-drawer: none;
+}
+
+[data-effects="off"] *,
+[data-effects="off"] *::before,
+[data-effects="off"] *::after,
+[data-reduce-effects="true"] *,
+[data-reduce-effects="true"] *::before,
+[data-reduce-effects="true"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+[data-effects="off"] .imp-hive-lattice,
+[data-effects="off"] .imp-hive-traffic,
+[data-effects="off"] .imp-hive-glow,
+[data-effects="off"] .imp-hive-light-a,
+[data-effects="off"] .imp-hive-light-b,
+[data-effects="off"] .imp-hive-vignette,
+[data-effects="off"] .imp-portal-loader-glow,
+[data-effects="off"] .imp-portal-loader-beam,
+[data-effects="off"] .imp-portal-veil,
+[data-reduce-effects="true"] .imp-hive-lattice,
+[data-reduce-effects="true"] .imp-hive-traffic,
+[data-reduce-effects="true"] .imp-hive-glow,
+[data-reduce-effects="true"] .imp-hive-light-a,
+[data-reduce-effects="true"] .imp-hive-light-b,
+[data-reduce-effects="true"] .imp-hive-vignette,
+[data-reduce-effects="true"] .imp-portal-loader-glow,
+[data-reduce-effects="true"] .imp-portal-loader-beam,
+[data-reduce-effects="true"] .imp-portal-veil {
+  display: none !important;
+  filter: none !important;
+}
+
+[data-effects="off"] .imp-portal-loader-mark,
+[data-reduce-effects="true"] .imp-portal-loader-mark {
+  filter: none !important;
+}

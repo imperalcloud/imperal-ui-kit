@@ -395,10 +395,10 @@ export const GuideDialogueMessage: React.FC<{
     <div
       data-testid="guide-dialogue-message"
       data-guide-phase={phase || undefined}
-      title={tx('functionCallBlock.guide')}
+      title="Webbee"
       className={`flex w-full min-w-0 max-w-full items-start gap-2 pl-1 text-muted select-text ${compact ? 'text-[13px]' : 'text-[13.5px]'} leading-relaxed`}
     >
-      <Compass className={`h-3.5 w-3.5 mt-[3px] shrink-0 text-accent ${live ? 'animate-pulse' : ''}`} aria-label={tx('functionCallBlock.guide')} />
+      <Compass className={`h-3.5 w-3.5 mt-[3px] shrink-0 text-accent ${live ? 'animate-pulse' : ''}`} aria-label="Webbee" />
       <div className="min-w-0 flex-1 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{clean}</div>
     </div>
   );
@@ -627,7 +627,7 @@ export const AgentActivityGroup: React.FC<{
                     <Compass className="h-3 w-3 text-accent shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1 text-body whitespace-pre-wrap break-words">
                       <span className="font-mono text-2xs font-semibold text-accent mr-1.5">
-                        ✧ {tx('functionCallBlock.guide_2')}
+                        ✧ Webbee
                       </span>
                       {entry.text}
                     </div>
@@ -642,7 +642,7 @@ export const AgentActivityGroup: React.FC<{
                 >
                   <div className="inline-flex items-center gap-1.5 text-2xs font-semibold text-accent">
                     <Compass className="h-3 w-3" />
-                    <span>✧ {tx('functionCallBlock.guide')}</span>
+                    <span>✧ Webbee</span>
                   </div>
                   <div className="text-body mt-0.5 whitespace-pre-wrap break-words">{entry.text}</div>
                 </div>

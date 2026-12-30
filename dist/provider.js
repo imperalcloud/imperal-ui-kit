@@ -1,2 +1,2 @@
 'use client';
-export{b as ImperalUIProvider,c as ImperalUIRoot,d as useImperalUI,e as useUIAction}from'./chunk-V5FJZDHK.js';export{d as ActionProgress,a as Field,b as InlineError,c as Skeleton,e as ToastProvider,f as useToast}from'./chunk-BVB5JBFB.js';
+export{g as ImperalUIProvider,h as ImperalUIRoot,e as applyEffectsMode,b as detectLowPowerHardware,d as isEffectsDisabledInDom,c as shouldDisableEffects,f as useEffectsDisabled,i as useImperalUI,j as useUIAction}from'./chunk-3BA7L475.js';export{d as ActionProgress,a as Field,b as InlineError,c as Skeleton,e as ToastProvider,f as useToast}from'./chunk-BVB5JBFB.js';

@@ -1,0 +1,2 @@
+'use client';
+export{j as VIEW_ACTION_SCOPES,i as VIEW_ACTION_VARIANTS,e as VIEW_BLOCK_KINDS,g as VIEW_COLUMN_ALIGNS,f as VIEW_COLUMN_KINDS,h as VIEW_FIELD_KINDS,d as VIEW_LAYOUTS,m as VIEW_PRIORITIES,l as VIEW_REFRESH_MODES,k as VIEW_SOURCE_KINDS,c as ViewSpecRenderer,b as isSafeNavigationUrl,a as sanitizeSafeNavigationUrl}from'./chunk-WWXAYYTV.js';import'./chunk-YIS575HJ.js';import'./chunk-3BA7L475.js';

@@ -1,4 +1,6 @@
 import React, { useEffect, useRef } from 'react';
+import { useImperalUI } from '../ImperalUIProvider';
+import { useEffectsDisabled } from '../effects';
 
 /**
  * HiveAtmosphere - the Imperal hive backdrop, one source for imperal.io, the panel and Webbee Desktop.
@@ -43,6 +45,8 @@ export interface HiveAtmosphereProps {
   position?: 'fixed' | 'absolute';
   /** 'calm' = the imperal.io page budget (6 packets); 'rich' = all 12, for a hero or the sign-in portal. */
   density?: 'calm' | 'rich';
+  /** Explicitly disable all HiveAtmosphere SVG/animation/pointer-glow work (flat obsidian backdrop only). */
+  disabled?: boolean;
 }
 
 function prefersReducedMotion(): boolean {
@@ -51,13 +55,16 @@ function prefersReducedMotion(): boolean {
     : false;
 }
 
-export function HiveAtmosphere({ className, position = 'fixed', density = 'calm' }: HiveAtmosphereProps) {
+export function HiveAtmosphere({ className, position = 'fixed', density = 'calm', disabled }: HiveAtmosphereProps) {
   const hiveRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const patternId = `imp-hive-${React.useId().replace(/:/g, '')}`;
+  const ui = useImperalUI();
+  const domEffectsDisabled = useEffectsDisabled();
+  const effectsOff = Boolean(disabled || ui.effectsDisabled || domEffectsDisabled);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || effectsOff) return;
     const hive = hiveRef.current;
     if (!hive) return;
     const reduced = prefersReducedMotion();
@@ -115,7 +122,22 @@ export function HiveAtmosphere({ className, position = 'fixed', density = 'calm'
       if (enableGlow) window.removeEventListener('pointermove', onMove);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [effectsOff]);
+
+  if (effectsOff) {
+    return (
+      <div aria-hidden className={['imperal-ui', className].filter(Boolean).join(' ')} style={{ display: 'contents' }}>
+        <div
+          ref={hiveRef}
+          data-density={density}
+          data-position={position}
+          data-effects="off"
+          data-reduced="true"
+          className="imp-hive imp-hive--disabled"
+        />
+      </div>
+    );
+  }
 
   return (
     <div aria-hidden className={['imperal-ui', className].filter(Boolean).join(' ')} style={{ display: 'contents' }}>

@@ -1,9 +1,11 @@
-export { a as DeclarativeRenderer, D as DeclarativeRendererProps, O as OnConfirmContext, b as OnConfirmFn, r as renderChildren, u as useOnConfirm } from './DeclarativeRenderer-DEDff-ub.js';
-export { A as AppIconRenderProps, h as AppIconRenderer, D as DAppIcon, I as ImperalDirection, a as ImperalMessages, b as ImperalTheme, c as ImperalUIConfig, d as ImperalUIProvider, e as ImperalUIProviderProps, f as ImperalUIRoot, i as configureAppIconRenderer, u as useImperalUI, g as useUIAction } from './ImperalUIProvider-D5MpRnJd.js';
+export { a as DeclarativeRenderer, D as DeclarativeRendererProps, O as OnConfirmContext, b as OnConfirmFn, r as renderChildren, u as useOnConfirm } from './DeclarativeRenderer-DzRV32QL.js';
+export { A as AppIconRenderProps, h as AppIconRenderer, D as DAppIcon, I as ImperalDirection, a as ImperalMessages, b as ImperalTheme, c as ImperalUIConfig, d as ImperalUIProvider, e as ImperalUIProviderProps, f as ImperalUIRoot, i as configureAppIconRenderer, u as useImperalUI, g as useUIAction } from './ImperalUIProvider-Blkb_PKb.js';
+export { I as ImperalEffectsMode, L as LowPowerDetection, a as LowPowerEnv, b as LowPowerReason, c as applyEffectsMode, d as detectLowPowerHardware, i as isEffectsDisabledInDom, s as shouldDisableEffects, u as useEffectsDisabled } from './effects-Bq9ZzMLg.js';
 import { UIComponent, UINode, UIAction, ViewSkeletonHint, ViewSkeletonVariant, ViewPriority } from './types-public.js';
 export { ChartDataPoint, Column, ListItemData, OnLoadDeferredFn, OnUploadFilesFn, UploadFilesContext, UploadedFileRef } from './types-public.js';
 import React__default from 'react';
-export { H as HiveAtmosphere, a as HiveAtmosphereProps } from './HiveAtmosphere-ByOt_UPA.js';
+export { H as HiveAtmosphere, a as HiveAtmosphereProps } from './HiveAtmosphere-B-psmej5.js';
+export { CommandEffect, CommandResult, OnExecuteViewCommandFn, OnFetchViewSourceFn, OnViewEmitSignalsFn, OnViewFileRefsFn, OnViewNavigateFn, OnViewRefreshFn, OnViewUploadFilesFn, VIEW_ACTION_SCOPES, VIEW_ACTION_VARIANTS, VIEW_BLOCK_KINDS, VIEW_COLUMN_ALIGNS, VIEW_COLUMN_KINDS, VIEW_FIELD_KINDS, VIEW_LAYOUTS, VIEW_PRIORITIES, VIEW_REFRESH_MODES, VIEW_SOURCE_KINDS, ViewAction, ViewActionScope, ViewActionVariant, ViewBlock, ViewBlockKind, ViewColumn, ViewColumnAlign, ViewColumnKind, ViewCommandContext, ViewField, ViewFieldKind, ViewLayout, ViewRefreshMode, ViewSource, ViewSourceFetchContext, ViewSourceKind, ViewSpec, ViewSpecRenderer, ViewSpecRendererProps, isSafeNavigationUrl, sanitizeSafeNavigationUrl } from './view-spec.js';
 export { A as ActionProgress, F as Field, a as FieldProps, I as InlineError, S as Skeleton, T as ToastProvider, u as useToast } from './primitives-rDLYAT5U.js';
 
 declare function registerComponent(type: string, component: UIComponent): void;

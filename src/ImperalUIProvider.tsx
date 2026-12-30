@@ -4,9 +4,11 @@ import React, { createContext, useCallback, useContext, useMemo, useRef, useStat
 import type { AppIconRenderer } from './components/DAppIcon';
 import type { ActionHandler, OnLoadDeferredFn, OnUploadFilesFn, UIAction } from './types';
 import { useImperalScopeWarning } from './scopeCheck';
+import { useEffectsDisabled, type ImperalEffectsMode } from './effects';
 
 export type ImperalTheme = 'light' | 'dark' | 'system';
 export type ImperalDirection = 'ltr' | 'rtl' | 'auto';
+export type { ImperalEffectsMode };
 
 export interface ImperalMessages {
   close: string;
@@ -182,6 +184,10 @@ export interface ImperalUIConfig {
   theme?: ImperalTheme;
   locale: string;
   direction: ImperalDirection;
+  /** Visual effects mode ('on' | 'off' | 'auto'). Undefined follows documentElement attributes. */
+  effects?: ImperalEffectsMode;
+  /** Resolved flag indicating whether visual effects (blur, glow, shadows, animations) are disabled. */
+  effectsDisabled?: boolean;
   messages: ImperalMessages;
   onAction?: ActionHandler;
   onConfirm?: (message: string) => boolean | Promise<boolean>;
@@ -201,7 +207,7 @@ interface ActionState {
 }
 
 const ImperalUIContext = createContext<ImperalUIConfig>({
-  locale: 'en', direction: 'auto', messages: EN_MESSAGES,
+  locale: 'en', direction: 'auto', effectsDisabled: false, messages: EN_MESSAGES,
 });
 const ImperalUIParentContext = createContext<ImperalUIConfig | null>(null);
 
@@ -210,6 +216,8 @@ export interface ImperalUIProviderProps {
   theme?: ImperalTheme;
   locale?: string;
   direction?: ImperalDirection;
+  /** Visual effects mode: 'off' disables all blur/glow/shadows/animations; 'auto' detects weak hardware. */
+  effects?: ImperalEffectsMode;
   messages?: Partial<ImperalMessages>;
   onAction?: ActionHandler;
   onConfirm?: ImperalUIConfig['onConfirm'];
@@ -223,7 +231,7 @@ export interface ImperalUIProviderProps {
 }
 
 export function ImperalUIProvider({
-  children, theme, locale, direction, messages,
+  children, theme, locale, direction, effects, messages,
   onAction, onConfirm, onError, onLoadDeferred, onUploadFiles, appIconRenderer, contained, className = '', asChild = false,
 }: ImperalUIProviderProps) {
   const parent = useContext(ImperalUIParentContext);
@@ -233,6 +241,8 @@ export function ImperalUIProvider({
   const resolvedTheme: ImperalTheme = theme ?? parent?.theme ?? 'system';
   const resolvedLocale = locale ?? parent?.locale ?? 'en';
   const resolvedDirection = direction ?? parent?.direction ?? 'auto';
+  const resolvedEffects = effects ?? parent?.effects;
+  const effectsDisabled = useEffectsDisabled(resolvedEffects);
   const resolvedOnAction = onAction ?? parent?.onAction;
   const resolvedOnConfirm = onConfirm ?? parent?.onConfirm;
   const resolvedOnError = onError ?? parent?.onError;
@@ -249,6 +259,8 @@ export function ImperalUIProvider({
       theme: resolvedTheme,
       locale: resolvedLocale,
       direction: resolvedDirection,
+      effects: resolvedEffects,
+      effectsDisabled,
       messages: messages ? { ...baseMessages, ...messages } : baseMessages,
       onAction: resolvedOnAction,
       onConfirm: resolvedOnConfirm,
@@ -264,6 +276,8 @@ export function ImperalUIProvider({
     resolvedTheme,
     resolvedLocale,
     resolvedDirection,
+    resolvedEffects,
+    effectsDisabled,
     messages,
     resolvedOnAction,
     resolvedOnConfirm,
@@ -281,7 +295,15 @@ export function ImperalUIProvider({
   );
   if (asChild) return content;
   return (
-    <div ref={scopeRef} className={`imperal-ui ${className}`.trim()} data-theme={resolvedTheme === 'system' ? undefined : resolvedTheme} lang={resolvedLocale} dir={resolvedDirection}>
+    <div
+      ref={scopeRef}
+      className={`imperal-ui ${className}`.trim()}
+      data-theme={resolvedTheme === 'system' ? undefined : resolvedTheme}
+      data-effects={effectsDisabled ? 'off' : resolvedEffects === 'on' ? 'on' : undefined}
+      data-reduce-effects={effectsDisabled ? 'true' : undefined}
+      lang={resolvedLocale}
+      dir={resolvedDirection}
+    >
       {content}
     </div>
   );

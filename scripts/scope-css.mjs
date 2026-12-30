@@ -28,6 +28,10 @@ const out = postcss([
       // Standalone nested dark token scope from @imperal/design-tokens v0.11.1+
       // (used by Lit Hive PortalStage inside a light-themed host page).
       /^\[data-theme=["']?dark["']?\]$/,
+      // Canonical "disable all effects" mode selectors must stay global so setting
+      // data-effects="off" or data-reduce-effects="true" on <html> works everywhere.
+      /^:root\[data-(?:effects|reduce-effects)/,
+      /^\[data-(?:effects|reduce-effects)/,
       // Strictly namespaced canonical ChatFeed classes (.imp-chat-*) stay usable
       // even when mounted directly inside a workspace shell without an outer wrapper.
       /^\.imp-chat-/,

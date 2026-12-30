@@ -682,7 +682,7 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
 
           {hasBottomBar ? (
             <div className="imp-ws-composer-bottom" data-testid={`${testId}-bottom`}>
-            <div className="imp-ws-composer-controls">
+            <div className="imp-ws-composer-controls imp-ws-composer-controls--start" data-testid={`${testId}-controls-start`}>
               {hasModes && activeMode ? (
                 <div ref={modeAnchorRef} className="imp-ws-popover-anchor">
                   <button
@@ -826,32 +826,34 @@ export const WorkspaceComposerIsland: React.FC<WorkspaceComposerIslandProps> = (
               {leftExtras}
             </div>
 
-            <div className="imp-ws-composer-controls">
-              {rightExtras}
-              {hasSettingsTrigger ? (
-                <button
-                  ref={settingsBtnRef}
-                  type="button"
-                  className={['imp-ws-icon-btn', resolvedSettingsOpen ? 'is-active' : '']
-                    .filter(Boolean)
-                    .join(' ')}
-                  aria-label={resolvedSettingsLabel}
-                  aria-haspopup={hasBuiltInSettings ? 'dialog' : undefined}
-                  aria-expanded={resolvedSettingsOpen}
-                  title={resolvedSettingsLabel}
-                  onClick={(e) => {
-                    setOpenMenu(null);
-                    if (hasBuiltInSettings) {
-                      setSettingsOpenState(!resolvedSettingsOpen);
-                    }
-                    onOpenSettings?.(e);
-                  }}
-                  data-testid={`${testId}-settings`}
-                >
-                  <WorkspaceSettingsIcon size={16} />
-                </button>
-              ) : null}
-            </div>
+            {rightExtras || hasSettingsTrigger ? (
+              <div className="imp-ws-composer-controls imp-ws-composer-controls--end" data-testid={`${testId}-controls-end`}>
+                {rightExtras}
+                {hasSettingsTrigger ? (
+                  <button
+                    ref={settingsBtnRef}
+                    type="button"
+                    className={['imp-ws-icon-btn', resolvedSettingsOpen ? 'is-active' : '']
+                      .filter(Boolean)
+                      .join(' ')}
+                    aria-label={resolvedSettingsLabel}
+                    aria-haspopup={hasBuiltInSettings ? 'dialog' : undefined}
+                    aria-expanded={resolvedSettingsOpen}
+                    title={resolvedSettingsLabel}
+                    onClick={(e) => {
+                      setOpenMenu(null);
+                      if (hasBuiltInSettings) {
+                        setSettingsOpenState(!resolvedSettingsOpen);
+                      }
+                      onOpenSettings?.(e);
+                    }}
+                    data-testid={`${testId}-settings`}
+                  >
+                    <WorkspaceSettingsIcon size={16} />
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
           </div>
           ) : null}
         </div>
