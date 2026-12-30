@@ -17,7 +17,7 @@ export interface HeaderBadge {
 }
 
 const BADGE_TONES: Record<NonNullable<HeaderBadge['tone']>, string> = {
-  neutral: 'bg-raised text-muted',
+  neutral: 'imp-d-bg-c imp-d-tx-m',
   info: 'bg-[color-mix(in_srgb,var(--imp-color-info)_14%,transparent)] text-info',
   success: 'bg-[color-mix(in_srgb,var(--imp-color-success)_14%,transparent)] text-success',
   warning: 'bg-[color-mix(in_srgb,var(--imp-color-warning)_16%,transparent)] text-warning',
@@ -50,7 +50,7 @@ export const DHeader: UIComponent = ({ node, onAction }) => {
     3: 'text-lg',
     4: 'text-base',
   };
-  const cls = `${sizes[level] || 'text-xl'} font-semibold text-body leading-tight break-words`;
+  const cls = `${sizes[level] || 'text-xl'} font-semibold imp-d-tx leading-tight break-words`;
 
   const heading =
     level === 1 ? <h1 className={cls}>{text}</h1> :
@@ -64,9 +64,9 @@ export const DHeader: UIComponent = ({ node, onAction }) => {
 
   if (!hasExtended) {
     return (
-      <div>
+      <div className="min-w-0">
         {heading}
-        <p className="text-sm text-muted mt-1">{subtitle}</p>
+        <p className="text-sm imp-d-tx-m mt-1 break-words">{subtitle}</p>
       </div>
     );
   }
@@ -84,7 +84,7 @@ export const DHeader: UIComponent = ({ node, onAction }) => {
     <div className="flex flex-wrap items-start justify-between gap-3 min-w-0">
       <div className="flex items-start gap-2.5 min-w-[min(100%,14rem)] flex-1">
         {icon && (
-          <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-raised text-body">
+          <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg imp-d-bg-c imp-d-tx">
             <DIcon node={{ type: 'icon', props: { name: icon, size: 'md' } }} />
           </span>
         )}
@@ -100,13 +100,13 @@ export const DHeader: UIComponent = ({ node, onAction }) => {
               </span>
             ))}
           </div>
-          {subtitle && <p className="text-sm text-muted mt-0.5 leading-snug break-words">{subtitle}</p>}
+          {subtitle && <p className="text-sm imp-d-tx-m mt-0.5 leading-snug break-words">{subtitle}</p>}
           {summaryItems.length > 0 && (
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-testid="header-status-summary">
               {summaryItems.map((item) => (
                 <span
                   key={item.key}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-card px-2 py-0.5 text-xs text-muted"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full imp-d-bg-s border imp-d-bd px-2 py-0.5 text-xs imp-d-tx-m"
                 >
                   <span
                     aria-hidden="true"
@@ -114,7 +114,7 @@ export const DHeader: UIComponent = ({ node, onAction }) => {
                     style={{ backgroundColor: item.dot }}
                   />
                   <span>{item.label}</span>
-                  <span className="font-mono font-semibold text-body">{item.count}</span>
+                  <span className="font-mono font-semibold imp-d-tx">{item.count}</span>
                 </span>
               ))}
             </div>

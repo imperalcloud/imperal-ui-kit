@@ -11,11 +11,11 @@ import type { UIComponent, UIAction } from '../types';
 function nodeIcon(name: unknown, hasChildren: boolean) {
   if (typeof name === 'string' && name) {
     const Named = (LucideIcons as any)[name];
-    if (Named) return <Named className="size-3.5 shrink-0 text-muted" />;
+    if (Named) return <Named className="size-3.5 shrink-0 imp-d-tx-m" />;
   }
   return hasChildren
     ? <Folder className="size-3.5 shrink-0 text-warning" />
-    : <File className="size-3.5 shrink-0 text-muted" />;
+    : <File className="size-3.5 shrink-0 imp-d-tx-m" />;
 }
 
 function TreeNode({ node, depth, onAction }: { node: any; depth: number; onAction?: (a: UIAction) => void }) {
@@ -31,15 +31,15 @@ function TreeNode({ node, depth, onAction }: { node: any; depth: number; onActio
         aria-level={depth + 1}
         aria-selected={false}
         onClick={() => (hasChildren ? setExpanded(!expanded) : node.on_click && onAction?.(node.on_click))}
-        className="focus-ring flex w-full items-center gap-1.5 rounded px-1 py-1 text-sm text-body hover:bg-card"
-        style={{ paddingLeft: `${depth * 16 + 4}px` }}
+        className="imp-touch-target focus-ring flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-sm imp-d-tx imp-d-hv-bg transition-colors"
+        style={{ paddingLeft: `${depth * 16 + 6}px` }}
       >
         {hasChildren
-          ? <ChevronRight aria-hidden="true" className={`size-3.5 shrink-0 transition-transform motion-reduce:transition-none ${expanded ? 'rotate-90' : ''}`} />
+          ? <ChevronRight aria-hidden="true" className={`size-3.5 shrink-0 imp-d-tx-m transition-transform motion-reduce:transition-none ${expanded ? 'rotate-90' : ''}`} />
           : <span aria-hidden="true" className="w-3.5 shrink-0" />}
         {nodeIcon(node.icon, hasChildren)}
         <span className="min-w-0 truncate">{node.label}</span>
-        {node.badge != null && <span className="ml-auto shrink-0 text-xs text-muted tabular-nums">{node.badge}</span>}
+        {node.badge != null && <span className="ml-auto shrink-0 text-xs imp-d-tx-m tabular-nums">{node.badge}</span>}
       </button>
       {expanded && hasChildren && (
         <ul role="group" className="space-y-0">

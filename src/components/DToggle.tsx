@@ -57,20 +57,20 @@ export const DToggle: UIComponent = ({ node, onAction }) => {
   };
 
   return (
-    <div className="flex items-center gap-2 py-0.5">
+    <div className="flex items-center gap-2.5 py-0.5">
       <button
         type="button"
         onClick={toggle}
         role="switch"
         aria-checked={checked}
         aria-label={label || param_name}
-        className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-focus/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent ${
-          checked ? 'bg-primary' : 'bg-raised'
+        className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-focus/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent before:content-[''] before:absolute before:-inset-y-2.5 before:-inset-x-1 ${
+          checked ? 'bg-primary' : 'imp-d-bg-c'
         }`}
       >
         <span
           aria-hidden="true"
-          className={`absolute left-0 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
+          className={`imp-d-switch-thumb absolute left-0 top-0.5 h-5 w-5 rounded-full shadow-sm transition-transform ${
             checked ? 'translate-x-[1.375rem]' : 'translate-x-0.5'
           }`}
         />

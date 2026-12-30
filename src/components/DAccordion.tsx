@@ -18,7 +18,7 @@ export const DAccordion: UIComponent = ({ node, onAction }) => {
   };
 
   return (
-    <div className="divide-y divide-hairline">
+    <div className="divide-y imp-d-div">
       {sections.map((s: any, index: number) => {
         const itemId = String(s.id ?? index);
         const panelId = `${baseId}-panel-${itemId}`;
@@ -32,12 +32,13 @@ export const DAccordion: UIComponent = ({ node, onAction }) => {
             aria-expanded={expanded}
             aria-controls={panelId}
             onClick={() => toggle(itemId)}
-            className="focus-ring flex items-center gap-2 w-full py-2.5 px-1 text-sm text-body hover:text-body"
+            className="imp-touch-target focus-ring flex items-center gap-2 w-full py-2.5 px-1.5 rounded-md text-sm imp-d-tx imp-d-hv-bg transition-colors text-left"
           >
             <ChevronRight
-              className={`w-4 h-4 transition-transform ${expanded ? 'rotate-90' : ''}`}
+              aria-hidden="true"
+              className={`w-4 h-4 shrink-0 imp-d-tx-m transition-transform ${expanded ? 'rotate-90' : ''}`}
             />
-            <span className="font-medium">{s.title}</span>
+            <span className="font-medium min-w-0 break-words">{s.title}</span>
           </button>
           {expanded && (
             <div id={panelId} role="region" aria-labelledby={buttonId} className="pl-6 pb-3 space-y-2">{renderChildren(s.children, onAction)}</div>

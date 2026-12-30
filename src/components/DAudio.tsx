@@ -13,7 +13,7 @@ export const DAudio: UIComponent = ({ node }) => {
 
   if (!src) {
     return (
-      <div className="bg-card rounded-lg p-4 text-sm text-muted text-center">
+      <div className="imp-d-well p-4 text-sm imp-d-tx-m text-center">
         No audio source
       </div>
     );
@@ -21,15 +21,15 @@ export const DAudio: UIComponent = ({ node }) => {
 
   if (error) {
     return (
-      <div className="bg-card rounded-lg p-4 text-sm text-muted text-center">
+      <div className="imp-d-well p-4 text-sm imp-d-tx-m text-center">
         Audio unavailable
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
-      {title && <p className="text-sm font-medium text-body">{title}</p>}
+    <div className="flex flex-col gap-1.5 min-w-0">
+      {title && <p className="text-sm font-medium imp-d-tx">{title}</p>}
       {/* Declarative media may not provide a caption URL; host content policy supplies it when available. */}
       {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
       <audio

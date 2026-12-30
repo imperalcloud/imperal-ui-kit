@@ -1,7 +1,7 @@
 {
   "catalogVersion": 1,
   "contractVersion": 2,
-  "sdkVersionTested": "6.17.0",
+  "sdkVersionTested": "6.20.0",
   "summary": {
     "totalVisualTypes": 64,
     "stableCount": 63,

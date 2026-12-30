@@ -23,9 +23,16 @@ const RULES = {
   hex: /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g,
   tailwindPalette: /\b(?:bg|text|border(?:-[trblxyse])?|ring|fill|stroke|from|to|via|divide(?:-[xy])?|decoration|outline|shadow|accent|caret|placeholder)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}(?:\/\d{1,3})?\b/g,
   rawColorFn: /\b(?:rgba?|hsla?)\([^)]*\)/g,
-  rawWhiteBlackText: /\btext-(?:white|black)\b/g,
+  rawWhiteBlackText: /\btext-(?:white|black)(?:\/\d{1,3})?\b/g,
   textRoleAsFill: /\bbackground(?:-color|Color)?\s*:\s*[^;,\n]*var\(--imp-color-(?:danger|success|warning|info|accent)\)/g,
 };
+
+/**
+ * Raw neutral white/black utilities (bg-white, bg-black, bg-black/60,
+ * border-white, etc.) are strictly forbidden in declarative D*.tsx components:
+ * use semantic Workspace v4 / surface / scrim / thumb tokens instead.
+ */
+const DECLARATIVE_RAW_NEUTRAL = /\b(?:bg|text|border(?:-[trblxyse])?|ring|fill|stroke|from|to|via|divide(?:-[xy])?|decoration|outline|shadow|accent|caret|placeholder)-(?:white|black)(?:\/\d{1,3})?\b/g;
 
 const SEMANTIC_SOLID_BG = /\bbg-(danger|success|warning|info|accent)\b(?![-/])/g;
 const SEMANTIC_FILL_BG = /\bbg-(danger|success|warning|info|accent)-fill\b/g;
@@ -86,7 +93,7 @@ const problems = [];
 let scanned = 0;
 for (const file of walk(SRC)) {
   scanned++;
-  const rel = relative(root, file);
+  const rel = relative(root, file).replace(/\\/g, '/');
   const lines = readFileSync(file, 'utf8').split('\n');
   for (const [rule, re] of Object.entries(RULES)) {
     const hits = [];
@@ -100,6 +107,14 @@ for (const file of walk(SRC)) {
     } else if (allowed && hits.length < allowed) {
       problems.push(`${rel}: allowance for ${rule} is ${allowed} but only ${hits.length} remain — lower it in scripts/check-token-usage.mjs`);
     }
+  }
+  const isDeclarativeComponent = /^src\/components\/D[^/]*\.tsx$/.test(rel) && !rel.endsWith('.test.tsx');
+  if (isDeclarativeComponent) {
+    lines.forEach((line, i) => {
+      for (const m of line.matchAll(DECLARATIVE_RAW_NEUTRAL)) {
+        problems.push(`${rel}:${i + 1}: raw neutral utility "${m[0]}" in declarative component — use semantic Workspace v4 / surface / scrim / thumb tokens instead`);
+      }
+    });
   }
   if (!rel.endsWith('.test.ts') && !rel.endsWith('.test.tsx')) {
     lines.forEach((line, i) => {
@@ -137,5 +152,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `token usage OK: ${scanned} files in src/, 0 primitive tokens, 0 hex, 0 Tailwind palette classes, 0 raw rgb/hsl(), 0 raw text-white/black, and 0 text-on-text-role fill mismatches outside ${Object.keys(ALLOWED).length} listed exception(s)`,
+  `token usage OK: ${scanned} files in src/, 0 primitive tokens, 0 hex, 0 Tailwind palette classes, 0 raw rgb/hsl(), 0 raw text-white/black, 0 raw neutral classes in D*.tsx, and 0 text-on-text-role fill mismatches outside ${Object.keys(ALLOWED).length} listed exception(s)`,
 );

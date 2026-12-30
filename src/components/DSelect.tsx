@@ -305,13 +305,15 @@ export const DSelect: UIComponent = ({ node, onAction }) => {
           </button>
 
           {open && (
-            <div className="surface-overlay absolute left-0 right-0 z-50 mt-1 overflow-hidden">
-              <div className="flex items-center gap-2 border-b border-hair px-2.5 py-2">
-                <Search aria-hidden="true" className="size-4 shrink-0 text-muted" />
+            <div className="surface-overlay imp-d-overlay absolute left-0 right-0 z-[var(--imp-z-popover)] mt-1 overflow-hidden">
+              <div className="flex items-center gap-2 border-b imp-d-bd px-2.5 py-2">
+                <Search aria-hidden="true" className="size-4 shrink-0 imp-d-tx-m" />
                 <input
                   ref={searchInputRef}
                   id={searchInputId}
                   type="text"
+                  inputMode="search"
+                  enterKeyHint="search"
                   value={query}
                   onChange={event => setQuery(event.target.value)}
                   onKeyDown={handleSearchKeyDown}
@@ -320,7 +322,7 @@ export const DSelect: UIComponent = ({ node, onAction }) => {
                   aria-autocomplete="list"
                   aria-controls={listboxId}
                   aria-activedescendant={activeOptionId}
-                  className="min-w-0 flex-1 bg-transparent text-sm text-body placeholder:text-subtle focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-sm imp-d-tx placeholder:text-subtle focus:outline-none"
                 />
                 {query && (
                   <button
@@ -330,7 +332,7 @@ export const DSelect: UIComponent = ({ node, onAction }) => {
                       setQuery('');
                       searchInputRef.current?.focus();
                     }}
-                    className="grid size-6 place-items-center rounded text-muted hover:bg-card hover:text-body focus-ring"
+                    className="imp-touch-icon relative grid size-7 place-items-center rounded imp-d-tx-m imp-d-hv-bg imp-d-hv-tx focus-ring before:content-[''] before:absolute before:-inset-2"
                   >
                     <X aria-hidden="true" className="size-3.5" />
                   </button>
@@ -341,10 +343,10 @@ export const DSelect: UIComponent = ({ node, onAction }) => {
                 id={listboxId}
                 role="listbox"
                 aria-label={typeof label === 'string' && label.trim() ? label : placeholder}
-                className="max-h-64 overflow-y-auto py-1"
+                className="max-h-64 overflow-y-auto overscroll-contain py-1"
               >
                 {filteredOptions.length === 0 ? (
-                  <p className="px-3 py-4 text-center text-xs text-muted">{empty_message}</p>
+                  <p className="px-3 py-4 text-center text-xs imp-d-tx-m">{empty_message}</p>
                 ) : (
                   groupedOptions.map(({ group, items }) => {
                     const renderItem = ({ option, flatIndex }: { option: SelectOption; flatIndex: number }) => {
@@ -370,12 +372,12 @@ export const DSelect: UIComponent = ({ node, onAction }) => {
                               selectOption(option);
                             }
                           }}
-                          className={`flex min-h-9 cursor-pointer items-start gap-2 px-3 py-2 text-sm transition-colors ${
+                          className={`imp-touch-target flex min-h-9 cursor-pointer items-start gap-2 px-3 py-2 text-sm transition-colors ${
                             option.disabled
                               ? 'cursor-not-allowed opacity-50'
                               : isActive
-                                ? 'bg-raised text-body'
-                                : 'text-body hover:bg-card'
+                                ? 'imp-d-bg-h imp-d-tx'
+                                : 'imp-d-tx imp-d-hv-bg'
                           }`}
                         >
                           <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">

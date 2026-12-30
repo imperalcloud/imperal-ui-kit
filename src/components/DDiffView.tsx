@@ -60,20 +60,20 @@ export const DDiffView: UIComponent = ({ node }) => {
       data-testid="diffview"
       data-truncated={String(Boolean(truncated))}
       aria-label={isRu ? `Изменения в файле ${path}` : `Diff for ${path}`}
-      className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl bg-[var(--imp-color-surface-card)] text-[var(--imp-color-text)]"
+      className="imp-d-card w-full min-w-0 max-w-full overflow-hidden"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b divide-hairline bg-[var(--imp-color-surface-2)] px-3.5 py-2.5">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b imp-d-bd imp-d-bg-i px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
-          <FileCode2 className="h-4 w-4 shrink-0 text-[var(--imp-color-text-muted)]" aria-hidden="true" />
+          <FileCode2 className="h-4 w-4 shrink-0 imp-d-tx-m" aria-hidden="true" />
           <span
             data-testid="diffview-path"
-            className="truncate font-mono text-xs font-medium text-[var(--imp-color-text)]"
+            className="truncate font-mono text-xs font-medium imp-d-tx"
             title={path}
           >
             {path}
           </span>
           {language && (
-            <span className="rounded bg-[var(--imp-color-surface-card)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--imp-color-text-muted)]">
+            <span className="rounded imp-d-bg-c px-1.5 py-0.5 font-mono text-[10px] imp-d-tx-m">
               {language}
             </span>
           )}
@@ -98,12 +98,12 @@ export const DDiffView: UIComponent = ({ node }) => {
       {hunks.length === 0 ? (
         <div
           data-testid="diffview-empty"
-          className="px-4 py-6 text-center text-xs text-[var(--imp-color-text-muted)]"
+          className="px-4 py-6 text-center text-xs imp-d-tx-m"
         >
           {isRu ? 'Изменений строк нет.' : 'No line changes.'}
         </div>
       ) : (
-        <div className="max-w-full overflow-x-auto">
+        <div className="max-w-full overflow-x-auto overscroll-x-contain">
           <table className="w-full border-separate border-spacing-0 font-mono text-xs leading-5">
             <tbody>
               {hunks.map((hunk, hunkIdx) => (
@@ -126,7 +126,7 @@ export const DDiffView: UIComponent = ({ node }) => {
                       ? 'text-[var(--imp-diff-add-ink)]'
                       : isDel
                         ? 'text-[var(--imp-diff-del-ink)]'
-                        : 'text-[var(--imp-color-text-muted)]';
+                        : 'imp-d-tx-m';
 
                     return (
                       <tr
@@ -134,16 +134,16 @@ export const DDiffView: UIComponent = ({ node }) => {
                         data-diff-kind={line.kind}
                         className={rowClass}
                       >
-                        <td className="w-10 select-none border-r divide-hairline px-2 py-0.5 text-right text-[11px] tabular-nums text-[var(--imp-color-text-muted)]">
+                        <td className="w-10 select-none border-r imp-d-bd px-2 py-0.5 text-right text-[11px] tabular-nums imp-d-tx-m">
                           {line.old_line ?? ''}
                         </td>
-                        <td className="w-10 select-none border-r divide-hairline px-2 py-0.5 text-right text-[11px] tabular-nums text-[var(--imp-color-text-muted)]">
+                        <td className="w-10 select-none border-r imp-d-bd px-2 py-0.5 text-right text-[11px] tabular-nums imp-d-tx-m">
                           {line.new_line ?? ''}
                         </td>
                         <td className={`w-5 select-none px-1.5 py-0.5 text-center font-semibold ${signColor}`}>
                           {sign}
                         </td>
-                        <td className="whitespace-pre px-2 py-0.5 text-[var(--imp-color-text)]">
+                        <td className="whitespace-pre px-2 py-0.5 imp-d-tx">
                           {line.text}
                         </td>
                       </tr>

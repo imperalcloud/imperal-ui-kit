@@ -24,10 +24,10 @@ function ToolbarBtn({
       onClick={onClick}
       title={title}
       className={[
-        'p-1.5 rounded text-xs transition-all duration-150',
+        'imp-touch-icon inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-md px-2 py-1 text-xs transition-colors focus-ring',
         active
-          ? 'bg-primary/20 text-primary'
-          : 'text-muted hover:text-body hover:bg-card',
+          ? 'imp-d-bg-sel imp-d-tx-act'
+          : 'imp-d-tx-m imp-d-hv-tx imp-d-hv-bg',
       ].join(' ')}
     >
       {children}
@@ -36,7 +36,7 @@ function ToolbarBtn({
 }
 
 function ToolbarDivider() {
-  return <div className="w-px h-4 bg-card mx-1 flex-shrink-0" />;
+  return <div className="w-px h-4 imp-d-bg-bd mx-1 flex-shrink-0" />;
 }
 
 // ── Main component ───────────────────────────────────────────────────────────
@@ -117,7 +117,7 @@ export const DRichEditor: UIComponent = ({ node, onAction }) => {
     content: initContent,
     editorProps: {
       attributes: {
-        class: 'prose prose-invert prose-sm max-w-none focus:outline-none min-h-[7.5rem] px-3 py-2',
+        class: 'prose prose-sm max-w-none imp-d-tx focus:outline-none min-h-[7.5rem] px-3 py-2',
         role: 'textbox',
         'aria-multiline': 'true',
         id: controlId,
@@ -165,10 +165,10 @@ export const DRichEditor: UIComponent = ({ node, onAction }) => {
 
   return (
     <Field label={label} labelId={labelId} controlId={controlId} description={description} error={error} required={required}>{() => (
-    <div className="surface flex flex-col overflow-hidden focus-within:outline focus-within:outline-2 focus-within:outline-[var(--imp-color-focus-ring)] focus-within:outline-offset-2">
+    <div className="surface imp-d-well flex flex-col overflow-hidden focus-within:outline focus-within:outline-2 focus-within:outline-[var(--imp-color-focus-ring)] focus-within:outline-offset-2">
       {/* Toolbar */}
       {toolbar && editor && (
-        <div className="flex items-center flex-wrap gap-0 px-2 py-1.5 border-b divide-hairline bg-app/50">
+        <div className="flex items-center flex-nowrap overflow-x-auto overscroll-x-contain gap-0.5 px-2 py-1.5 border-b imp-d-bd imp-d-bg-s">
           <ToolbarBtn active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} title="Bold">
             <span className="font-bold">B</span>
           </ToolbarBtn>

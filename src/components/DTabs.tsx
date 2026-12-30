@@ -192,11 +192,11 @@ export const DTabs: UIComponent = ({ node, onAction }) => {
     <div className="flex flex-col gap-0 flex-1 min-h-0 min-w-0" data-overflow-mode={overflow}>
       <div
         ref={barRef}
-        className="flex flex-nowrap items-center gap-1 border-b divide-hairline flex-shrink-0 min-w-0"
+        className="flex flex-nowrap items-center gap-1 border-b imp-d-bd flex-shrink-0 min-w-0"
       >
         <div
           role="tablist"
-          className={`flex flex-nowrap items-center gap-0 min-w-0 ${overflow === 'scroll' ? 'overflow-x-auto' : 'overflow-visible'}`}
+          className={`flex flex-nowrap items-center gap-0 min-w-0 ${overflow === 'scroll' ? 'overflow-x-auto overscroll-x-contain' : 'overflow-visible'}`}
         >
           {visibleTabs.map((tab, index) => {
             const isActive = tab.id === active;
@@ -217,8 +217,10 @@ export const DTabs: UIComponent = ({ node, onAction }) => {
                   if (event.key === 'End') { event.preventDefault(); moveFocus(0, normalizedTabs.length - 1 - index); }
                 }}
                 className={[
-                  'inline-flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors border-b-2 -mb-px focus-ring',
-                  isActive ? 'border-primary text-body' : 'border-transparent text-muted hover:text-body hover:border-strong',
+                  'imp-touch-target inline-flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors border-b-2 -mb-px focus-ring',
+                  isActive
+                    ? 'imp-d-bd-a imp-d-tx'
+                    : 'border-transparent imp-d-tx-m imp-d-hv-tx imp-d-hv-bd',
                 ].join(' ')}
               >
                 {renderTabMeta(tab)}
@@ -236,8 +238,10 @@ export const DTabs: UIComponent = ({ node, onAction }) => {
               onClick={() => setMoreOpen((v) => !v)}
               data-testid="tabs-more-button"
               className={[
-                'inline-flex items-center gap-1 px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors border-b-2 -mb-px focus-ring',
-                activeInHidden ? 'border-primary text-body' : 'border-transparent text-muted hover:text-body',
+                'imp-touch-target inline-flex items-center gap-1 px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors border-b-2 -mb-px focus-ring',
+                activeInHidden
+                  ? 'imp-d-bd-a imp-d-tx'
+                  : 'border-transparent imp-d-tx-m imp-d-hv-tx',
               ].join(' ')}
             >
               <span>{ui.messages.more}</span>
@@ -247,7 +251,7 @@ export const DTabs: UIComponent = ({ node, onAction }) => {
             {moreOpen && (
               <div
                 role="menu"
-                className="surface-overlay absolute right-0 top-full z-[var(--imp-z-popover)] mt-1 min-w-48 w-max max-w-64 p-1"
+                className="surface-overlay imp-d-overlay absolute right-0 top-full z-[var(--imp-z-popover)] mt-1 min-w-48 w-max max-w-[min(16rem,calc(100vw-2rem))] p-1"
               >
                 {hiddenTabs.map((tab) => {
                   const isActive = tab.id === active;
@@ -259,8 +263,10 @@ export const DTabs: UIComponent = ({ node, onAction }) => {
                       aria-checked={isActive}
                       onClick={() => selectTab(tab.id)}
                       className={[
-                        'flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left text-sm whitespace-nowrap transition-colors focus-ring',
-                        isActive ? 'bg-raised text-body font-medium' : 'text-muted hover:bg-raised hover:text-body',
+                        'imp-touch-target flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left text-sm whitespace-nowrap transition-colors focus-ring',
+                        isActive
+                          ? 'imp-d-bg-sel imp-d-tx font-medium'
+                          : 'imp-d-tx-m imp-d-hv-bg imp-d-hv-tx',
                       ].join(' ')}
                     >
                       <span className="inline-flex items-center gap-1.5 min-w-0">

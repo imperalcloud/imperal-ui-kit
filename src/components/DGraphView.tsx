@@ -814,7 +814,7 @@ const DGraphView: UIComponent = ({ node, onAction }) => {
             Loading graph renderer…
           </div>
         )}
-        <div className="absolute bottom-2 right-2 text-[.625rem] text-muted bg-black/70 px-2 py-1 rounded border divide-hairline pointer-events-none font-mono">
+        <div className="imp-d-overlay absolute bottom-2 right-2 text-[.625rem] imp-d-tx-m px-2 py-1 pointer-events-none font-mono">
           Showing {visibleNodeCount} / {totalNodes} nodes · {visibleEdgeCount} / {totalEdges} edges
           · {layout} · {lastAction}
         </div>

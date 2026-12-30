@@ -63,17 +63,22 @@ export const DMultiSelect: UIComponent = ({ node }) => {
     <Field label={label} description={description} error={error} required={required}>{ids => (
     <div className="space-y-2">
       {selected.length > 0 && (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1.5">
           {selected.map(v => {
             const opt = options.find(o => o.value === v);
             return (
               <span
                 key={v}
-                className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary/15 text-primary text-xs rounded-full"
+                className="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 imp-d-bg-sel imp-d-tx-act text-xs font-medium rounded-full"
               >
-                {opt?.label || v}
-                <button type="button" onClick={() => toggle(v)} aria-label={`Remove ${opt?.label || v}`}>
-                  <X className="w-3 h-3" />
+                <span>{opt?.label || v}</span>
+                <button
+                  type="button"
+                  onClick={() => toggle(v)}
+                  aria-label={`Remove ${opt?.label || v}`}
+                  className="relative inline-flex items-center justify-center min-h-6 min-w-6 rounded-full imp-d-hv-bg focus-ring before:content-[''] before:absolute before:-inset-2"
+                >
+                  <X aria-hidden="true" className="w-3.5 h-3.5" />
                 </button>
               </span>
             );
@@ -91,7 +96,7 @@ export const DMultiSelect: UIComponent = ({ node }) => {
             if (e.target.value) toggle(e.target.value);
             e.target.value = '';
           }}
-          className="field-chrome w-full rounded-md px-3 py-2 text-sm text-body focus:ring-2 focus:ring-focus focus:outline-none"
+          className="control-base"
         >
           <option value="">{placeholder || 'Add...'}</option>
           {available.map(o => (

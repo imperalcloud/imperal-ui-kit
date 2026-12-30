@@ -58,7 +58,7 @@ export const DCheckbox: UIComponent = ({ node, onAction }) => {
 
   return (
     <div className="flex min-w-0 flex-col field-gap">
-      <div className="flex items-start gap-2">
+      <div className="imp-touch-target flex items-center gap-2.5 py-0.5">
         <input
           id={id}
           type="checkbox"
@@ -72,15 +72,15 @@ export const DCheckbox: UIComponent = ({ node, onAction }) => {
             if (form) form.setField(param_name, next); else setLocal(next);
             if (on_change) void action.run({ ...on_change, params: { ...(on_change.params ?? {}), [param_name]: next } });
           }}
-          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded accent-[var(--imp-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-4 w-4 shrink-0 cursor-pointer rounded imp-d-acc focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
         />
         {label && (
-          <label htmlFor={id} className="cursor-pointer text-sm text-body">
+          <label htmlFor={id} className="cursor-pointer text-sm imp-d-tx select-none">
             {label}{required && <span className="field-required"> *</span>}
           </label>
         )}
       </div>
-      {description && <p id={descriptionId} className="text-xs text-muted">{description}</p>}
+      {description && <p id={descriptionId} className="text-xs imp-d-tx-m">{description}</p>}
       {error && <InlineError id={errorId}>{error}</InlineError>}
     </div>
   );

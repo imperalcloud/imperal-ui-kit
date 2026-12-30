@@ -64,9 +64,9 @@ export const DCard: UIComponent = ({ node, onAction }) => {
       onKeyDown={isClickable ? handleKeyDown : undefined}
       className={[
         'flex flex-col',
-        border ? 'surface-raised' : 'bg-card/60 card-shape',
+        border ? 'surface-raised imp-d-card' : 'imp-d-bg-s/70 card-shape',
         padding ? 'card-pad' : '',
-        isClickable ? 'surface-interactive cursor-pointer focus-ring' : '',
+        isClickable ? 'imp-d-card-interactive surface-interactive cursor-pointer focus-ring' : '',
       ].filter(Boolean).join(' ')}
     >
       {(title || subtitle) && (
@@ -74,19 +74,19 @@ export const DCard: UIComponent = ({ node, onAction }) => {
           'flex flex-col gap-0.5',
           bodyNodes || footerNodes ? 'mb-3' : '',
         ].filter(Boolean).join(' ')}>
-          {title && <h3 className="text-sm font-semibold text-body">{title}</h3>}
-          {subtitle && <p className="text-xs text-subtle">{subtitle}</p>}
+          {title && <h3 className="text-sm font-semibold imp-d-tx">{title}</h3>}
+          {subtitle && <p className="text-xs imp-d-tx-m">{subtitle}</p>}
         </header>
       )}
 
       {bodyNodes && bodyNodes.length > 0 && (
-        <div className="flex-1 flex flex-col gap-3">
+        <div className="flex-1 flex flex-col gap-3 min-w-0">
           {renderChildren(bodyNodes, onAction)}
         </div>
       )}
 
       {footerNodes && footerNodes.length > 0 && (
-        <footer className="flex items-center gap-2 mt-3 pt-3 border-t divide-hairline">
+        <footer className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t imp-d-bd">
           {renderChildren(footerNodes, onAction)}
         </footer>
       )}

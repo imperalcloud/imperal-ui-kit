@@ -39,7 +39,7 @@ export const DAppIcon: UIComponent = ({ node }) => {
 
   return (
     <div
-      className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary/15 text-primary"
+      className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-[color-mix(in_srgb,var(--imp-ws-accent,var(--imp-color-primary))_15%,transparent)] imp-d-tx-a"
       role="img"
       aria-label={`${displayName} icon`}
     >

@@ -28,14 +28,14 @@ export const DLink: UIComponent = ({ node, onAction }) => {
   };
 
   if (!resolvedHref && !actionable) {
-    return <span className="text-sm text-muted">{label}</span>;
+    return <span className="text-sm imp-d-tx-m">{label}</span>;
   }
 
   return (
     <a
       href={resolvedHref || '#'}
       onClick={handleClick}
-      className="text-sm text-primary hover:text-primary underline underline-offset-2 focus-ring"
+      className="text-sm imp-d-tx-a imp-d-hv-tx-a underline underline-offset-2 focus-ring"
     >
       {label}
     </a>

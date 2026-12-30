@@ -50,11 +50,11 @@ function SelectCheckbox({ checked, onChange, className = '' }:
       aria-checked={checked}
       aria-label={checked ? 'Deselect item' : 'Select item'}
       onClick={e => { e.stopPropagation(); onChange(); }}
-      className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 focus-visible:ring-2 focus-visible:ring-focus/70 ${
-        checked ? 'bg-primary border-primary' : 'border-strong hover:border-strong'
+      className={`relative w-4 h-4 rounded border-2 flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 focus-visible:ring-2 focus-visible:ring-focus/70 before:content-[''] before:absolute before:-inset-3 ${
+        checked ? 'bg-primary border-primary' : 'imp-d-bd-p imp-d-hv-bd-a'
       } ${className}`}
     >
-      {checked && <Check aria-hidden="true" size={10} className="text-body" strokeWidth={3} />}
+      {checked && <Check aria-hidden="true" size={10} className="text-on-primary" strokeWidth={3} />}
     </button>
   );
 }
@@ -129,8 +129,8 @@ function DListItem({ item, onAction, selectable, isSelected, hasSelection, onTog
       onDragLeave={item.droppable ? handleDragLeave : undefined}
       onDrop={item.droppable ? handleDrop : undefined}
       className={[
-        'border-b divide-hairline transition-all relative select-none',
-        item.selected || isSelected ? 'bg-primary/10 border-l-2 border-l-primary' : '',
+        'border-b imp-d-bd transition-all relative select-none',
+        item.selected || isSelected ? 'imp-d-bg-sel border-l-2 imp-d-bd-la' : '',
         dragOver ? 'bg-primary/20 ring-1 ring-focus/50' : '',
         item.draggable ? 'cursor-grab active:cursor-grabbing' : '',
       ].join(' ')}
@@ -144,13 +144,13 @@ function DListItem({ item, onAction, selectable, isSelected, hasSelection, onTog
         tabIndex={isClickable ? 0 : undefined}
         aria-expanded={isExpandable ? expanded : undefined}
         className={[
-          'group row-pad',
-          isClickable ? 'cursor-pointer hover:bg-card' : '',
+          'group imp-touch-target row-pad focus-ring',
+          isClickable ? 'cursor-pointer imp-d-hv-bg' : '',
         ].join(' ')}
       >
         <div className="flex items-center gap-2">
           {selectable && onToggleSelect && (
-            <div className={`flex-shrink-0 transition-opacity ${hasSelection ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+            <div className={`flex-shrink-0 transition-opacity ${hasSelection ? 'opacity-100' : 'imp-hover-reveal'}`}>
               <SelectCheckbox checked={!!isSelected} onChange={() => onToggleSelect(item.id)} />
             </div>
           )}
@@ -162,35 +162,35 @@ function DListItem({ item, onAction, selectable, isSelected, hasSelection, onTog
           {isExpandable && (
             <ChevronRight
               size={14}
-              className={`flex-shrink-0 text-muted transition-transform ${expanded ? 'rotate-90' : ''}`}
+              className={`flex-shrink-0 imp-d-tx-m transition-transform ${expanded ? 'rotate-90' : ''}`}
             />
           )}
 
-          {ItemIcon && <ItemIcon size={14} className="flex-shrink-0 text-muted" />}
+          {ItemIcon && <ItemIcon size={14} className="flex-shrink-0 imp-d-tx-m" />}
 
           {item.avatar && <DeclarativeRenderer node={item.avatar as UINode} onAction={onAction} />}
 
           <div className="flex-1 min-w-0">
-            <p className={`text-xs truncate ${item.selected || isSelected ? 'font-semibold text-body' : item.badge ? 'font-semibold text-body' : 'font-normal text-body'}`}>
+            <p className={`text-xs truncate ${item.selected || isSelected ? 'font-semibold imp-d-tx' : item.badge ? 'font-semibold imp-d-tx' : 'font-normal imp-d-tx'}`}>
               {item.title}
               {!selectable && item.badge && <> <DeclarativeRenderer node={item.badge as UINode} onAction={onAction} /></>}
             </p>
-            {item.subtitle && <p className="text-xs text-muted truncate mt-0.5">{item.subtitle}</p>}
+            {item.subtitle && <p className="text-xs imp-d-tx-m truncate mt-0.5">{item.subtitle}</p>}
           </div>
 
           {item.meta && (
-            <span className={`text-xs text-muted whitespace-nowrap flex-shrink-0 ${actions.length > 0 ? 'group-hover:hidden' : ''}`}>
+            <span className={`text-xs imp-d-tx-m whitespace-nowrap flex-shrink-0 ${actions.length > 0 ? 'group-hover:hidden' : ''}`}>
               {item.meta}
             </span>
           )}
 
           {actions.length > 0 && (
-            <div className="hidden group-hover:flex items-center gap-0.5 flex-shrink-0">
+            <div className="hidden group-hover:flex group-focus-within:flex items-center gap-0.5 flex-shrink-0">
               {actions.map((act, i) => {
                 const Icon = icons[act.icon as keyof typeof icons] ?? icons.Circle;
                 return (
-                  <button key={i} onClick={e => { void handleHoverAction(e, act); }} title={act.label || act.icon}
-                    className="p-1 rounded text-subtle hover:text-danger hover:bg-danger/10 transition-colors">
+                  <button key={i} type="button" onClick={e => { void handleHoverAction(e, act); }} title={act.label || act.icon}
+                    className="icon-btn button-ghost-danger imp-touch-icon" data-size="xs">
                     <Icon size={14} />
                   </button>
                 );
@@ -201,7 +201,7 @@ function DListItem({ item, onAction, selectable, isSelected, hasSelection, onTog
       </div>
 
       {expanded && expandedNodes.length > 0 && (
-        <div className="px-3 py-2 border-t divide-hairline bg-panel/30">
+        <div className="px-3 py-2 border-t imp-d-bd imp-d-bg-s/60">
           {renderChildren(expandedNodes, onAction)}
         </div>
       )}
@@ -218,27 +218,28 @@ function BulkActionBar({ selectedCount, totalCount, onSelectAll, onClear, bulkAc
   const allSelected = selectedCount === totalCount && totalCount > 0;
 
   return (
-    <div className="sticky top-0 z-10 px-3 py-2 border-b border-primary/30 bg-app flex-shrink-0">
+    <div className="sticky top-0 z-10 px-3 py-2 border-b imp-d-bd-p imp-d-bg-s flex-shrink-0">
       <div className="flex items-center gap-2 min-w-0">
-        <button onClick={onSelectAll}
-          className="flex items-center gap-1.5 text-xs text-primary hover:text-primary transition-colors flex-shrink-0">
+        <button type="button" onClick={onSelectAll}
+          className="imp-touch-target flex items-center gap-1.5 text-xs text-primary hover:text-primary transition-colors flex-shrink-0 focus-ring rounded">
           <SelectCheckbox checked={allSelected} onChange={onSelectAll} />
           <span className="font-medium tabular-nums">{allSelected ? 'All' : selectedCount.toString()}</span>
         </button>
-        <div className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto">
+        <div className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto overscroll-x-contain">
           {bulkActions.map((ba, i) => {
             const Icon = ba.icon ? (icons[ba.icon as keyof typeof icons] ?? null) : null;
             return (
-              <button key={i} onClick={() => onBulkAction(ba.action)} title={ba.label}
-                className="text-[.6875rem] px-2 py-1 bg-card hover:bg-raised text-body hover:text-body rounded-md transition-colors flex items-center gap-1 whitespace-nowrap flex-shrink-0">
+              <button key={i} type="button" onClick={() => onBulkAction(ba.action)} title={ba.label}
+                data-size="xs"
+                className="button-base button-secondary text-[.6875rem] px-2 py-1 whitespace-nowrap flex-shrink-0">
                 {Icon && <Icon size={12} />}
                 {ba.label}
               </button>
             );
           })}
         </div>
-        <button onClick={onClear} title="Clear selection"
-          className="text-subtle hover:text-muted transition-colors flex-shrink-0 p-0.5 rounded hover:bg-card">
+        <button type="button" onClick={onClear} title="Clear selection" aria-label="Clear selection"
+          className="imp-touch-icon inline-flex items-center justify-center imp-d-tx-m imp-d-hv-tx transition-colors flex-shrink-0 p-1 rounded imp-d-hv-bg focus-ring">
           <X size={14} />
         </button>
       </div>
@@ -362,12 +363,12 @@ export const DList: UIComponent = ({ node, onAction }) => {
     <div className={`flex flex-col ${max_height ? "flex-shrink-0" : "flex-1 min-h-0"}`}>
       {/* System search bar */}
       {searchable && (
-        <div className="sticky top-0 z-[5] bg-app px-3 pt-2.5 pb-2 flex-shrink-0">
+        <div className="sticky top-0 z-[5] imp-d-bg-0 px-3 pt-2.5 pb-2 flex-shrink-0">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted pointer-events-none" />
-            <input type="text" value={query} onChange={e => setQuery(e.target.value)}
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 imp-d-tx-m pointer-events-none" />
+            <input type="text" inputMode="search" enterKeyHint="search" value={query} onChange={e => setQuery(e.target.value)}
               placeholder={search_placeholder}
-              className="field-chrome w-full border rounded-md pl-8 pr-3 py-1.5 text-xs text-body focus:outline-none focus:border-primary/50 transition-colors" />
+              className="control-base field-chrome pl-8 pr-3 text-xs" data-size="sm" />
           </div>
         </div>
       )}
@@ -375,7 +376,7 @@ export const DList: UIComponent = ({ node, onAction }) => {
       {/* Title */}
       {title && (
         <div className="px-3 pb-1 flex-shrink-0">
-          <span className="text-[.625rem] font-medium text-muted uppercase tracking-wider">{title}</span>
+          <span className="text-[.625rem] font-medium imp-d-tx-m uppercase tracking-wider">{title}</span>
         </div>
       )}
 
@@ -422,7 +423,7 @@ export const DList: UIComponent = ({ node, onAction }) => {
 
       {/* System paginator — sticky bottom, always visible */}
       {paginated && filtered.length > page_size && (
-        <div className="mt-auto sticky bottom-0 z-10 bg-app border-t divide-hairline flex-shrink-0">
+        <div className="mt-auto sticky bottom-0 z-10 imp-d-bg-0 border-t imp-d-bd flex-shrink-0">
           <Paginator page={currentPage} totalPages={totalPages} totalItems={filtered.length}
             onPageChange={p => setCurrentPage(Math.max(1, Math.min(p, totalPages)))} />
         </div>
@@ -430,7 +431,7 @@ export const DList: UIComponent = ({ node, onAction }) => {
 
       {/* Footer paginator — total items + extra info (for infinite scroll lists) */}
       {!paginated && showFooterPaginator && (
-        <div className="mt-auto sticky bottom-0 z-10 bg-app border-t divide-hairline flex-shrink-0">
+        <div className="mt-auto sticky bottom-0 z-10 imp-d-bg-0 border-t imp-d-bd flex-shrink-0">
           <Paginator
             page={1}
             totalPages={on_end_reached ? 2 : 1}

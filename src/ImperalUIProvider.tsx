@@ -179,6 +179,7 @@ const RU_MESSAGES: ImperalMessages = {
 };
 
 export interface ImperalUIConfig {
+  theme?: ImperalTheme;
   locale: string;
   direction: ImperalDirection;
   messages: ImperalMessages;
@@ -218,13 +219,14 @@ export interface ImperalUIProviderProps {
 }
 
 export function ImperalUIProvider({
-  children, theme = 'system', locale, direction, messages,
+  children, theme, locale, direction, messages,
   onAction, onConfirm, onError, appIconRenderer, contained, className = '', asChild = false,
 }: ImperalUIProviderProps) {
   const parent = useContext(ImperalUIParentContext);
   const scopeRef = useRef<HTMLDivElement>(null);
   // asChild renders no scope of its own: in development, say so once when the page has none either
   useImperalScopeWarning(scopeRef);
+  const resolvedTheme: ImperalTheme = theme ?? parent?.theme ?? 'system';
   const resolvedLocale = locale ?? parent?.locale ?? 'en';
   const resolvedDirection = direction ?? parent?.direction ?? 'auto';
   const resolvedOnAction = onAction ?? parent?.onAction;
@@ -238,6 +240,7 @@ export function ImperalUIProvider({
       ? parent.messages
       : (resolvedLocale.toLowerCase().startsWith('ru') ? RU_MESSAGES : EN_MESSAGES);
     return {
+      theme: resolvedTheme,
       locale: resolvedLocale,
       direction: resolvedDirection,
       messages: messages ? { ...baseMessages, ...messages } : baseMessages,
@@ -250,6 +253,7 @@ export function ImperalUIProvider({
   }, [
     locale,
     parent,
+    resolvedTheme,
     resolvedLocale,
     resolvedDirection,
     messages,
@@ -267,7 +271,7 @@ export function ImperalUIProvider({
   );
   if (asChild) return content;
   return (
-    <div ref={scopeRef} className={`imperal-ui ${className}`.trim()} data-theme={theme === 'system' ? undefined : theme} lang={resolvedLocale} dir={resolvedDirection}>
+    <div ref={scopeRef} className={`imperal-ui ${className}`.trim()} data-theme={resolvedTheme === 'system' ? undefined : resolvedTheme} lang={resolvedLocale} dir={resolvedDirection}>
       {content}
     </div>
   );

@@ -6,12 +6,12 @@ import type { UIComponent } from '../types';
 type TextVariant = 'heading' | 'subheading' | 'body' | 'caption' | 'code' | 'label';
 
 const VARIANT_CLASSES: Record<TextVariant, string> = {
-  heading:    'text-lg font-semibold text-body',
-  subheading: 'text-base font-medium text-body',
-  body:       'text-sm text-body',
-  caption:    'text-xs text-muted',
-  code:       'text-xs font-mono text-primary bg-code px-1.5 py-0.5 rounded',
-  label:      'text-xs font-medium text-muted uppercase tracking-wide',
+  heading:    'text-lg font-semibold imp-d-tx',
+  subheading: 'text-base font-medium imp-d-tx',
+  body:       'text-sm imp-d-tx',
+  caption:    'text-xs imp-d-tx-m',
+  code:       'text-xs font-mono imp-d-tx-a imp-d-bg-i border imp-d-bd px-1.5 py-0.5 rounded',
+  label:      'text-xs font-medium imp-d-tx-m uppercase tracking-wide',
 };
 
 export const DText: UIComponent = ({ node }) => {

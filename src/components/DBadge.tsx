@@ -3,48 +3,73 @@
 import React from 'react';
 import type { UIComponent } from '../types';
 
-type BadgeColor = 'blue' | 'green' | 'red' | 'yellow' | 'gray' | 'purple' | 'orange';
+type BadgeColor =
+  | 'blue'
+  | 'green'
+  | 'red'
+  | 'yellow'
+  | 'gray'
+  | 'purple'
+  | 'orange'
+  | 'neutral'
+  | 'primary'
+  | 'info'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'accent';
 
 const COLOR_CLASSES: Record<BadgeColor, string> = {
-  blue: 'bg-primary/15 text-primary',
-  green: 'bg-success/15 text-success',
-  red: 'bg-danger/15 text-danger',
-  yellow: 'bg-warning/15 text-warning',
-  gray: 'bg-raised/60 text-muted',
-  purple: 'bg-accent/15 text-primary',
-  orange: 'bg-warning/15 text-warning',
+  blue: 'badge-primary',
+  primary: 'badge-primary',
+  info: 'badge-info',
+  green: 'badge-success',
+  success: 'badge-success',
+  red: 'badge-danger',
+  danger: 'badge-danger',
+  yellow: 'badge-warning',
+  warning: 'badge-warning',
+  orange: 'badge-warning',
+  gray: 'badge-neutral imp-d-bg-c imp-d-tx-m',
+  neutral: 'badge-neutral imp-d-bg-c imp-d-tx-m',
+  purple: 'badge-accent',
+  accent: 'badge-accent',
 };
 
 type BadgeSize = 'sm' | 'md';
 
 const SIZE_CLASSES: Record<BadgeSize, string> = {
-  sm: 'text-xs px-1.5 py-0.5',
-  md: 'text-sm px-2 py-0.5',
+  sm: 'text-xs px-2 py-0.5',
+  md: 'text-sm px-2.5 py-0.5 h-6',
 };
 
 export const DBadge: UIComponent = ({ node }) => {
   const {
     label = '',
-    color = 'gray',
+    color,
+    tone,
     size = 'sm',
     dot,
   } = node.props as {
     label?: string;
-    color?: BadgeColor;
+    color?: BadgeColor | string;
+    tone?: BadgeColor | string;
     size?: BadgeSize;
     dot?: boolean;
   };
 
-  const colorClass = COLOR_CLASSES[color] ?? COLOR_CLASSES.gray;
+  const rawKey = (tone ?? color ?? 'gray').toLowerCase() as BadgeColor;
+  const colorClass = COLOR_CLASSES[rawKey] ?? COLOR_CLASSES.gray;
   const sizeClass = SIZE_CLASSES[size] ?? SIZE_CLASSES.sm;
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full font-medium ${colorClass} ${sizeClass}`}
+      className={`badge ${colorClass} ${sizeClass}`}
     >
       {dot && (
         <span
-          className={`inline-block w-1.5 h-1.5 rounded-full bg-current`}
+          aria-hidden="true"
+          className="inline-block w-1.5 h-1.5 rounded-full bg-current"
         />
       )}
       {label}

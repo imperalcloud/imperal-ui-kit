@@ -171,14 +171,14 @@ export const DTagInput: UIComponent = ({ node, onAction }) => {
         {selected.map(tag => (
           <span
             key={tag}
-            className="inline-flex items-center gap-1 px-2 py-0.5 bg-primary/15 text-primary text-xs rounded-full"
+            className="inline-flex items-center gap-1 px-2 py-0.5 bg-[color-mix(in_srgb,var(--imp-ws-accent,var(--imp-color-primary))_15%,transparent)] imp-d-tx-a text-xs rounded-full"
           >
             {tag}
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); removeTag(tag); }}
               aria-label={`Remove ${tag}`}
-              className="hover:text-body focus:outline-none"
+              className="inline-flex items-center justify-center rounded-full p-0.5 imp-d-hv-tx focus-ring"
             >
               <X className="w-3 h-3" />
             </button>
@@ -196,16 +196,16 @@ export const DTagInput: UIComponent = ({ node, onAction }) => {
           onKeyDown={handleKeyDown}
           onPaste={handlePaste}
           placeholder={selected.length === 0 ? placeholder : ''}
-          className="flex-1 min-w-[5rem] bg-transparent text-sm text-body outline-none"
+          className="flex-1 min-w-[5rem] bg-transparent text-sm imp-d-tx imp-d-ph-m outline-none"
         />
       </div>
 
       {isOpen && filteredSuggestions.length > 0 && (
-        <div className="surface-overlay absolute z-50 mt-1 w-full rounded-md max-h-48 overflow-y-auto">
+        <div className="surface-overlay imp-d-overlay absolute z-[var(--imp-z-popover)] mt-1 w-full rounded-md max-h-48 overflow-y-auto overscroll-contain">
           {useGroups ? (
             Object.entries(groups).map(([group, items]) => (
               <div key={group}>
-                <div className="px-3 py-1 text-xs text-muted uppercase tracking-wider font-medium bg-card/50">
+                <div className="px-3 py-1 text-xs imp-d-tx-m uppercase tracking-wider font-medium imp-d-bg-i">
                   {group}
                 </div>
                 {items.map(s => (
@@ -213,7 +213,7 @@ export const DTagInput: UIComponent = ({ node, onAction }) => {
                     key={s}
                     type="button"
                     onMouseDown={(e) => { e.preventDefault(); addTag(s); }}
-                    className="w-full text-left px-3 py-1.5 text-sm text-body hover:bg-raised focus:outline-none"
+                    className="imp-touch-target w-full text-left px-3 py-1.5 text-sm imp-d-tx imp-d-hv-bg focus:outline-none"
                   >
                     {s}
                   </button>
@@ -226,7 +226,7 @@ export const DTagInput: UIComponent = ({ node, onAction }) => {
                 key={s}
                 type="button"
                 onMouseDown={(e) => { e.preventDefault(); addTag(s); }}
-                className="w-full text-left px-3 py-1.5 text-sm text-body hover:bg-raised focus:outline-none"
+                className="imp-touch-target w-full text-left px-3 py-1.5 text-sm imp-d-tx imp-d-hv-bg focus:outline-none"
               >
                 {s}
               </button>

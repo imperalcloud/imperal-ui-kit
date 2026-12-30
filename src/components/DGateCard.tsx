@@ -152,7 +152,7 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
         ? 'bg-[var(--imp-gate-money-bg)] text-[var(--imp-gate-money-ink)]'
         : statusInfo.tone === 'warning'
           ? 'bg-[var(--imp-status-wait-bg)] text-[var(--imp-status-wait-ink)]'
-          : 'bg-[var(--imp-color-surface-2)] text-[var(--imp-color-text-muted)]';
+          : 'imp-d-bg-c imp-d-tx-m';
 
   const ttlText = formatTtl(ttl, isRu ? 'ru' : 'en');
   const createdText = formatTimestamp(created_at, isRu ? 'ru' : 'en');
@@ -165,7 +165,7 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
       data-human-only={String(Boolean(isHumanOnly))}
       data-gate-status={statusInfo.pending ? 'pending' : (status ?? 'resolved')}
       aria-label={isRu ? `Ворота подтверждения: ${actionName}` : `Confirmation gate: ${actionName}`}
-      className="rounded-2xl bg-[var(--imp-gate-bg)] p-4 text-[var(--imp-color-text)]"
+      className="rounded-2xl border imp-d-bd bg-[var(--imp-gate-bg,var(--imp-ws-bg-surface))] p-4 imp-d-tx"
     >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-2.5">
@@ -185,16 +185,16 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
               {/* TODO(part2): replace raw gateway action name with human-readable title from kernel ActionEffect verdict */}
-              <span className="text-sm font-semibold text-[var(--imp-color-text)] break-all">
+              <span className="text-sm font-semibold imp-d-tx break-all">
                 {actionName}
               </span>
               {app_id && (
-                <span className="rounded-md bg-[var(--imp-color-surface-2)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--imp-color-text-muted)]">
+                <span className="rounded-md imp-d-bg-c px-1.5 py-0.5 font-mono text-[11px] imp-d-tx-m">
                   {app_id}
                 </span>
               )}
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--imp-color-text-muted)]">
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs imp-d-tx-m">
               <span className="font-mono text-[11px]">#{confirmation_id}</span>
               {createdText && <span>· {createdText}</span>}
               {ttlText && statusInfo.pending && (
@@ -238,13 +238,13 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
       )}
 
       {hasParams && (
-        <div className="mt-3 rounded-xl bg-[var(--imp-color-surface-2)]">
+        <div className="mt-3 rounded-xl border imp-d-bd imp-d-bg-i">
           <button
             type="button"
             data-testid="gatecard-params-toggle"
             aria-expanded={paramsOpen}
             onClick={() => setParamsOpen((prev) => !prev)}
-            className="flex w-full items-center gap-1.5 px-3 py-2 text-left text-xs font-medium text-[var(--imp-color-text-muted)] hover:text-[var(--imp-color-text)]"
+            className="imp-touch-target focus-ring flex w-full items-center gap-1.5 rounded-xl px-3 py-2 text-left text-xs font-medium imp-d-tx-m imp-d-hv-tx"
           >
             {paramsOpen ? (
               <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -258,7 +258,7 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
           {paramsOpen && (
             <pre
               data-testid="gatecard-params-body"
-              className="overflow-x-auto border-t border-[var(--imp-color-border-subtle)] px-3 py-2.5 font-mono text-xs text-[var(--imp-color-text)]"
+              className="overflow-x-auto overscroll-x-contain border-t imp-d-bd px-3 py-2.5 font-mono text-xs imp-d-tx"
             >
               {JSON.stringify(params, null, 2)}
             </pre>
@@ -269,12 +269,12 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
       {!statusInfo.pending && (released_via || releasedAtText) && (
         <div
           data-testid="gatecard-release-meta"
-          className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--imp-color-text-muted)]"
+          className="mt-3 flex flex-wrap items-center gap-2 text-xs imp-d-tx-m"
         >
           {released_via && (
             <span>
               {isRu ? 'Канал решения:' : 'Released via:'}{' '}
-              <strong className="font-medium text-[var(--imp-color-text)]">{released_via}</strong>
+              <strong className="font-medium imp-d-tx">{released_via}</strong>
             </span>
           )}
           {releasedAtText && <span>· {releasedAtText}</span>}
@@ -282,15 +282,16 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
       )}
 
       {statusInfo.pending && on_decide && (
-        <footer className="mt-3.5 flex flex-wrap items-center justify-end gap-2 border-t border-[var(--imp-color-border-subtle)] pt-3">
+        <footer className="mt-3.5 flex flex-wrap items-center justify-end gap-2 border-t imp-d-bd pt-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               data-testid="gatecard-cancel"
+              data-size="sm"
               disabled={actionRunner.pending}
               aria-busy={pendingDecision === 'cancel'}
               onClick={() => void decide('cancel')}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--imp-color-surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--imp-color-text)] transition-colors hover:bg-[var(--imp-color-surface-3)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="button-base button-secondary text-xs"
             >
               <XCircle className="h-3.5 w-3.5 text-[var(--imp-status-fail-ink)]" aria-hidden="true" />
               <span>{isRu ? 'Отклонить' : 'Cancel'}</span>
@@ -298,10 +299,11 @@ export const DGateCard: UIComponent = ({ node, onAction }) => {
             <button
               type="button"
               data-testid="gatecard-confirm"
+              data-size="sm"
               disabled={actionRunner.pending}
               aria-busy={pendingDecision === 'confirm'}
               onClick={() => void decide('confirm')}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--imp-color-primary)] px-3.5 py-1.5 text-xs font-medium text-[var(--imp-color-text-on-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="button-base button-primary text-xs"
             >
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{isRu ? 'Подтвердить' : 'Confirm'}</span>

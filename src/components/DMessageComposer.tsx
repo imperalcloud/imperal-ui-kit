@@ -88,23 +88,23 @@ export const DMessageComposer: UIComponent = ({ node, onAction }) => {
         event.preventDefault();
         void submit();
       }}
-      className="flex flex-col gap-2 rounded-xl bg-[var(--imp-color-surface-input)] p-2.5 focus-within:ring-2 focus-within:ring-[var(--imp-color-focus-ring)]"
+      className="imp-d-well flex flex-col gap-2 rounded-xl p-2.5 pb-[max(0.625rem,var(--imp-safe-bottom,env(safe-area-inset-bottom,0px)))] focus-within:ring-2 focus-within:ring-[var(--imp-color-focus-ring)]"
     >
       {attachments.length > 0 && (
         <div data-testid="composer-attachments" className="flex flex-wrap gap-1.5">
           {attachments.map((att, idx) => (
             <span
               key={`${att.name}-${idx}`}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[var(--imp-color-surface-2)] px-2 py-1 text-xs text-[var(--imp-color-text)]"
+              className="inline-flex items-center gap-1.5 rounded-md imp-d-bg-c px-2 py-1 text-xs imp-d-tx"
             >
               <span className="max-w-[180px] truncate font-medium">{att.name}</span>
-              <span className="text-[11px] text-[var(--imp-color-text-muted)]">{formatFileSize(att.size)}</span>
+              <span className="text-[11px] imp-d-tx-m">{formatFileSize(att.size)}</span>
               <button
                 type="button"
                 aria-label={`${ui.messages.close} ${att.name}`}
                 disabled={isDisabled}
                 onClick={() => removeAttachment(idx)}
-                className="rounded p-0.5 text-[var(--imp-color-text-muted)] hover:bg-[var(--imp-color-surface-3)] hover:text-[var(--imp-color-text)]"
+                className="relative inline-flex items-center justify-center min-h-6 min-w-6 rounded p-0.5 imp-d-tx-m imp-d-hv-bg-c imp-d-hv-tx focus-ring before:content-[''] before:absolute before:-inset-2"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -133,7 +133,7 @@ export const DMessageComposer: UIComponent = ({ node, onAction }) => {
               title={ui.messages.attachFile}
               disabled={isDisabled}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-lg bg-[var(--imp-color-surface-2)] text-[var(--imp-color-text-muted)] transition-colors hover:bg-[var(--imp-color-surface-3)] hover:text-[var(--imp-color-text)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--imp-color-primary)]"
+              className="icon-btn button-secondary imp-touch-icon min-h-10 min-w-10 shrink-0 rounded-lg"
             >
               <Paperclip className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -144,6 +144,7 @@ export const DMessageComposer: UIComponent = ({ node, onAction }) => {
           data-testid="composer-textarea"
           aria-label={resolvedPlaceholder}
           placeholder={resolvedPlaceholder}
+          enterKeyHint="send"
           rows={2}
           value={text}
           disabled={isDisabled}
@@ -156,7 +157,7 @@ export const DMessageComposer: UIComponent = ({ node, onAction }) => {
               void submit();
             }
           }}
-          className="min-h-[44px] max-h-40 flex-1 resize-y rounded-lg bg-transparent px-2 py-2 text-sm text-[var(--imp-color-text)] placeholder:text-[var(--imp-color-text-muted)] focus:outline-none disabled:opacity-60"
+          className="min-h-[44px] max-h-40 flex-1 resize-y rounded-lg bg-transparent px-2 py-2 text-sm imp-d-tx imp-d-ph-m focus:outline-none disabled:opacity-60"
         />
 
         <button
@@ -164,7 +165,7 @@ export const DMessageComposer: UIComponent = ({ node, onAction }) => {
           data-testid="composer-send"
           disabled={!canSend}
           aria-busy={isSending}
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg bg-[var(--imp-color-primary)] px-3.5 py-2 text-xs font-medium text-[var(--imp-color-text-on-primary)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--imp-color-primary)] focus-visible:ring-offset-1"
+          className="button-base button-primary min-h-10 shrink-0 px-3.5 py-2 text-xs"
         >
           {isSending ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />

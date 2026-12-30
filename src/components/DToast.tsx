@@ -157,7 +157,7 @@ export const DToast: UIComponent = ({ node, onAction }) => {
           setPaused(false);
         }
       }}
-      className={`surface-overlay flex w-full max-w-[min(100%,28rem)] items-start gap-3 rounded-xl px-4 py-3 text-sm text-body ${toneClass}`}
+      className={`imp-d-overlay surface-overlay z-[var(--imp-z-toast)] flex w-full max-w-[min(calc(100vw-2rem),28rem)] items-start gap-3 rounded-xl px-4 py-3 text-sm text-body mt-[var(--imp-safe-top,0px)] mb-[var(--imp-safe-bottom,0px)] sm:mt-0 sm:mb-0 ${toneClass}`}
     >
       <Icon aria-hidden={true} className={`mt-0.5 size-4 shrink-0 ${iconClass}`} />
 
@@ -185,7 +185,7 @@ export const DToast: UIComponent = ({ node, onAction }) => {
         type="button"
         aria-label={ui.messages.close}
         onClick={handleDismiss}
-        className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-md text-muted hover:bg-raised focus-ring"
+        className="icon-btn button-ghost grid min-h-11 min-w-11 shrink-0 place-items-center rounded-md text-muted focus-ring"
       >
         <X aria-hidden={true} className="size-4" />
       </button>

@@ -77,6 +77,7 @@ interface ImperalMessages {
     searchPlaceholder: string;
 }
 interface ImperalUIConfig {
+    theme?: ImperalTheme;
     locale: string;
     direction: ImperalDirection;
     messages: ImperalMessages;

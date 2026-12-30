@@ -427,19 +427,19 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
           <div
             className="h-7 w-7 rounded-full border-2 animate-spin"
             style={{
-              borderColor: 'var(--imp-color-border)',
-              borderTopColor: 'var(--imp-color-primary)',
+              borderColor: 'var(--imp-ws-border-panel, var(--imp-color-border))',
+              borderTopColor: 'var(--imp-ws-accent, var(--imp-color-primary))',
             }}
             aria-hidden="true"
           />
-          <p className="text-sm font-medium text-body">{ui.messages.buildingCanvas}</p>
+          <p className="text-sm font-medium imp-d-tx">{ui.messages.buildingCanvas}</p>
         </div>
       ) : nodes.length === 0 ? (
         <div
           data-testid="canvas-empty"
           className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center"
         >
-          <p className="text-sm font-medium text-muted">{ui.messages.emptyCanvas}</p>
+          <p className="text-sm font-medium imp-d-tx-m">{ui.messages.emptyCanvas}</p>
         </div>
       ) : (
         /* Zoom & Pan Stage */
@@ -614,7 +614,7 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
                   ? 'var(--imp-status-fail-ink)'
                   : state === 'wait' && n.need
                     ? 'var(--imp-status-wait-ink)'
-                    : 'var(--imp-color-text-muted)';
+                    : 'var(--imp-ws-text-muted, var(--imp-color-text-muted))';
 
               return (
                 <button
@@ -639,22 +639,22 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
                     top: `${pos.y}px`,
                     width: `${cardW}px`,
                     height: `${cardH}px`,
-                    backgroundColor: 'var(--imp-color-surface-card)',
+                    backgroundColor: 'var(--imp-ws-bg-surface, var(--imp-color-surface-card))',
                     borderColor: isSelected
-                      ? 'var(--imp-color-primary)'
+                      ? 'var(--imp-ws-accent, var(--imp-color-primary))'
                       : isFirstWaiting
                         ? 'var(--imp-status-wait-border)'
-                        : 'var(--imp-color-border-card)',
+                        : 'var(--imp-ws-border-panel, var(--imp-color-border-card))',
                     borderWidth: isSelected ? '2px' : '1px',
                     borderStyle: isOffBoard ? 'dashed' : 'solid',
-                    boxShadow: isDragging ? 'var(--imp-elevation-overlay)' : 'var(--imp-elevation-0)',
+                    boxShadow: isDragging ? 'var(--imp-ws-shadow-popover, var(--imp-elevation-overlay))' : 'var(--imp-elevation-0)',
                   }}
                 >
                   {/* Card Header: Name + Status Pill */}
                   <div className="flex items-start justify-between gap-2 w-full">
                     <div className="flex items-center gap-1.5 min-w-0">
                       {n.kind === 'automation' ? (
-                        <Bot className="w-3.5 h-3.5 shrink-0 text-muted" aria-hidden="true" />
+                        <Bot className="w-3.5 h-3.5 shrink-0 imp-d-tx-m" aria-hidden="true" />
                       ) : n.online !== undefined ? (
                         <span
                           className="w-2 h-2 rounded-full shrink-0"
@@ -662,11 +662,11 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
                           style={{
                             backgroundColor: n.online
                               ? 'var(--imp-color-success)'
-                              : 'var(--imp-color-text-subtle)',
+                              : 'var(--imp-ws-text-muted, var(--imp-color-text-subtle))',
                           }}
                         />
                       ) : null}
-                      <span className="text-xs font-semibold text-body truncate">{displayName}</span>
+                      <span className="text-xs font-semibold imp-d-tx truncate">{displayName}</span>
                     </div>
 
                     <span
@@ -696,7 +696,7 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
                         {detailText}
                       </p>
                     ) : (
-                      <span className="text-[11px] text-subtle">{n.surface ?? ''}</span>
+                      <span className="text-[11px] imp-d-tx-m">{n.surface ?? ''}</span>
                     )}
                   </div>
 
@@ -704,17 +704,17 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
                   <div className="flex items-center justify-between gap-2 w-full">
                     <div className="flex items-center gap-1.5 min-w-0">
                       {n.kind === 'automation' && (
-                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-raised text-muted truncate">
+                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded imp-d-bg-c imp-d-tx-m truncate">
                           {ui.messages.automationKind}
                         </span>
                       )}
                       {isOffBoard && (
-                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-raised text-subtle truncate">
+                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded imp-d-bg-c imp-d-tx-m truncate">
                           {ui.messages.offBoard}
                         </span>
                       )}
                       {!isOffBoard && n.surface && n.kind !== 'automation' && (
-                        <span className="text-[10px] font-mono text-subtle truncate">{n.surface}</span>
+                        <span className="text-[10px] font-mono imp-d-tx-m truncate">{n.surface}</span>
                       )}
                       {(n.needs ?? 0) > 1 && state === 'wait' && (
                         <span
@@ -728,7 +728,7 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
 
                     {progressPct !== null && (
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <div className="w-12 h-1.5 rounded-full overflow-hidden bg-raised">
+                        <div className="w-12 h-1.5 rounded-full overflow-hidden imp-d-bg-c">
                           <div
                             className="h-full rounded-full"
                             style={{
@@ -737,7 +737,7 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
                             }}
                           />
                         </div>
-                        <span className="text-[10px] font-mono text-subtle">
+                        <span className="text-[10px] font-mono imp-d-tx-m tabular-nums">
                           {done}/{all}
                         </span>
                       </div>
@@ -875,7 +875,7 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
                     height={activeLabelRect.h}
                     rx={6}
                     fill="var(--imp-canvas-link-label-bg)"
-                    stroke={isHighlighted ? 'var(--imp-canvas-link-hover)' : 'var(--imp-color-border)'}
+                    stroke={isHighlighted ? 'var(--imp-canvas-link-hover)' : 'var(--imp-ws-border-panel, var(--imp-color-border))'}
                     strokeWidth={1}
                   />
                   <text
@@ -900,7 +900,7 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
         <div
           data-canvas-interactive="true"
           data-testid="canvas-controls"
-          className="absolute top-3 right-3 flex items-center gap-1 rounded-lg border px-1.5 py-1 bg-panel border-hair"
+          className="imp-d-panel absolute top-3 right-3 flex items-center gap-1 rounded-lg px-1.5 py-1 imp-d-sh-pop"
         >
           <button
             type="button"
@@ -908,13 +908,13 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
             aria-label={ui.messages.zoomOut}
             title={ui.messages.zoomOut}
             onClick={() => setZoom((z) => clampZoom(z / 1.15))}
-            className="focus-ring rounded p-1 text-muted hover:text-body hover:bg-raised"
+            className="imp-touch-icon focus-ring inline-flex items-center justify-center rounded p-1 imp-d-tx-m imp-d-hv-tx imp-d-hv-bg transition-colors"
           >
             <Minus className="w-3.5 h-3.5" />
           </button>
           <span
             data-testid="canvas-zoom-value"
-            className="px-1 text-[11px] font-mono text-muted min-w-[3rem] text-center"
+            className="px-1 text-[11px] font-mono tabular-nums imp-d-tx-m min-w-[3rem] text-center"
           >
             {Math.round(zoom * 100)}%
           </span>
@@ -924,18 +924,18 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
             aria-label={ui.messages.zoomIn}
             title={ui.messages.zoomIn}
             onClick={() => setZoom((z) => clampZoom(z * 1.15))}
-            className="focus-ring rounded p-1 text-muted hover:text-body hover:bg-raised"
+            className="imp-touch-icon focus-ring inline-flex items-center justify-center rounded p-1 imp-d-tx-m imp-d-hv-tx imp-d-hv-bg transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
-          <span className="w-px h-4 bg-raised mx-0.5" aria-hidden="true" />
+          <span className="w-px h-4 imp-d-bg-bd mx-0.5" aria-hidden="true" />
           <button
             type="button"
             data-testid="canvas-fit-view"
             aria-label={ui.messages.fitView}
             title={ui.messages.fitView}
             onClick={() => fitView(bounds)}
-            className="focus-ring rounded p-1 text-muted hover:text-body hover:bg-raised"
+            className="imp-touch-icon focus-ring inline-flex items-center justify-center rounded p-1 imp-d-tx-m imp-d-hv-tx imp-d-hv-bg transition-colors"
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </button>
@@ -946,7 +946,7 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
               aria-label={ui.messages.autoLayout}
               title={ui.messages.autoLayout}
               onClick={handleAutoLayout}
-              className="focus-ring inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-body hover:bg-raised"
+              className="imp-touch-target focus-ring inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium imp-d-tx imp-d-hv-bg transition-colors"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>{ui.messages.autoLayout}</span>
@@ -958,22 +958,22 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
       {/* Bottom-right Status Badge */}
       {isLegacyMode ? (
         show_minimap ? (
-          <div className="absolute bottom-3 right-3 px-2 py-1 text-[10px] rounded bg-raised text-muted border border-hair pointer-events-none">
+          <div className="imp-d-well absolute bottom-3 right-3 px-2 py-1 text-[10px] rounded imp-d-tx-m pointer-events-none">
             Spatial Canvas • {nodes.length} nodes
           </div>
         ) : null
       ) : (
         <div
           data-testid="canvas-summary-badge"
-          className="absolute bottom-3 right-3 flex items-center gap-2 px-2.5 py-1 text-[11px] rounded-lg bg-panel text-muted border border-hair pointer-events-none"
+          className="imp-d-panel absolute bottom-3 right-3 flex items-center gap-2 px-2.5 py-1 text-[11px] rounded-lg imp-d-tx-m pointer-events-none"
         >
-          {board?.name && <span className="font-medium text-body">{board.name}</span>}
+          {board?.name && <span className="font-medium imp-d-tx">{board.name}</span>}
           {board?.name && <span aria-hidden="true">·</span>}
-          <span>
+          <span className="tabular-nums">
             {nodes.length} {ui.messages.nodesCount}
           </span>
           <span aria-hidden="true">·</span>
-          <span>
+          <span className="tabular-nums">
             {foldedLinks.length} {ui.messages.linksCount}
           </span>
         </div>

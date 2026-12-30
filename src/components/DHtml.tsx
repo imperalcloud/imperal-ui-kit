@@ -41,7 +41,12 @@ export const DHtml: UIComponent = ({ node }) => {
   }, [srcdoc]);
 
   if (!sandbox) {
-    return <div className={theme === 'light' ? 'prose prose-sm max-w-none' : 'prose prose-invert prose-sm max-w-none text-body'} dangerouslySetInnerHTML={{ __html: sanitized }} />;
+    return (
+      <div
+        className="prose prose-sm max-w-none imp-d-tx [&_*]:text-inherit"
+        dangerouslySetInnerHTML={{ __html: sanitized }}
+      />
+    );
   }
 
   return (
@@ -49,7 +54,7 @@ export const DHtml: UIComponent = ({ node }) => {
       ref={iframeRef}
       srcDoc={srcdoc}
       sandbox="allow-popups"
-      className={`w-full border-0 ${theme === 'light' ? 'rounded-lg bg-white' : 'rounded bg-transparent'}`}
+      className={`w-full border-0 ${theme === 'light' ? 'rounded-lg imp-d-bg-0' : 'rounded bg-transparent'}`}
       style={{ height: Math.min(height, max_height || 3000), minHeight: 300, maxHeight: max_height || 3000 }}
       title="HTML content"
     />

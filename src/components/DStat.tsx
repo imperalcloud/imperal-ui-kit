@@ -64,19 +64,19 @@ export const DStat: UIComponent = ({ node }) => {
   const IconComponent = icon ? (icons[icon as keyof typeof icons] ?? null) : null;
 
   return (
-    <div className="surface-raised overflow-hidden p-4 flex flex-col gap-2">
+    <div className="surface-raised imp-d-card overflow-hidden p-4 flex flex-col gap-2">
       {/* Label row */}
       <div className="flex min-w-0 items-start justify-between gap-2">
-        <span className="min-w-0 max-w-full break-words text-xs font-medium leading-snug text-muted uppercase tracking-wide">
+        <span className="min-w-0 max-w-full break-words text-xs font-medium leading-snug imp-d-tx-m uppercase tracking-wide">
           {label}
         </span>
         {IconComponent && (
-          <IconComponent className="h-4 w-4 shrink-0 text-muted" />
+          <IconComponent className="h-4 w-4 shrink-0 imp-d-tx-m" />
         )}
       </div>
 
       {/* Value */}
-      <div className={`min-w-0 max-w-full break-words text-2xl font-bold leading-none ${(color && VALUE_COLORS[color]) || 'text-body'}`}>
+      <div className={`min-w-0 max-w-full break-words text-2xl font-bold leading-none tabular-nums ${(color && VALUE_COLORS[color]) || 'text-body imp-d-tx'}`}>
         {value}
       </div>
 
@@ -89,7 +89,7 @@ export const DStat: UIComponent = ({ node }) => {
           </span>
         )}
         {description && (
-          <span className="min-w-0 max-w-full break-words text-xs text-muted">{description}</span>
+          <span className="min-w-0 max-w-full break-words text-xs imp-d-tx-m">{description}</span>
         )}
       </div>
     </div>

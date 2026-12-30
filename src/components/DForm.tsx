@@ -81,7 +81,7 @@ export const DForm: UIComponent = ({ node, onAction }) => {
           type="submit"
           disabled={submitting || !action || !onAction}
           aria-busy={submitting}
-          className="button-base bg-primary text-sm text-on-primary"
+          className="button-base button-primary text-sm"
         >
           {submitting ? ui.messages.submitting : (submit_label || ui.messages.submit)}
         </button>

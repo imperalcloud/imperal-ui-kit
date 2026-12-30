@@ -73,7 +73,7 @@ export const DRadioGroup: UIComponent = ({ node, onAction }) => {
           const optionId = `${id}-${option.value}`;
           const optionDescId = option.description ? `${optionId}-description` : undefined;
           return (
-            <div key={option.value} className="flex items-start gap-2">
+            <div key={option.value} className="imp-touch-target flex items-start gap-2.5 py-0.5">
               <input
                 id={optionId}
                 type="radio"
@@ -87,11 +87,11 @@ export const DRadioGroup: UIComponent = ({ node, onAction }) => {
                   if (form) form.setField(param_name, next); else setLocal(next);
                   if (on_change) void action.run({ ...on_change, params: { ...(on_change.params ?? {}), [param_name]: next } });
                 }}
-                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--imp-color-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer imp-d-acc focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50"
               />
               <div className="flex min-w-0 flex-col">
-                <label htmlFor={optionId} className="cursor-pointer text-sm text-body">{option.label}</label>
-                {option.description && <span id={optionDescId} className="text-xs text-muted">{option.description}</span>}
+                <label htmlFor={optionId} className="cursor-pointer text-sm imp-d-tx">{option.label}</label>
+                {option.description && <span id={optionDescId} className="text-xs imp-d-tx-m">{option.description}</span>}
               </div>
             </div>
           );

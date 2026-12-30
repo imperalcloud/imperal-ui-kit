@@ -285,23 +285,25 @@ export const DFileUpload: UIComponent = ({ node, onAction }) => {
           'focus-visible:ring-2 focus-visible:ring-focus/70 focus-visible:ring-offset-1 focus-visible:ring-offset-transparent',
           compact ? 'p-3' : 'p-6',
           dragOver
-            ? 'border-primary bg-primary/10 scale-[1.01] motion-reduce:scale-100'
-            : 'divide-hairline bg-panel hover:bg-card',
-          futuristic && dragOver ? 'shadow-[0_0_0_.25rem_color-mix(in_srgb,var(--imp-color-primary)_15%,transparent)]' : '',
+            ? 'imp-d-bd-a bg-[color-mix(in_srgb,var(--imp-ws-accent,var(--imp-color-primary))_10%,transparent)] scale-[1.01] motion-reduce:scale-100'
+            : 'imp-d-bd-p imp-d-bg-s imp-d-hv-bg',
+          futuristic && dragOver ? 'shadow-[0_0_0_.25rem_color-mix(in_srgb,var(--imp-ws-accent,var(--imp-color-primary))_15%,transparent)]' : '',
         ].join(' ')}
       >
         <div className={[
           'mx-auto mb-2 flex items-center justify-center rounded-full',
           compact ? 'w-8 h-8' : 'w-12 h-12',
-          dragOver ? 'bg-primary/20 text-primary' : 'bg-card text-muted',
+          dragOver
+            ? 'bg-[color-mix(in_srgb,var(--imp-ws-accent,var(--imp-color-primary))_20%,transparent)] imp-d-tx-a'
+            : 'imp-d-bg-c imp-d-tx-m',
           futuristic ? 'transition-transform group-hover:scale-105 motion-reduce:transition-none' : '',
         ].join(' ')}>
           <Upload className={compact ? 'w-4 h-4' : 'w-6 h-6'} />
         </div>
-        <p className={['text-body', compact ? 'text-xs' : 'text-sm font-medium'].join(' ')}>
+        <p className={['imp-d-tx', compact ? 'text-xs' : 'text-sm font-medium'].join(' ')}>
           {title || (dragOver ? 'Drop to upload' : 'Drop files or click to browse')}
         </p>
-        <p className="text-xs text-muted mt-0.5">
+        <p className="text-xs imp-d-tx-m mt-0.5">
           {hint || `Up to ${max_size_mb} MB per file${max_total_mb ? `, ${max_total_mb} MB total` : ''}${max_files ? `, ${max_files} files max` : ''}`}
         </p>
       </div>
@@ -324,29 +326,29 @@ export const DFileUpload: UIComponent = ({ node, onAction }) => {
             return (
               <li
                 key={r.client_id}
-                className="flex items-center gap-2 bg-card/50 rounded-lg px-2 py-1.5 text-sm"
+                className="flex items-center gap-2 imp-d-bg-s border imp-d-bd rounded-lg px-2.5 py-1.5 text-sm"
               >
                 {show_previews && r.preview
                   ? <img src={r.preview} alt="" className="w-6 h-6 rounded object-cover shrink-0" />
-                  : <Icon className="w-4 h-4 text-muted shrink-0" />}
+                  : <Icon className="w-4 h-4 imp-d-tx-m shrink-0" />}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-body truncate">{r.name}</span>
-                    <span className="text-muted text-xs shrink-0">{formatSize(r.size)}</span>
+                    <span className="imp-d-tx truncate">{r.name}</span>
+                    <span className="imp-d-tx-m text-xs shrink-0 tabular-nums">{formatSize(r.size)}</span>
                   </div>
                   {bad
                     ? <p className="text-xs text-danger truncate" title={friendlyError(r.error)}>{friendlyError(r.error)}</p>
                     : (
-                      <div className="mt-1 h-1 w-full bg-raised/60 rounded-full overflow-hidden" aria-hidden="true">
+                      <div className="mt-1 h-1 w-full imp-d-bg-c rounded-full overflow-hidden" aria-hidden="true">
                         <div className={[
                           'h-full rounded-full transition-all duration-300 motion-reduce:transition-none',
-                          ok ? 'w-full bg-success' : 'w-2/3 bg-primary animate-pulse motion-reduce:animate-none',
+                          ok ? 'w-full bg-success' : 'w-2/3 imp-d-bg-a animate-pulse motion-reduce:animate-none',
                         ].join(' ')} />
                       </div>
                     )}
                 </div>
                 <span className="shrink-0" title={READABLE_STATUS[r.status]} aria-label={READABLE_STATUS[r.status]}>
-                  {busy && <Loader2 className="w-4 h-4 text-primary animate-spin motion-reduce:animate-none" />}
+                  {busy && <Loader2 className="w-4 h-4 imp-d-tx-a animate-spin motion-reduce:animate-none" />}
                   {ok && <CheckCircle2 className="w-4 h-4 text-success" />}
                   {bad && <XCircle className="w-4 h-4 text-danger" />}
                 </span>
@@ -354,7 +356,7 @@ export const DFileUpload: UIComponent = ({ node, onAction }) => {
                   type="button"
                   onClick={(e) => { e.stopPropagation(); removeRow(r.client_id); }}
                   aria-label={`Remove ${r.name}`}
-                  className="text-muted hover:text-danger shrink-0 rounded p-0.5 focus-visible:ring-2 focus-visible:ring-focus/70 outline-none"
+                  className="icon-btn-sm button-ghost imp-touch-icon hover:text-danger shrink-0 focus-visible:ring-2 focus-visible:ring-focus/70 outline-none"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -365,14 +367,14 @@ export const DFileUpload: UIComponent = ({ node, onAction }) => {
       )}
 
       {view.length > 0 && (
-        <div className="flex items-center justify-between text-xs text-muted">
+        <div className="flex items-center justify-between text-xs imp-d-tx-m">
           <span>
             {view.length} file{view.length > 1 ? 's' : ''} · {formatSize(totalReadable)}
             {errored ? <span className="text-danger"> · {errored} failed</span> : null}
           </span>
           <button
             type="button" onClick={clearAll}
-            className="text-muted hover:text-body rounded px-1 focus-visible:ring-2 focus-visible:ring-focus/70 outline-none"
+            className="imp-touch-target imp-d-tx-m imp-d-hv-tx rounded px-1.5 focus-visible:ring-2 focus-visible:ring-focus/70 outline-none"
           >
             Clear all
           </button>

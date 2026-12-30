@@ -48,13 +48,13 @@ export const DProgress: UIComponent = ({ node }) => {
     <div className="flex flex-col gap-1.5">
       {(label || show_value) && (
         <div className="flex items-center justify-between">
-          {label && <span className="text-xs text-muted">{label}</span>}
+          {label && <span className="text-xs imp-d-tx-m">{label}</span>}
           {show_value && (
-            <span className="text-xs text-muted">{Math.round(pct)}%</span>
+            <span className="text-xs imp-d-tx-m tabular-nums">{Math.round(pct)}%</span>
           )}
         </div>
       )}
-      <div role="progressbar" aria-label={label || 'Progress'} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={Math.min(safeMax, Math.max(0, safeValue))} className={`w-full bg-card/60 rounded-full overflow-hidden ${heightClass}`}>
+      <div role="progressbar" aria-label={label || 'Progress'} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={Math.min(safeMax, Math.max(0, safeValue))} className={`w-full imp-d-bg-c rounded-full overflow-hidden ${heightClass}`}>
         <div
           className={`${heightClass} ${barColor} rounded-full transition-all duration-500`}
           style={{ width: `${pct}%` }}
@@ -101,7 +101,7 @@ function CircularProgress({ value, color, label, show_value, size = 'md' }: Circ
             cx={diameter / 2}
             cy={diameter / 2}
             r={r}
-            stroke="var(--imp-color-border-default)"
+            stroke="var(--imp-ws-border-subtle, var(--imp-color-border-default))"
             strokeWidth={stroke}
             fill="none"
           />
@@ -120,11 +120,11 @@ function CircularProgress({ value, color, label, show_value, size = 'md' }: Circ
         </svg>
         {show_value && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-xs font-semibold text-body">{Math.round(value)}%</span>
+            <span className="text-xs font-semibold imp-d-tx tabular-nums">{Math.round(value)}%</span>
           </div>
         )}
       </div>
-      {label && <span className="text-xs text-muted">{label}</span>}
+      {label && <span className="text-xs imp-d-tx-m">{label}</span>}
     </div>
   );
 }

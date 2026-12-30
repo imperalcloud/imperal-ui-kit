@@ -44,7 +44,7 @@ export const DIcon: UIComponent = ({ node }) => {
     // Fallback: render a small placeholder square
     return (
       <span
-        className={`inline-block w-4 h-4 rounded bg-raised/50 ${extraClass ?? ''}`}
+        className={`inline-block w-4 h-4 rounded imp-d-bg-c ${extraClass ?? ''}`}
         title={`Icon "${name}" not found`}
       />
     );

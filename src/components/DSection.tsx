@@ -19,20 +19,20 @@ export const DSection: UIComponent = ({ node, onAction }) => {
   const contentId = useId();
 
   return (
-    <section className="section-stack">
+    <section className="section-stack min-w-0">
       {title && collapsible ? (
         <button
           type="button"
           aria-expanded={open}
           aria-controls={contentId}
           onClick={() => setOpen(value => !value)}
-          className="flex w-full items-center gap-1 text-left text-xs font-medium uppercase tracking-wider text-muted hover:text-body focus-ring"
+          className="imp-touch-target flex w-full items-center gap-1 rounded-md px-1 text-left text-xs font-medium uppercase tracking-wider imp-d-tx-m imp-d-hv-tx focus-ring"
         >
           <ChevronRight className={`h-3.5 w-3.5 transition-transform motion-reduce:transition-none ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
           {title}
         </button>
       ) : title ? (
-        <h3 className="text-xs font-medium text-muted uppercase tracking-wider">{title}</h3>
+        <h3 className="text-xs font-medium imp-d-tx-m uppercase tracking-wider">{title}</h3>
       ) : null}
       {(!collapsible || open) && (
         <div id={contentId} className="contents">

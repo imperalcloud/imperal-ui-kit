@@ -15,7 +15,7 @@ export const DVideo: UIComponent = ({ node }) => {
 
   if (!src) {
     return (
-      <div className="bg-card rounded-lg p-6 text-sm text-muted text-center">
+      <div className="imp-d-well p-6 text-sm text-muted text-center">
         No video source
       </div>
     );
@@ -23,7 +23,7 @@ export const DVideo: UIComponent = ({ node }) => {
 
   if (error) {
     return (
-      <div className="bg-card rounded-lg p-6 text-sm text-muted text-center">
+      <div className="imp-d-well p-6 text-sm text-muted text-center">
         Video unavailable
       </div>
     );
@@ -49,9 +49,9 @@ export const DVideo: UIComponent = ({ node }) => {
         style={{
           width: width || '100%',
           height: height || undefined,
-          maxHeight: '70vh',
+          maxHeight: '70dvh',
         }}
-        className="rounded-lg bg-black object-contain"
+        className="imp-d-media-stage rounded-lg object-contain"
       >
         <source src={src} type={isHLS ? 'application/vnd.apple.mpegurl' : undefined} />
         Your browser does not support the video tag.

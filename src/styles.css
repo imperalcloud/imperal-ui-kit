@@ -9,6 +9,7 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @source not "../tools";
 @import "../vendor/design-tokens/tokens.css";
 @import "../vendor/design-tokens/semantic-utilities.css";
@@ -20,6 +21,8 @@
 @import "./work.css";
 /* canonical adaptive chat feed shared across Panel, Desktop, and iOS */
 @import "./chat-feed.css";
+/* unified Workspace v4 & mobile 375px bridge for declarative D* components */
+@import "./declarative.css";
 
 /* Scoped UA reset (prefixed under .imperal-ui by scripts/scope-css.mjs).
  * Keeps buttons, form controls, and headings crisp even in host apps without

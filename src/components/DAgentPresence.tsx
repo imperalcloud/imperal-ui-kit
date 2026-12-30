@@ -71,7 +71,7 @@ export const DAgentPresence: UIComponent = ({ node }) => {
 
   return (
     <div
-      className={`inline-flex flex-wrap items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium backdrop-blur-sm transition-all duration-300 ${STATE_TONE[canonical]} ${className}`}
+      className={`inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl border imp-d-bd px-3 py-1.5 text-xs font-medium backdrop-blur-sm transition-all duration-300 ${STATE_TONE[canonical]} ${className}`}
       data-testid="agent-presence"
       data-state={canonical}
     >
@@ -91,13 +91,13 @@ export const DAgentPresence: UIComponent = ({ node }) => {
         {showNeed ? (
           <span
             data-testid="agent-presence-need"
-            className="max-w-[240px] truncate opacity-90"
+            className="max-w-full sm:max-w-[240px] truncate opacity-90"
             title={need}
           >
             — {need}
           </span>
         ) : action ? (
-          <span className="max-w-[220px] truncate opacity-80" title={action}>
+          <span className="max-w-full sm:max-w-[220px] truncate opacity-80" title={action}>
             — {action}
           </span>
         ) : null}

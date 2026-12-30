@@ -151,11 +151,11 @@ export const DBulkUpload: UIComponent = ({ node }) => {
         onDragOver={e => { e.preventDefault(); setDragOver(true); }}
         onDragLeave={() => setDragOver(false)}
         onDrop={e => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files); }}
-        className={`rounded-xl border border-dashed p-5 text-center cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus/70 ${dragOver ? 'border-primary bg-primary/10' : 'divide-hairline bg-panel hover:bg-card'}`}
+        className={`rounded-xl border border-dashed p-5 text-center cursor-pointer transition-colors outline-none focus-visible:ring-2 focus-visible:ring-focus/70 ${dragOver ? 'imp-d-bd-a bg-[color-mix(in_srgb,var(--imp-ws-accent,var(--imp-color-primary))_10%,transparent)]' : 'imp-d-bd-p imp-d-bg-s imp-d-hv-bg'}`}
       >
-        <Upload className="w-7 h-7 text-muted mx-auto mb-1.5" />
-        <p className="text-sm text-body">Drop files or click to add — hundreds or thousands at once</p>
-        <p className="text-xs text-subtle mt-0.5">Each file streams directly; no per-batch size limit</p>
+        <Upload className="w-7 h-7 imp-d-tx-m mx-auto mb-1.5" />
+        <p className="text-sm imp-d-tx">Drop files or click to add — hundreds or thousands at once</p>
+        <p className="text-xs imp-d-tx-m mt-0.5">Each file streams directly; no per-batch size limit</p>
       </div>
 
       <input ref={fileRef} type="file" accept={accept} multiple className="hidden"
@@ -169,25 +169,29 @@ export const DBulkUpload: UIComponent = ({ node }) => {
 
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={startAll} disabled={running || (!queued && !failed)}
-                className="px-3 py-1.5 rounded-md text-sm bg-primary hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed text-on-primary inline-flex items-center gap-1.5">
+                data-size="sm"
+                className="button-base button-primary inline-flex items-center gap-1.5">
           {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
           {running ? 'Uploading…' : `Upload ${queued + failed || ''}`.trim()}
         </button>
         {allow_folders && (
           <button type="button" onClick={() => dirRef.current?.click()} disabled={running}
-                  className="px-3 py-1.5 rounded-md text-sm bg-raised hover:bg-raised disabled:opacity-40 text-body inline-flex items-center gap-1.5">
+                  data-size="sm"
+                  className="button-base button-secondary inline-flex items-center gap-1.5">
             <FolderUp className="w-4 h-4" /> Add folder
           </button>
         )}
         {failed > 0 && (
           <button type="button" onClick={retryFailed} disabled={running}
-                  className="px-3 py-1.5 rounded-md text-sm bg-warning-fill hover:opacity-90 disabled:opacity-40 text-on-warning-fill inline-flex items-center gap-1.5">
+                  data-size="sm"
+                  className="button-base bg-warning-fill hover:opacity-90 text-on-warning-fill inline-flex items-center gap-1.5">
             <RotateCw className="w-4 h-4" /> Retry {failed}
           </button>
         )}
         {done > 0 && !running && (
           <button type="button" onClick={clearDone}
-                  className="px-3 py-1.5 rounded-md text-sm bg-card hover:bg-raised text-muted">
+                  data-size="sm"
+                  className="button-base button-ghost">
             Clear done
           </button>
         )}
@@ -196,7 +200,7 @@ export const DBulkUpload: UIComponent = ({ node }) => {
       {total > 0 && (
         <div className="space-y-1.5">
           <div
-            className="h-2 w-full bg-card rounded-full overflow-hidden"
+            className="h-2 w-full imp-d-bg-c rounded-full overflow-hidden"
             role="progressbar"
             aria-label="Bulk upload progress"
             aria-valuemin={0}
@@ -205,7 +209,7 @@ export const DBulkUpload: UIComponent = ({ node }) => {
           >
             <div className="h-full bg-success transition-all duration-300 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
           </div>
-          <div className="flex items-center justify-between text-xs text-muted">
+          <div className="flex items-center justify-between text-xs imp-d-tx-m">
             <span>{done}/{total} done{uploading ? ` · ${uploading} uploading` : ''}{queued ? ` · ${queued} queued` : ''}</span>
             {failed > 0 ? <span className="text-danger">{failed} failed</span> : <span>{pct}%</span>}
           </div>
@@ -213,23 +217,23 @@ export const DBulkUpload: UIComponent = ({ node }) => {
       )}
 
       {total > 0 && total <= 200 && (
-        <div className="max-h-64 overflow-y-auto space-y-1 pr-1">
+        <div className="max-h-64 overflow-y-auto overscroll-contain space-y-1 pr-1">
           {items.map(it => (
-            <div key={it.id} className="flex items-center gap-2 bg-card/40 rounded px-2 py-1 text-sm">
+            <div key={it.id} className="flex items-center gap-2 imp-d-bg-s border imp-d-bd rounded-md px-2.5 py-1.5 text-sm">
               {it.status === 'done' && <CheckCircle2 className="w-4 h-4 text-success shrink-0" />}
               {it.status === 'error' && <XCircle className="w-4 h-4 text-danger shrink-0" />}
-              {it.status === 'uploading' && <Loader2 className="w-4 h-4 text-primary shrink-0 animate-spin" />}
-              {it.status === 'queued' && <div className="w-4 h-4 shrink-0 rounded-full bg-raised" />}
-              <span className="text-body truncate flex-1">{it.name}</span>
+              {it.status === 'uploading' && <Loader2 className="w-4 h-4 imp-d-tx-a shrink-0 animate-spin" />}
+              {it.status === 'queued' && <div className="w-4 h-4 shrink-0 rounded-full imp-d-bg-c" />}
+              <span className="imp-d-tx truncate flex-1">{it.name}</span>
               {it.status === 'error' && it.error
                 ? <span className="text-danger text-xs shrink-0 truncate max-w-[40%]" title={String(it.error)}>{String(it.error)}</span>
-                : <span className="text-muted text-xs shrink-0">{fmtSize(it.size)}</span>}
+                : <span className="imp-d-tx-m text-xs shrink-0 tabular-nums">{fmtSize(it.size)}</span>}
             </div>
           ))}
         </div>
       )}
       {total > 200 && (
-        <p className="text-xs text-muted">{total} files queued — list hidden for performance; the bar above tracks progress.</p>
+        <p className="text-xs imp-d-tx-m">{total} files queued — list hidden for performance; the bar above tracks progress.</p>
       )}
     </div>
   );

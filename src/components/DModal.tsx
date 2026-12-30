@@ -6,6 +6,7 @@ import type { UIAction, UIComponent, UINode } from '../types';
 import { renderChildren } from '../DeclarativeRenderer';
 import { useImperalUI } from '../ImperalUIProvider';
 import { nodeIdentity, useModalFocus, useSyncedState } from '../hooks';
+import { DeclarativePortal } from './portal';
 
 export type ModalSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
 
@@ -119,9 +120,10 @@ export const DModal: UIComponent = ({ node, onAction }) => {
   const body = renderBody();
 
   return (
+    <DeclarativePortal>
     <div
       data-testid="modal-backdrop"
-      className="fixed inset-0 z-[var(--imp-z-modal)] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4"
+      className="imp-d-scrim fixed inset-0 z-[var(--imp-z-modal)] flex items-end justify-center p-0 pt-[max(var(--imp-safe-top,env(safe-area-inset-top,0px)),var(--ws4173-macos-bar-h,0px))] pl-[var(--imp-safe-left,env(safe-area-inset-left,0px))] pr-[var(--imp-safe-right,env(safe-area-inset-right,0px))] sm:items-center sm:p-4 sm:pt-[max(1rem,var(--imp-safe-top,env(safe-area-inset-top,0px)),var(--ws4173-macos-bar-h,0px))]"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) dismiss();
       }}
@@ -136,10 +138,10 @@ export const DModal: UIComponent = ({ node, onAction }) => {
         aria-label={title || ui.messages.dialog}
         data-size={typeof size === 'string' ? size : 'md'}
         style={customWidth ? { maxWidth: `min(100vw, ${customWidth})` } : undefined}
-        className={`surface-overlay flex max-h-[min(90dvh,52rem)] ${sizeClass} flex-col overflow-hidden rounded-b-none sm:rounded-b-xl`}
+        className={`imp-d-dialog surface-overlay flex max-h-[min(calc(100dvh-max(var(--imp-safe-top,env(safe-area-inset-top,0px)),var(--ws4173-macos-bar-h,0px))-1rem),52rem)] ${sizeClass} flex-col overflow-hidden rounded-b-none sm:rounded-b-xl`}
       >
         {showHeader && (
-          <div className="flex min-h-12 items-start justify-between gap-3 border-b border-hair px-4 py-3">
+          <div className="flex min-h-12 items-start justify-between gap-3 border-b imp-d-bd px-4 py-3">
             <div className="min-w-0 flex-1">
               {title && (
                 <h3 id={titleId} className="line-clamp-2 text-sm font-semibold text-body">
@@ -157,7 +159,7 @@ export const DModal: UIComponent = ({ node, onAction }) => {
                 type="button"
                 aria-label={ui.messages.close}
                 onClick={close}
-                className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-md text-muted hover:bg-raised focus-ring"
+                className="icon-btn button-ghost grid min-h-11 min-w-11 shrink-0 place-items-center rounded-md text-muted focus-ring"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -166,13 +168,17 @@ export const DModal: UIComponent = ({ node, onAction }) => {
         )}
 
         {body && (
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+          <div
+            className={`min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-pb-4 px-4 py-3 ${
+              showFooter ? '' : 'pb-[max(0.75rem,var(--imp-safe-bottom,env(safe-area-inset-bottom,0px)))] sm:pb-3'
+            }`}
+          >
             {body}
           </div>
         )}
 
         {showFooter && (
-          <div className="flex flex-col-reverse gap-2 border-t border-hair px-4 py-3 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-2 border-t imp-d-bd px-4 pt-3 pb-[max(0.75rem,var(--imp-safe-bottom,env(safe-area-inset-bottom,0px)))] sm:flex-row sm:justify-end sm:pb-3">
             {showCancel && (
               <button
                 type="button"
@@ -202,5 +208,6 @@ export const DModal: UIComponent = ({ node, onAction }) => {
         )}
       </div>
     </div>
+    </DeclarativePortal>
   );
 };

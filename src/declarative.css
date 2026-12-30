@@ -1,0 +1,355 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * Imperal Declarative UI Layer (D* components) -> Workspace v4 unification
+ * ───────────────────────────────────────────────────────────────────────────
+ * Bridges the declarative SDK renderer (.imperal-ui) to the canonical
+ * Workspace v4 design language (--imp-ws-*) while preserving agency theme
+ * overrides (--imp-color-primary, --imp-color-accent, semantic tones) and
+ * iOS WKWebView / 375px ergonomics (safe-area, >=44px touch targets, 16px
+ * anti-zoom on coarse pointers).
+ *
+ * Scoped under .imperal-ui automatically by scripts/scope-css.mjs.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Theme-matched native form controls (checkboxes/radios in dark vs light) ─ */
+:root[data-theme="light"] {
+  --imp-d-color-scheme: light;
+}
+:root:not([data-theme="light"]) {
+  --imp-d-color-scheme: dark;
+}
+[data-theme="dark"] {
+  --imp-d-color-scheme: dark;
+}
+
+@layer components {
+  input[type="checkbox"],
+  input[type="radio"] {
+    color-scheme: var(--imp-d-color-scheme, dark);
+  }
+
+  /* ── Unified Workspace v4 declarative containers & overlays ─────────────── */
+  .imp-d-card {
+    background-color: var(--imp-ws-bg-surface, var(--imp-color-surface-card));
+    border: 1px solid var(--imp-ws-border-subtle, var(--imp-color-border-subtle));
+    border-radius: var(--imp-card-radius);
+    color: var(--imp-ws-text-primary, var(--imp-color-text));
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .imp-d-card-interactive {
+    transition: background-color var(--imp-duration-fast) var(--imp-ease-out),
+      border-color var(--imp-duration-fast) var(--imp-ease-out);
+  }
+  .imp-d-card-interactive:hover {
+    background-color: var(--imp-ws-bg-hover, var(--imp-color-surface-2));
+    border-color: var(--imp-ws-border-panel, var(--imp-color-border));
+  }
+
+  .imp-d-panel {
+    background-color: var(--imp-ws-bg-surface, var(--imp-color-surface-1));
+    border: 1px solid var(--imp-ws-border-panel, var(--imp-color-border));
+    border-radius: var(--imp-card-radius);
+    color: var(--imp-ws-text-primary, var(--imp-color-text));
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .imp-d-well {
+    background-color: var(--imp-ws-bg-input, var(--imp-color-surface-input));
+    border: 1px solid var(--imp-ws-border-input, var(--imp-color-border-subtle));
+    border-radius: var(--imp-radius-md);
+    color: var(--imp-ws-text-primary, var(--imp-color-text));
+  }
+
+  .imp-d-scrim {
+    background-color: var(--imp-color-scrim, var(--imp-ws-bg-scrim));
+    backdrop-filter: blur(var(--imp-blur-sm));
+  }
+
+  .imp-d-dialog {
+    background-color: var(--imp-ws-bg-elevated, var(--imp-color-surface-2));
+    border: 1px solid var(--imp-ws-border-dialog, var(--imp-color-border));
+    border-radius: var(--imp-modal-radius);
+    box-shadow: var(--imp-ws-shadow-dialog, var(--imp-elevation-overlay));
+    color: var(--imp-ws-text-primary, var(--imp-color-text));
+  }
+
+  .imp-d-drawer {
+    background-color: var(--imp-ws-bg-surface, var(--imp-color-surface-1));
+    border-color: var(--imp-ws-border-panel, var(--imp-color-border));
+    box-shadow: var(--imp-ws-shadow-drawer, var(--imp-elevation-overlay));
+    color: var(--imp-ws-text-primary, var(--imp-color-text));
+  }
+
+  .imp-d-popover {
+    background-color: var(--imp-ws-bg-elevated, var(--imp-color-surface-2));
+    border: 1px solid var(--imp-ws-border-panel, var(--imp-color-border));
+    border-radius: var(--imp-menu-radius);
+    box-shadow: var(--imp-ws-shadow-popover, var(--imp-elevation-overlay));
+    color: var(--imp-ws-text-primary, var(--imp-color-text));
+    z-index: var(--imp-z-popover);
+  }
+
+  .imp-d-tooltip {
+    background-color: var(--imp-ws-bg-tooltip, var(--imp-color-surface-3));
+    color: var(--imp-ws-text-tooltip, var(--imp-color-text));
+    box-shadow: var(--imp-ws-shadow-tooltip, var(--imp-elevation-overlay));
+    border: 1px solid var(--imp-ws-border-subtle, var(--imp-color-border-subtle));
+    z-index: var(--imp-z-popover);
+  }
+
+  .imp-d-toast {
+    background-color: var(--imp-ws-bg-elevated, var(--imp-color-surface-2));
+    border: 1px solid var(--imp-ws-border-panel, var(--imp-color-border));
+    border-radius: var(--imp-card-radius);
+    box-shadow: var(--imp-ws-shadow-popover, var(--imp-elevation-overlay));
+    color: var(--imp-ws-text-primary, var(--imp-color-text));
+  }
+
+  .imp-d-switch-thumb {
+    background-color: var(--imp-color-switch-thumb, var(--imp-ws-text-on-accent));
+  }
+
+  .imp-d-media-frame {
+    background-color: var(--imp-ws-bg-canvas, var(--imp-color-surface-0));
+    border: 1px solid var(--imp-ws-border-subtle, var(--imp-color-border-subtle));
+  }
+
+  .imp-d-hud-chip {
+    background-color: color-mix(in srgb, var(--imp-ws-bg-elevated, var(--imp-color-surface-2)) 88%, transparent);
+    border: 1px solid var(--imp-ws-border-panel, var(--imp-color-border-subtle));
+    color: var(--imp-ws-text-muted, var(--imp-color-text-muted));
+    backdrop-filter: blur(var(--imp-blur-sm));
+  }
+
+  .imp-d-table-wrap {
+    background-color: var(--imp-ws-bg-surface, var(--imp-color-surface-card));
+    border: 1px solid var(--imp-ws-border-subtle, var(--imp-color-border-subtle));
+    border-radius: var(--imp-card-radius);
+    color: var(--imp-ws-text-primary, var(--imp-color-text));
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .imp-d-table-head {
+    background-color: var(--imp-ws-bg-elevated, var(--imp-color-surface-2));
+    border-bottom: 1px solid var(--imp-ws-border-subtle, var(--imp-color-border-subtle));
+    color: var(--imp-ws-text-muted, var(--imp-color-text-muted));
+  }
+
+  .imp-d-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .imp-d-scroll-contain {
+    overscroll-behavior: contain;
+    scroll-padding-bottom: max(1rem, var(--imp-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+
+  /* ── Safe-area helpers (iOS WKWebView / notch / Home Indicator) ─────────── */
+  .imp-safe-pt {
+    padding-top: max(0.75rem, var(--imp-safe-top, env(safe-area-inset-top, 0px)));
+  }
+  .imp-safe-pb {
+    padding-bottom: max(0.75rem, var(--imp-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+  .imp-safe-px {
+    padding-left: max(0.75rem, var(--imp-safe-left, env(safe-area-inset-left, 0px)));
+    padding-right: max(0.75rem, var(--imp-safe-right, env(safe-area-inset-right, 0px)));
+  }
+  .imp-safe-toast-viewport {
+    position: fixed;
+    right: max(1rem, var(--imp-safe-right, env(safe-area-inset-right, 0px)));
+    bottom: max(1rem, var(--imp-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    left: auto;
+    z-index: var(--imp-z-toast);
+    max-width: calc(100vw - 2rem);
+  }
+  .imp-safe-modal-sheet {
+    max-height: calc(100dvh - var(--imp-safe-top, env(safe-area-inset-top, 0px)) - 1rem);
+  }
+
+  /* ── Theme-aware rich-text editor body (replaces hardcoded prose-invert) ── */
+  .imp-d-rich-editor {
+    color: var(--imp-ws-text-primary, var(--imp-color-text));
+    font-size: var(--imp-text-sm);
+    line-height: 1.6;
+  }
+  .imp-d-rich-editor h1,
+  .imp-d-rich-editor h2,
+  .imp-d-rich-editor h3 {
+    color: var(--imp-ws-text-primary, var(--imp-color-text));
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 0.75em;
+    margin-bottom: 0.35em;
+  }
+  .imp-d-rich-editor h1 { font-size: 1.25rem; }
+  .imp-d-rich-editor h2 { font-size: 1.1rem; }
+  .imp-d-rich-editor h3 { font-size: 0.975rem; }
+  .imp-d-rich-editor p { margin-bottom: 0.5em; }
+  .imp-d-rich-editor ul,
+  .imp-d-rich-editor ol { padding-left: 1.25rem; margin-bottom: 0.5em; }
+  .imp-d-rich-editor ul { list-style-type: disc; }
+  .imp-d-rich-editor ol { list-style-type: decimal; }
+  .imp-d-rich-editor blockquote {
+    border-left: 2px solid var(--imp-ws-border-panel, var(--imp-color-border-strong));
+    padding-left: 0.75rem;
+    color: var(--imp-ws-text-muted, var(--imp-color-text-muted));
+  }
+  .imp-d-rich-editor code {
+    background-color: var(--imp-ws-bg-control, var(--imp-color-surface-2));
+    border-radius: var(--imp-radius-sm);
+    padding: 0.1rem 0.3rem;
+    font-family: var(--imp-font-mono);
+    font-size: 0.85em;
+  }
+  .imp-d-rich-editor pre {
+    background-color: var(--imp-ws-bg-input, var(--imp-code-bg));
+    border: 1px solid var(--imp-ws-border-subtle, var(--imp-color-border-subtle));
+    border-radius: var(--imp-radius-md);
+    padding: 0.625rem 0.75rem;
+    overflow-x: auto;
+  }
+  .imp-d-rich-editor .is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    color: var(--imp-color-text-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+  }
+
+  /* ── Align Layer-2 base tokens inside .imperal-ui with Workspace v4 ─────── */
+  .surface,
+  .surface-raised {
+    background-color: var(--imp-ws-bg-surface, var(--imp-color-surface-card));
+    border: 1px solid var(--imp-ws-border-subtle, var(--imp-color-border-subtle));
+  }
+  .surface-interactive:hover {
+    background-color: var(--imp-ws-bg-hover, var(--imp-color-surface-2));
+  }
+  .surface-overlay {
+    background-color: var(--imp-ws-bg-elevated, var(--imp-color-surface-2));
+    border: 1px solid var(--imp-ws-border-panel, var(--imp-color-border));
+    box-shadow: var(--imp-ws-shadow-popover, var(--imp-elevation-overlay));
+  }
+  .control-base,
+  .field-chrome {
+    background-color: var(--imp-ws-bg-input, var(--imp-color-surface-input));
+    border: 1px solid var(--imp-ws-border-input, var(--imp-color-border-subtle));
+    color: var(--imp-ws-text-primary, var(--imp-color-text));
+  }
+  .control-base:hover:not(:disabled),
+  .field-chrome:hover:not(:disabled) {
+    background-color: var(--imp-ws-bg-hover, var(--imp-color-surface-2));
+  }
+  .button-secondary {
+    background-color: var(--imp-ws-bg-button, var(--imp-color-surface-2));
+    border-color: var(--imp-ws-border-subtle, transparent);
+    color: var(--imp-ws-text-control, var(--imp-color-text));
+  }
+  .button-secondary:hover:not(:disabled) {
+    background-color: var(--imp-ws-bg-button-hover, var(--imp-color-surface-3));
+  }
+  .button-ghost {
+    color: var(--imp-ws-text-muted, var(--imp-color-text-muted));
+  }
+  .button-ghost:hover:not(:disabled) {
+    background-color: var(--imp-ws-bg-hover, var(--imp-color-surface-2));
+    color: var(--imp-ws-text-primary, var(--imp-color-text));
+  }
+
+  /* ── Hoverless / touch reveal (inline-edit pencils in DDataTable) ───────── */
+  .imp-hover-reveal {
+    opacity: 0;
+    transition: opacity var(--imp-duration-fast) var(--imp-ease-out);
+  }
+  .group:hover .imp-hover-reveal,
+  .group:focus-within .imp-hover-reveal {
+    opacity: 0.65;
+  }
+}
+
+/* ── Compact Workspace v4 declarative utilities (keeps eager JS & CSS lean) ── */
+@layer utilities {
+  .imp-d-tx { color: var(--imp-ws-text-primary, var(--imp-color-text)); }
+  .imp-d-tx-m { color: var(--imp-ws-text-muted, var(--imp-color-text-muted)); }
+  .imp-d-tx-a { color: var(--imp-ws-accent, var(--imp-color-primary)); }
+  .imp-d-tx-act { color: var(--imp-ws-text-active, var(--imp-color-primary)); }
+  .imp-d-tx-tt { color: var(--imp-ws-text-tooltip, var(--imp-color-text)); }
+  .imp-d-ph-m::placeholder { color: var(--imp-ws-text-muted, var(--imp-color-text-muted)); }
+  .imp-d-bd { border-color: var(--imp-ws-border-subtle, var(--imp-color-border-subtle)); }
+  .imp-d-bd-p { border-color: var(--imp-ws-border-panel, var(--imp-color-border)); }
+  .imp-d-bd-a { border-color: var(--imp-ws-accent, var(--imp-color-primary)); }
+  .imp-d-bd-la { border-left-color: var(--imp-ws-accent, var(--imp-color-primary)); }
+  .imp-d-div > :not(:last-child) { border-color: var(--imp-ws-border-subtle, var(--imp-color-border-subtle)); }
+  .imp-d-bg-c { background-color: var(--imp-ws-bg-control, var(--imp-color-surface-3)); }
+  .imp-d-bg-s { background-color: var(--imp-ws-bg-surface, var(--imp-color-surface-1)); }
+  .imp-d-bg-0 { background-color: var(--imp-ws-bg-canvas, var(--imp-color-surface-0)); }
+  .imp-d-bg-i { background-color: var(--imp-ws-bg-input, var(--imp-color-surface-input)); }
+  .imp-d-bg-el { background-color: var(--imp-ws-bg-elevated, var(--imp-color-surface-2)); }
+  .imp-d-bg-sb { background-color: var(--imp-ws-bg-sidebar, var(--imp-color-surface-1)); }
+  .imp-d-bg-h { background-color: var(--imp-ws-bg-hover, var(--imp-color-surface-2)); }
+  .imp-d-bg-sel { background-color: var(--imp-ws-bg-selected, color-mix(in srgb, var(--imp-color-primary) 15%, transparent)); }
+  .imp-d-bg-a { background-color: var(--imp-ws-accent, var(--imp-color-primary)); }
+  .imp-d-bg-bd { background-color: var(--imp-ws-border-subtle, var(--imp-color-border-subtle)); }
+  .imp-d-bg-tt { background-color: var(--imp-ws-bg-tooltip, var(--imp-color-surface-3)); }
+  .imp-d-hv-tx:hover { color: var(--imp-ws-text-primary, var(--imp-color-text)); }
+  .imp-d-hv-tx-a:hover { color: var(--imp-ws-accent-hover, var(--imp-color-primary-hover)); }
+  .imp-d-hv-bg:hover { background-color: var(--imp-ws-bg-hover, var(--imp-color-surface-2)); }
+  .imp-d-hv-bg-c:hover { background-color: var(--imp-ws-bg-control-hover, var(--imp-color-surface-3)); }
+  .imp-d-hv-bd:hover { border-color: var(--imp-ws-border-panel, var(--imp-color-border-strong)); }
+  .imp-d-hv-bd-a:hover { border-color: var(--imp-ws-accent, var(--imp-color-primary)); }
+  .imp-d-fc-bg:focus { background-color: var(--imp-ws-bg-hover, var(--imp-color-surface-2)); }
+  .imp-d-acc { accent-color: var(--imp-ws-accent, var(--imp-color-primary)); }
+  .imp-d-sh-pop { box-shadow: var(--imp-ws-shadow-popover); }
+  .imp-d-sh-tt { box-shadow: var(--imp-ws-shadow-tooltip); }
+}
+
+@media (hover: none) {
+  @layer components {
+    .imp-hover-reveal {
+      opacity: 0.45;
+    }
+  }
+}
+
+/* ── iOS WKWebView anti-zoom (16px floor on inputs) & >=44px touch targets ── */
+@media (pointer: coarse), (max-width: 640px) {
+  @layer components {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select,
+    .control-base {
+      font-size: 16px;
+    }
+  }
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  @layer components {
+    .button-base:not(.button-link),
+    .control-base:not(textarea),
+    .imp-touch-target {
+      min-height: var(--imp-touch-target-min, 44px);
+    }
+    .icon-btn,
+    .icon-btn-sm,
+    .imp-touch-icon {
+      min-width: var(--imp-touch-target-min, 44px);
+      min-height: var(--imp-touch-target-min, 44px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @layer components {
+    .imp-d-card-interactive,
+    .imp-hover-reveal {
+      transition: none;
+    }
+  }
+}

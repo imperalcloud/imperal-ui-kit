@@ -116,7 +116,7 @@ export const DMenu: UIComponent = ({ node, onAction }) => {
         aria-controls={menuId}
         onClick={() => open ? close(false) : openAndFocus(false)}
         onKeyDown={onTriggerKeyDown}
-        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm text-body transition-colors hover:bg-card focus-ring"
+        className="imp-touch-target inline-flex min-h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm imp-d-tx transition-colors imp-d-hv-bg focus-ring"
       >
         {trigger ? <span aria-hidden="true">{label}</span> : <MoreVertical aria-hidden="true" className="h-5 w-5" />}
       </button>
@@ -128,11 +128,11 @@ export const DMenu: UIComponent = ({ node, onAction }) => {
           tabIndex={-1}
           aria-label={label}
           onKeyDown={onMenuKeyDown}
-          className={`surface-overlay absolute z-50 mt-1 min-w-48 max-w-[min(22rem,calc(100vw-2rem))] py-1 ${align === 'start' ? 'left-0' : 'right-0'}`}
+          className={`surface-overlay imp-d-overlay absolute z-[var(--imp-z-popover)] mt-1 min-w-48 max-w-[min(22rem,calc(100vw-2rem))] py-1 ${align === 'start' ? 'left-0' : 'right-0'}`}
         >
           {items.map((item, index) => {
             const key = item.id ?? `${item.label ?? 'separator'}-${index}`;
-            if (item.separator) return <hr key={key} className="my-1 border-0 border-t divide-hairline" />;
+            if (item.separator) return <hr key={key} className="my-1 border-0 border-t imp-d-bd" />;
             const Icon = item.icon ? (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>>)[item.icon] : null;
             return (
               <button
@@ -145,7 +145,7 @@ export const DMenu: UIComponent = ({ node, onAction }) => {
                   close(true);
                   if (item.on_click && onAction) void onAction(item.on_click);
                 }}
-                className="flex min-h-9 w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-body hover:bg-card focus:bg-card focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                className="imp-touch-target flex min-h-9 w-full items-center gap-2 px-3 py-1.5 text-left text-sm imp-d-tx imp-d-hv-bg imp-d-fc-bg focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {Icon && <Icon aria-hidden={true} className="h-4 w-4 shrink-0" />}
                 <span className="truncate">{item.label}</span>

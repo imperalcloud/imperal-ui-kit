@@ -15,26 +15,26 @@ const TONE_ALIASES: Record<string, AlertVariant> = {
 
 const VARIANT_STYLES: Record<
   AlertVariant,
-  { container: string; icon: string; IconComp: React.FC<{ className?: string }> }
+  { container: string; icon: string; IconComp: React.FC<{ className?: string; 'aria-hidden'?: boolean }> }
 > = {
   info: {
-    container: 'bg-primary/12 text-primary',
-    icon: 'text-primary',
+    container: 'notice notice-info',
+    icon: 'notice-icon',
     IconComp: Info,
   },
   success: {
-    container: 'bg-success/12 text-success',
-    icon: 'text-success',
+    container: 'notice notice-success',
+    icon: 'notice-icon',
     IconComp: CheckCircle2,
   },
   warn: {
-    container: 'bg-warning/12 text-warning',
-    icon: 'text-warning',
+    container: 'notice notice-warning',
+    icon: 'notice-icon',
     IconComp: AlertTriangle,
   },
   error: {
-    container: 'bg-danger/12 text-danger',
-    icon: 'text-danger',
+    container: 'notice notice-danger',
+    icon: 'notice-icon',
     IconComp: XCircle,
   },
 };
@@ -70,27 +70,28 @@ export const DAlert: UIComponent = ({ node }) => {
 
   return (
     <div
-      className={`flex items-start gap-3 rounded-lg px-4 py-3 text-sm ${container}`}
+      className={`items-start gap-3 px-4 py-3 text-sm ${container}`}
       role="alert"
     >
-      <IconComp className={`w-4 h-4 flex-shrink-0 mt-0.5 ${icon}`} />
+      <IconComp aria-hidden={true} className={`w-4 h-4 flex-shrink-0 mt-0.5 ${icon}`} />
 
       <div className="flex-1 min-w-0">
         {title && (
-          <p className="font-semibold mb-0.5">{title}</p>
+          <p className="notice-title mb-0.5">{title}</p>
         )}
         {message && (
-          <p className="opacity-90 leading-relaxed">{message}</p>
+          <p className="imp-d-tx opacity-90 leading-relaxed">{message}</p>
         )}
       </div>
 
       {dismissible && (
         <button
+          type="button"
           onClick={() => setDismissed(true)}
-          className="focus-ring flex-shrink-0 opacity-60 hover:opacity-100 transition-opacity p-0.5 rounded"
+          className="imp-touch-icon focus-ring flex-shrink-0 inline-flex items-center justify-center rounded-md imp-d-tx-m imp-d-hv-bg imp-d-hv-tx transition-colors p-1"
           aria-label="Dismiss"
         >
-          <X className="w-3.5 h-3.5" />
+          <X aria-hidden="true" className="w-3.5 h-3.5" />
         </button>
       )}
     </div>

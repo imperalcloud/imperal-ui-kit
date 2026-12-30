@@ -19,11 +19,11 @@ export const DPage: UIComponent = ({ node, onAction }) => {
     children?: UINode[];
   };
   return (
-    <div className="page-stack">
+    <div className="page-stack min-w-0 max-w-full">
       {title && (
-        <header className="page-header-gap">
-          <h1 className="text-xl font-semibold text-body">{title}</h1>
-          {subtitle && <p className="text-sm text-muted mt-1">{subtitle}</p>}
+        <header className="page-header-gap min-w-0">
+          <h1 className="text-xl font-semibold imp-d-tx break-words">{title}</h1>
+          {subtitle && <p className="text-sm imp-d-tx-m mt-1 break-words">{subtitle}</p>}
         </header>
       )}
       {renderChildren(children, onAction)}

@@ -264,26 +264,30 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
         : undefined;
 
   return (
-    <div className="surface overflow-hidden">
+    <div className="surface imp-d-panel overflow-hidden [container-type:inline-size]">
       {showToolbar && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b divide-hairline bg-card/40 px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b imp-d-bd imp-d-bg-s px-3 py-2">
           {searchable && (
-            <div className="relative flex-1 min-w-[12rem] max-w-sm">
+            <div className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[12rem] max-w-sm">
               <Search aria-hidden={true} className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
               <input
                 type="search"
+                inputMode="search"
+                enterKeyHint="search"
                 aria-label={resolvedSearchPlaceholder}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={resolvedSearchPlaceholder}
-                className="field-chrome w-full rounded-lg pl-8 pr-7 py-1.5 text-sm text-body focus-ring"
+                className="control-base pl-8 pr-9"
+                data-size="sm"
               />
               {query && (
                 <button
                   type="button"
                   aria-label={ui.messages.clearSearch}
                   onClick={() => setQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-body focus-ring rounded"
+                  className="icon-btn button-ghost imp-touch-icon absolute right-1 top-1/2 -translate-y-1/2"
+                  data-size="xs"
                 >
                   <X aria-hidden={true} className="h-3.5 w-3.5" />
                 </button>
@@ -304,12 +308,15 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
                   key={`${bulk.label}-${idx}`}
                   type="button"
                   onClick={() => handleBulkAction(bulk)}
-                  className={`btn-shape px-2.5 py-1 text-xs font-medium focus-ring ${
+                  data-size="sm"
+                  className={`button-base ${
                     bulk.variant === 'danger'
-                      ? 'bg-danger-fill text-on-danger-fill hover:opacity-90'
+                      ? 'button-danger-solid'
                       : bulk.variant === 'primary'
-                        ? 'bg-primary text-on-primary hover:bg-primary-hover'
-                        : 'bg-raised text-body hover:bg-panel'
+                        ? 'button-primary'
+                        : bulk.variant === 'ghost'
+                          ? 'button-ghost'
+                          : 'button-secondary'
                   }`}
                 >
                   {bulk.label}
@@ -317,8 +324,9 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
               ))}
               <button
                 type="button"
+                data-size="xs"
                 onClick={() => setSelectedIds(new Set())}
-                className="text-xs text-muted hover:text-body underline-offset-2 hover:underline focus-ring rounded px-1 py-0.5"
+                className="button-base button-ghost"
               >
                 {ui.messages.clear}
               </button>
@@ -328,24 +336,26 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
       )}
 
       <div
-        className="overflow-auto"
+        className="overflow-auto overscroll-x-contain [-webkit-overflow-scrolling:touch]"
         style={resolvedMaxHeight ? { maxHeight: resolvedMaxHeight } : undefined}
       >
         <table className="w-full text-sm border-collapse">
           <thead className={sticky_header ? 'sticky top-0 z-10' : ''}>
-            <tr className="bg-card/60 border-b divide-hairline">
+            <tr className="imp-d-bg-s border-b imp-d-bd">
               {selectable && (
-                <th className="w-10 px-3 py-2.5 text-left">
-                  <input
-                    type="checkbox"
-                    aria-label={ui.messages.selectAllRows}
-                    checked={allVisibleSelected}
-                    ref={(el) => {
-                      if (el) el.indeterminate = someVisibleSelected;
-                    }}
-                    onChange={toggleSelectAllVisible}
-                    className="h-4 w-4 rounded border-default accent-[var(--imp-color-primary)] focus-ring"
-                  />
+                <th className="w-11 px-2 py-2 text-left">
+                  <label className="imp-touch-icon inline-flex cursor-pointer items-center justify-center">
+                    <input
+                      type="checkbox"
+                      aria-label={ui.messages.selectAllRows}
+                      checked={allVisibleSelected}
+                      ref={(el) => {
+                        if (el) el.indeterminate = someVisibleSelected;
+                      }}
+                      onChange={toggleSelectAllVisible}
+                      className="h-4 w-4 rounded border-default accent-[var(--imp-color-primary)] focus-ring"
+                    />
+                  </label>
                 </th>
               )}
               {columns.map((col) => (
@@ -359,7 +369,7 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
                     col.sortable ? 'cursor-pointer hover:text-body transition-colors' : '',
                   ].join(' ')}
                 >
-                  <button type="button" disabled={!col.sortable} onClick={() => handleSort(col)} className="flex items-center gap-1 disabled:cursor-default">
+                  <button type="button" disabled={!col.sortable} onClick={() => handleSort(col)} className="imp-touch-target flex items-center gap-1 disabled:cursor-default focus-ring rounded">
                     {col.label}
                     {col.sortable && (
                       <span className="flex flex-col">
@@ -398,26 +408,28 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
                     onKeyDown={isClickable ? event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleRowClick(row); } } : undefined}
                     tabIndex={isClickable ? 0 : undefined}
                     className={[
-                      'border-b divide-hairline last:border-b-0',
+                      'border-b imp-d-bd last:border-b-0',
                       'transition-colors',
-                      isSelected ? 'bg-primary/5' : '',
+                      isSelected ? 'imp-d-bg-sel' : '',
                       isClickable
-                        ? 'cursor-pointer hover:bg-card'
-                        : 'hover:bg-card/20',
+                        ? 'cursor-pointer imp-d-hv-bg'
+                        : 'imp-d-hv-bg/50',
                     ].join(' ')}
                   >
                     {selectable && (
                       <td
-                        className="w-10 px-3 py-2.5"
+                        className="w-11 px-2 py-2"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <input
-                          type="checkbox"
-                          aria-label={`${ui.messages.selectRow} ${rowKey}`}
-                          checked={isSelected}
-                          onChange={() => toggleRowSelection(rowKey)}
-                          className="h-4 w-4 rounded border-default accent-[var(--imp-color-primary)] focus-ring"
-                        />
+                        <label className="imp-touch-icon inline-flex cursor-pointer items-center justify-center">
+                          <input
+                            type="checkbox"
+                            aria-label={`${ui.messages.selectRow} ${rowKey}`}
+                            checked={isSelected}
+                            onChange={() => toggleRowSelection(rowKey)}
+                            className="h-4 w-4 rounded border-default accent-[var(--imp-color-primary)] focus-ring"
+                          />
+                        </label>
                       </td>
                     )}
                     {columns.map((col) => {
@@ -439,12 +451,13 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
                               aria-checked={boolVal}
                               className={[
                                 'relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-focus/70',
-                                boolVal ? 'bg-primary' : 'bg-raised',
+                                "before:content-[''] before:absolute before:-inset-y-2.5 before:-inset-x-1",
+                                boolVal ? 'bg-primary' : 'imp-d-bg-c',
                               ].join(' ')}
                             >
                               <span
                                 className={[
-                                  'absolute left-0 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform',
+                                  'imp-d-switch-thumb absolute left-0 top-0.5 h-5 w-5 rounded-full shadow transition-transform',
                                   boolVal ? 'translate-x-[1.375rem]' : 'translate-x-0.5',
                                 ].join(' ')}
                               />
@@ -464,6 +477,7 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
                               <input
                                 ref={inputRef}
                                 type="text"
+                                enterKeyHint="done"
                                 value={editValue}
                                 onChange={(e) => setEditValue(e.target.value)}
                                 onBlur={() => commitEdit(row, col, editValue)}
@@ -479,12 +493,12 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
                         return (
                           <td
                             key={col.key}
-                            className="px-3 py-2.5 text-body text-sm cursor-text hover:bg-raised group"
+                            className="px-3 py-2.5 text-body text-sm cursor-text imp-d-hv-bg group"
                             onClick={(e) => { e.stopPropagation(); startEdit(sourceIndex, col, row); }}
                           >
                             <span className="flex items-center gap-1">
                               {String(row[col.key] ?? '')}
-                              <span className="opacity-0 group-hover:opacity-40 text-muted text-xs">✎</span>
+                              <span className="imp-hover-reveal text-muted text-xs" aria-hidden="true">✎</span>
                             </span>
                           </td>
                         );
@@ -510,28 +524,30 @@ export const DDataTable: UIComponent = ({ node, onAction }) => {
       {safePageSize > 0 && sorted.length > safePageSize && (
         <div
           data-testid="datatable-pagination"
-          className="flex items-center justify-between gap-2 border-t divide-hairline bg-card/30 px-3 py-2 text-xs text-muted"
+          className="flex flex-wrap items-center justify-between gap-2 border-t imp-d-bd imp-d-bg-s px-3 py-2 text-xs text-muted"
         >
           <span>
             {ui.messages.page} {currentPage} {ui.messages.of} {totalPages} ({sorted.length} {ui.messages.rows})
           </span>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
+              data-size="sm"
               aria-label={ui.messages.previousPage}
               disabled={currentPage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="btn-shape bg-raised px-2 py-1 text-body hover:bg-panel disabled:opacity-40 focus-ring inline-flex items-center gap-1"
+              className="button-base button-secondary"
             >
               <ChevronLeft aria-hidden={true} className="h-3.5 w-3.5" />
               {ui.messages.prev}
             </button>
             <button
               type="button"
+              data-size="sm"
               aria-label={ui.messages.nextPage}
               disabled={currentPage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="btn-shape bg-raised px-2 py-1 text-body hover:bg-panel disabled:opacity-40 focus-ring inline-flex items-center gap-1"
+              className="button-base button-secondary"
             >
               {ui.messages.next}
               <ChevronRight aria-hidden={true} className="h-3.5 w-3.5" />

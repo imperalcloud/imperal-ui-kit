@@ -1,7 +1,7 @@
 import React__default from 'react';
-import { D as DeclarativeRendererProps } from './DeclarativeRenderer-DibFXgiD.js';
+import { D as DeclarativeRendererProps } from './DeclarativeRenderer-DNZhzunG.js';
 import './types-public.js';
-import './ImperalUIProvider-CbmOlFQm.js';
+import './ImperalUIProvider-DfCVTJra.js';
 
 interface LazyDeclarativeRendererProps extends DeclarativeRendererProps {
     fallback?: React__default.ReactNode;
