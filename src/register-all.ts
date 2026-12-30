@@ -67,6 +67,7 @@ import { DSlideOver } from './components/DSlideOver';
 import { DLoading } from './components/DLoading';
 import { DError } from './components/DError';
 import { DGhost } from './components/DGhost';
+import { DDeferred } from './components/DDeferred';
 import { DToast } from './components/DToast';
 import { DAgentPresence } from './components/DAgentPresence';
 import { DCanvas } from './components/DCanvas';
@@ -160,6 +161,7 @@ export function registerAllComponents(): void {
   registerComponent('loading', DLoading);
   registerComponent('error', DError);
   registerComponent('ghost', DGhost);
+  registerComponent('deferred', DDeferred);
   registerComponent('agentpresence', DAgentPresence);
   registerComponent('toast', DToast);
 

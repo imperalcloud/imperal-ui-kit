@@ -1,6 +1,6 @@
 {
   "contractVersion": 2,
-  "sdkVersionTested": "6.20.0",
+  "sdkVersionTested": "6.21.0",
   "visualNodeTypes": [
     "accordion",
     "agentpresence",
@@ -16,6 +16,7 @@
     "code",
     "datatable",
     "datepicker",
+    "deferred",
     "dialog",
     "diffview",
     "divider",
@@ -320,6 +321,24 @@
       "upload_mode": [
         "file_ref",
         "base64"
+      ]
+    },
+    "deferred": {
+      "priority": [
+        "critical",
+        "normal",
+        "deferred"
+      ],
+      "skeleton.variant": [
+        "auto",
+        "list",
+        "table",
+        "form",
+        "metrics",
+        "kv",
+        "markdown",
+        "timeline",
+        "card"
       ]
     }
   }

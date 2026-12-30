@@ -73,6 +73,8 @@ export interface DeclarativeRendererProps {
   node: UINode | null | undefined;
   onAction?: import('./types').ActionHandler;
   onConfirm?: OnConfirmFn;
+  onLoadDeferred?: import('./types').OnLoadDeferredFn;
+  onUploadFiles?: import('./types').OnUploadFilesFn;
   root?: boolean;
   theme?: ImperalUIProviderProps['theme'];
   locale?: string;
@@ -131,7 +133,7 @@ function ContextualRendererNode({ node, onAction }: { node: UINode; onAction?: i
   return <RendererNode node={node} onAction={onAction ?? contextAction} fallbackMessage={messages.sectionFailed} onError={onError} />;
 }
 
-export function DeclarativeRenderer({ node, onAction, onConfirm, root = true, theme, locale, direction }: DeclarativeRendererProps) {
+export function DeclarativeRenderer({ node, onAction, onConfirm, onLoadDeferred, onUploadFiles, root = true, theme, locale, direction }: DeclarativeRendererProps) {
   ensureRegistered();
   if (!node || !node.type) return null;
 
@@ -146,7 +148,15 @@ export function DeclarativeRenderer({ node, onAction, onConfirm, root = true, th
     : content;
   if (!root) return <>{confirmed}</>;
   return (
-    <ImperalUIProvider theme={theme} locale={locale} direction={direction} onAction={onAction} onConfirm={onConfirm}>
+    <ImperalUIProvider
+      theme={theme}
+      locale={locale}
+      direction={direction}
+      onAction={onAction}
+      onConfirm={onConfirm}
+      onLoadDeferred={onLoadDeferred}
+      onUploadFiles={onUploadFiles}
+    >
       {confirmed}
     </ImperalUIProvider>
   );

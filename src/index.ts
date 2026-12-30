@@ -11,7 +11,21 @@ export type { OnConfirmFn } from './DeclarativeRenderer';
 export { registerComponent, getComponent, hasComponent, listRegistered } from './registry';
 export { registerAllComponents } from './register-all';
 
-export type { UINode, UIAction, UIComponent, ListItemData, Column, ChartDataPoint } from './types';
+export type {
+  UINode,
+  UIAction,
+  UIComponent,
+  ListItemData,
+  Column,
+  ChartDataPoint,
+  ViewSkeletonVariant,
+  ViewSkeletonHint,
+  ViewPriority,
+  OnLoadDeferredFn,
+  UploadedFileRef,
+  UploadFilesContext,
+  OnUploadFilesFn,
+} from './types';
 
 export { MorphingCard } from './components/MorphingCard';
 export { HiveAtmosphere } from './components/HiveAtmosphere';
@@ -56,6 +70,11 @@ export { DInput } from './components/DInput';
 export { DKeyValue } from './components/DKeyValue';
 export { DLink } from './components/DLink';
 export { DLoading } from './components/DLoading';
+export { DGhost } from './components/DGhost';
+export { ViewSkeleton } from './components/ViewSkeleton';
+export type { ViewSkeletonProps } from './components/ViewSkeleton';
+export { DDeferred } from './components/DDeferred';
+export type { DeferredNodeProps } from './components/DDeferred';
 export { DMarkdown } from './components/DMarkdown';
 export { DMenu } from './components/DMenu';
 export { DMultiSelect } from './components/DMultiSelect';

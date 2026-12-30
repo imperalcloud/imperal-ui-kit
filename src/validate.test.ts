@@ -6,10 +6,10 @@ import type { UINode } from './types';
 
 describe('catalog/components.json contract alignment', () => {
   it('matches contracts/imperal-sdk-ui.json 1-to-1 and hides deprecated html from aiPromptIndex', () => {
-    expect(contract.visualNodeTypes.length).toBe(64);
-    expect(catalog.components.length).toBe(64);
-    expect(catalog.summary.totalVisualTypes).toBe(64);
-    expect(catalog.summary.stableCount).toBe(63);
+    expect(contract.visualNodeTypes.length).toBe(65);
+    expect(catalog.components.length).toBe(65);
+    expect(catalog.summary.totalVisualTypes).toBe(65);
+    expect(catalog.summary.stableCount).toBe(64);
     expect(catalog.summary.deprecatedCount).toBe(1);
 
     const catalogTypes = catalog.components.map((c) => c.type).sort();
@@ -27,6 +27,7 @@ describe('catalog/components.json contract alignment', () => {
     expect(promptTypes.has('morphingstate')).toBe(true);
     expect(promptTypes.has('modal')).toBe(true);
     expect(promptTypes.has('toast')).toBe(true);
+    expect(promptTypes.has('deferred')).toBe(true);
 
     expect(catalog.clientEvents).toEqual(contract.clientEvents);
     for (const entry of catalog.components) {

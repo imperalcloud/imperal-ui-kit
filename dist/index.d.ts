@@ -1,7 +1,7 @@
-export { a as DeclarativeRenderer, D as DeclarativeRendererProps, O as OnConfirmContext, b as OnConfirmFn, r as renderChildren, u as useOnConfirm } from './DeclarativeRenderer-DNZhzunG.js';
-export { A as AppIconRenderProps, h as AppIconRenderer, D as DAppIcon, I as ImperalDirection, a as ImperalMessages, b as ImperalTheme, c as ImperalUIConfig, d as ImperalUIProvider, e as ImperalUIProviderProps, f as ImperalUIRoot, i as configureAppIconRenderer, u as useImperalUI, g as useUIAction } from './ImperalUIProvider-DfCVTJra.js';
-import { UIComponent, UINode, UIAction } from './types-public.js';
-export { ChartDataPoint, Column, ListItemData } from './types-public.js';
+export { a as DeclarativeRenderer, D as DeclarativeRendererProps, O as OnConfirmContext, b as OnConfirmFn, r as renderChildren, u as useOnConfirm } from './DeclarativeRenderer-DEDff-ub.js';
+export { A as AppIconRenderProps, h as AppIconRenderer, D as DAppIcon, I as ImperalDirection, a as ImperalMessages, b as ImperalTheme, c as ImperalUIConfig, d as ImperalUIProvider, e as ImperalUIProviderProps, f as ImperalUIRoot, i as configureAppIconRenderer, u as useImperalUI, g as useUIAction } from './ImperalUIProvider-D5MpRnJd.js';
+import { UIComponent, UINode, UIAction, ViewSkeletonHint, ViewSkeletonVariant, ViewPriority } from './types-public.js';
+export { ChartDataPoint, Column, ListItemData, OnLoadDeferredFn, OnUploadFilesFn, UploadFilesContext, UploadedFileRef } from './types-public.js';
 import React__default from 'react';
 export { H as HiveAtmosphere, a as HiveAtmosphereProps } from './HiveAtmosphere-ByOt_UPA.js';
 export { A as ActionProgress, F as Field, a as FieldProps, I as InlineError, S as Skeleton, T as ToastProvider, u as useToast } from './primitives-rDLYAT5U.js';
@@ -166,6 +166,37 @@ declare const DKeyValue: UIComponent;
 declare const DLink: UIComponent;
 
 declare const DLoading: UIComponent;
+
+declare const DGhost: UIComponent;
+
+interface ViewSkeletonProps {
+    /** Structured ViewSkeletonHint from imperal-sdk v6.21.0 or shorthand variant string. */
+    hint?: ViewSkeletonHint | ViewSkeletonVariant | null;
+    /** Explicit variant override (defaults to hint.variant ?? 'auto'). */
+    variant?: ViewSkeletonVariant;
+    /** Optional row count (clamped to 1..20). */
+    rows?: number;
+    /** Optional column count (clamped to 1..8). */
+    columns?: number;
+    /** Optional safe CSS height (px/rem/em/vh/dvh/%/auto). */
+    height?: string;
+    /** Optional plain-text heading displayed above the skeleton. */
+    title?: string;
+    /** Accessible status label (defaults to title or locale loading text). */
+    label?: string;
+    className?: string;
+}
+declare function ViewSkeleton({ hint, variant: explicitVariant, rows: explicitRows, columns: explicitColumns, height: explicitHeight, title, label, className, }: ViewSkeletonProps): React__default.JSX.Element;
+
+interface DeferredNodeProps {
+    id?: string;
+    load?: UIAction;
+    skeleton?: ViewSkeletonHint | ViewSkeletonVariant | null;
+    priority?: ViewPriority;
+    title?: string;
+    fallback?: UINode;
+}
+declare const DDeferred: UIComponent;
 
 declare const DMarkdown: UIComponent;
 
@@ -577,4 +608,4 @@ declare function stripKernelOwnedFields(tree: UINode): {
     strippedFields: string[];
 };
 
-export { type AffordanceItem, type AgentPresenceProps, type BoardColor, type CanonicalAgentState, type CanvasBoardData, type CanvasEdgeData, type CanvasLinkData, type CanvasNodeData, type CanvasPairData, type CanvasProps, type CanvasState, type CognitiveContextData, type ComposerAttachment, DAccordion, DAgentPresence, DAlert, DAudio, DAvatar, DBadge, DBulkUpload, DButton, DCanvas, DCard, DChart, DCheckbox, DCode, DDataTable, DDatePicker, DDialog, DDiffView, DDivider, DEmpty, DError, DFileUpload, DForm, DGateCard, DGraph, DHeader, DHtml, DIcon, DImage, DInput, DKeyValue, DLink, DList, DLoading, DMarkdown, DMenu, DMessageComposer, DMessageFeed, DModal, DMultiSelect, DPage, DProgress, DRadioGroup, DRichEditor, DSection, DSelect, DSlideOver, DSlider, DStage, DStat, DStats, DTabs, DTagInput, DText, DTextArea, DTimeline, DToast, DToggle, DTooltip, DTree, DVideo, DWorkspaceShell, type DiffHunk, type DiffLine, type DiffViewProps, type FeedMessage, type FeedMessageKind, type GateCardProps, type GateDecision, Grid, type HeaderBadge, type HeaderStatusSummary, type MessageComposerProps, type MessageFeedProps, type ModalProps, type ModalSize, MorphingCard, type MorphingStateProps, type ProcessData, Stack, type TabDef, type TaskData, type TimelineItem, type TimelineProps, type TimelineStep, type TimelineTurn, type ToastProps, type ToastVariant, UIAction, UIComponent, UINode, type ValidateUITreeOptions, type ValidateUITreeResult, type ValidationIssue, type ValidationIssueCode, type ValidationSource, type WorkspaceCommandBar, type WorkspaceCommandItem, type WorkspaceShellProps, type WorkspaceViewDef, type WorkspaceViewId, getComponent, hasComponent, listRegistered, registerAllComponents, registerComponent, stripKernelOwnedFields, validateUITree };
+export { type AffordanceItem, type AgentPresenceProps, type BoardColor, type CanonicalAgentState, type CanvasBoardData, type CanvasEdgeData, type CanvasLinkData, type CanvasNodeData, type CanvasPairData, type CanvasProps, type CanvasState, type CognitiveContextData, type ComposerAttachment, DAccordion, DAgentPresence, DAlert, DAudio, DAvatar, DBadge, DBulkUpload, DButton, DCanvas, DCard, DChart, DCheckbox, DCode, DDataTable, DDatePicker, DDeferred, DDialog, DDiffView, DDivider, DEmpty, DError, DFileUpload, DForm, DGateCard, DGhost, DGraph, DHeader, DHtml, DIcon, DImage, DInput, DKeyValue, DLink, DList, DLoading, DMarkdown, DMenu, DMessageComposer, DMessageFeed, DModal, DMultiSelect, DPage, DProgress, DRadioGroup, DRichEditor, DSection, DSelect, DSlideOver, DSlider, DStage, DStat, DStats, DTabs, DTagInput, DText, DTextArea, DTimeline, DToast, DToggle, DTooltip, DTree, DVideo, DWorkspaceShell, type DeferredNodeProps, type DiffHunk, type DiffLine, type DiffViewProps, type FeedMessage, type FeedMessageKind, type GateCardProps, type GateDecision, Grid, type HeaderBadge, type HeaderStatusSummary, type MessageComposerProps, type MessageFeedProps, type ModalProps, type ModalSize, MorphingCard, type MorphingStateProps, type ProcessData, Stack, type TabDef, type TaskData, type TimelineItem, type TimelineProps, type TimelineStep, type TimelineTurn, type ToastProps, type ToastVariant, UIAction, UIComponent, UINode, type ValidateUITreeOptions, type ValidateUITreeResult, type ValidationIssue, type ValidationIssueCode, type ValidationSource, ViewPriority, ViewSkeleton, ViewSkeletonHint, type ViewSkeletonProps, ViewSkeletonVariant, type WorkspaceCommandBar, type WorkspaceCommandItem, type WorkspaceShellProps, type WorkspaceViewDef, type WorkspaceViewId, getComponent, hasComponent, listRegistered, registerAllComponents, registerComponent, stripKernelOwnedFields, validateUITree };

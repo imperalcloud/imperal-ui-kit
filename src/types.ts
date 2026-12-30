@@ -20,6 +20,58 @@ export interface UIAction {
   url?: string;
 }
 
+export type ViewSkeletonVariant =
+  | 'auto'
+  | 'list'
+  | 'table'
+  | 'form'
+  | 'metrics'
+  | 'kv'
+  | 'markdown'
+  | 'timeline'
+  | 'card';
+
+export type ViewPriority = 'critical' | 'normal' | 'deferred';
+
+export interface ViewSkeletonHint {
+  variant?: ViewSkeletonVariant;
+  rows?: number | null;
+  columns?: number | null;
+  height?: string | null;
+}
+
+export interface DeferredLoadContext {
+  id: string;
+  priority: ViewPriority;
+  signal: AbortSignal;
+}
+
+export type OnLoadDeferredFn = (
+  action: UIAction,
+  context: DeferredLoadContext,
+) => Promise<UINode | null | undefined>;
+
+export interface UploadedFileRef {
+  client_id: string;
+  file_ref: string;
+  name: string;
+  size: number;
+  mime_type: string;
+}
+
+export interface UploadFilesContext {
+  accept?: string;
+  maxSizeMb?: number;
+  paramName: string;
+  uploadMode: 'file_ref' | 'base64';
+  signal?: AbortSignal;
+}
+
+export type OnUploadFilesFn = (
+  files: Array<{ client_id: string; file: File }>,
+  context: UploadFilesContext,
+) => Promise<UploadedFileRef[]>;
+
 export type ActionHandler = (action: UIAction) => void | Promise<void>;
 
 export type UIComponent = React.FC<{

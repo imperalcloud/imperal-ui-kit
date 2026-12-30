@@ -1,10 +1,10 @@
 {
   "catalogVersion": 1,
   "contractVersion": 2,
-  "sdkVersionTested": "6.20.0",
+  "sdkVersionTested": "6.21.0",
   "summary": {
-    "totalVisualTypes": 64,
-    "stableCount": 63,
+    "totalVisualTypes": 65,
+    "stableCount": 64,
     "deprecatedCount": 1,
     "aliasCount": 14,
     "clientEventsCount": 13
@@ -454,6 +454,44 @@
         "props": {
           "placeholder": "Pick date",
           "value": "2026-12-01"
+        }
+      }
+    },
+    {
+      "type": "deferred",
+      "sdkName": "Deferred",
+      "category": "feedback",
+      "status": "stable",
+      "since": "0.22.0",
+      "aliases": [],
+      "kernelOwnedFields": [],
+      "forbiddenAncestors": [],
+      "when_to_use": "Progressive-loading placeholder that renders a structural ViewSkeleton at 0ms and asynchronously hydrates via load (ui.Call) without blocking initial view render.",
+      "when_not_to_use": "Do not use for synchronous inline content already available in the initial response; use Loading only for generic non-structural waits.",
+      "props": {
+        "id": "string (^[a-z][a-z0-9_-]{0,63}$)",
+        "load": "UIAction (ui.Call)",
+        "skeleton": "ViewSkeletonHint | 'auto' | 'list' | 'table' | 'form' | 'metrics' | 'kv' | 'markdown' | 'timeline' | 'card'",
+        "priority": "'critical' | 'normal' | 'deferred'",
+        "title": "string (<=120 chars plain text)",
+        "fallback": "UINode (optional custom skeleton fallback)"
+      },
+      "example": {
+        "type": "Deferred",
+        "props": {
+          "id": "recent_orders",
+          "load": {
+            "action": "call",
+            "function": "load_orders",
+            "params": {}
+          },
+          "skeleton": {
+            "variant": "table",
+            "rows": 5,
+            "columns": 4
+          },
+          "priority": "deferred",
+          "title": "Recent Orders"
         }
       }
     },
@@ -2027,6 +2065,12 @@
       "sdkName": "DatePicker",
       "category": "form",
       "when_to_use": "Select a calendar date (YYYY-MM-DD)."
+    },
+    {
+      "type": "deferred",
+      "sdkName": "Deferred",
+      "category": "feedback",
+      "when_to_use": "Progressive-loading placeholder that renders a structural ViewSkeleton at 0ms and asynchronously hydrates via load (ui.Call) without blocking initial view render."
     },
     {
       "type": "dialog",

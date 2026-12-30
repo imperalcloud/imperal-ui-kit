@@ -6,6 +6,7 @@ import {
   CheckCircle2, XCircle, Loader2,
 } from 'lucide-react';
 import type { UIComponent, UIAction } from '../types';
+import { useImperalUI } from '../ImperalUIProvider';
 
 /**
  * DFileUpload — the one upload widget every Imperal app inherits (File Mage
@@ -115,14 +116,15 @@ export const DFileUpload: UIComponent = ({ node, onAction }) => {
     title?: string; hint?: string; variant?: string; show_previews?: boolean;
     statuses?: Record<string, ServerStatus>;
     /**
-     * SDK v6.20.0 transport hint ('file_ref' | 'base64').
-     * Host `file_ref` upload-hook transport lands in @imperal/ui-kit v0.22.0;
-     * v0.21.0 accepts the prop cleanly and falls back gracefully to the existing
-     * `data_base64` batch path so live extensions never break.
+     * SDK v6.20.0+ transport hint ('file_ref' | 'base64').
+     * When upload_mode === 'file_ref' and ImperalUIProvider provides `onUploadFiles`,
+     * raw File objects are uploaded through the host hook and file_ref entries are
+     * passed to `on_upload`; otherwise falls back cleanly to `data_base64`.
      */
     upload_mode?: 'file_ref' | 'base64';
   };
   const resolvedUploadMode: 'file_ref' | 'base64' = upload_mode === 'base64' ? 'base64' : 'file_ref';
+  const { onUploadFiles, messages } = useImperalUI();
 
   const [rows, setRows] = useState<FileRow[]>([]);
   const [dragOver, setDragOver] = useState(false);
@@ -231,11 +233,51 @@ export const DFileUpload: UIComponent = ({ node, onAction }) => {
       fileByRow.set(row.client_id, file);
     }
 
-    // Show rows immediately (reading state), then fill base64 and flip to ready.
+    // Show rows immediately (reading/uploading state).
+    const readingRows = accepted.filter(r => r.status === 'reading');
+    if (resolvedUploadMode === 'file_ref' && onUploadFiles && readingRows.length) {
+      const initialRows = accepted.map(r => r.status === 'reading' ? { ...r, status: 'uploading' as Status } : r);
+      setRows(prev => [...prev, ...initialRows]);
+
+      const batch: Array<{ client_id: string; file: File }> = [];
+      for (const row of readingRows) {
+        const file = fileByRow.get(row.client_id);
+        if (file) batch.push({ client_id: row.client_id, file });
+      }
+      if (!batch.length || activeGeneration !== generation.current) return;
+
+      try {
+        const refs = await Promise.resolve(
+          onUploadFiles(batch, {
+            accept,
+            maxSizeMb: max_size_mb,
+            paramName: param_name,
+            uploadMode: resolvedUploadMode,
+          }),
+        );
+        if (activeGeneration !== generation.current) return;
+        const uploadedIds = new Set(refs.map(refItem => refItem.client_id));
+        setRows(previous => previous.map(row => uploadedIds.has(row.client_id)
+          ? { ...row, status: 'ready' }
+          : row));
+        if (on_upload && onAction && refs.length) {
+          await Promise.resolve(onAction({ ...on_upload, params: { ...(on_upload.params || {}), [param_name]: refs } }));
+        }
+      } catch (err) {
+        if (activeGeneration !== generation.current) return;
+        const failed = new Set(batch.map(item => item.client_id));
+        const errMsg = err instanceof Error && err.message ? err.message : messages.uploadFailed;
+        setRows(previous => previous.map(row => failed.has(row.client_id)
+          ? { ...row, status: 'error', error: errMsg }
+          : row));
+      }
+      return;
+    }
+
     setRows(prev => [...prev, ...accepted]);
 
     const encoded: FileEntry[] = [];
-    await Promise.all(accepted.filter(r => r.status === 'reading').map(async (row) => {
+    await Promise.all(readingRows.map(async (row) => {
       const file = fileByRow.get(row.client_id);
       if (!file) { setRows(prev => prev.map(r => r.client_id === row.client_id ? { ...r, status: 'error', error: 'Could not read file' } : r)); return; }
       try {
@@ -262,11 +304,11 @@ export const DFileUpload: UIComponent = ({ node, onAction }) => {
       } catch {
         const failed = new Set(encoded.map(file => file.client_id));
         setRows(previous => previous.map(row => failed.has(row.client_id)
-          ? { ...row, status: 'error', error: 'Upload failed. Try again.' }
+          ? { ...row, status: 'error', error: messages.uploadFailed }
           : row));
       }
     }
-  }, [rows, blocked_extensions, max_size_mb, max_files, max_total_mb, show_previews, on_upload, onAction, param_name]);
+  }, [rows, accept, blocked_extensions, max_size_mb, max_files, max_total_mb, show_previews, on_upload, onAction, param_name, resolvedUploadMode, onUploadFiles, messages.uploadFailed]);
 
   const openPicker = () => ref.current?.click();
   const onKeyDown = (e: React.KeyboardEvent) => {

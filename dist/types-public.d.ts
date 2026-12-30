@@ -16,6 +16,38 @@ interface UIAction {
     message?: string;
     url?: string;
 }
+type ViewSkeletonVariant = 'auto' | 'list' | 'table' | 'form' | 'metrics' | 'kv' | 'markdown' | 'timeline' | 'card';
+type ViewPriority = 'critical' | 'normal' | 'deferred';
+interface ViewSkeletonHint {
+    variant?: ViewSkeletonVariant;
+    rows?: number | null;
+    columns?: number | null;
+    height?: string | null;
+}
+interface DeferredLoadContext {
+    id: string;
+    priority: ViewPriority;
+    signal: AbortSignal;
+}
+type OnLoadDeferredFn = (action: UIAction, context: DeferredLoadContext) => Promise<UINode | null | undefined>;
+interface UploadedFileRef {
+    client_id: string;
+    file_ref: string;
+    name: string;
+    size: number;
+    mime_type: string;
+}
+interface UploadFilesContext {
+    accept?: string;
+    maxSizeMb?: number;
+    paramName: string;
+    uploadMode: 'file_ref' | 'base64';
+    signal?: AbortSignal;
+}
+type OnUploadFilesFn = (files: Array<{
+    client_id: string;
+    file: File;
+}>, context: UploadFilesContext) => Promise<UploadedFileRef[]>;
 type ActionHandler = (action: UIAction) => void | Promise<void>;
 type UIComponent = React.FC<{
     node: UINode;
@@ -44,4 +76,4 @@ interface ChartDataPoint {
     [key: string]: string | number;
 }
 
-export type { ActionHandler, ChartDataPoint, Column, ListItemData, UIAction, UIComponent, UINode };
+export type { ActionHandler, ChartDataPoint, Column, DeferredLoadContext, ListItemData, OnLoadDeferredFn, OnUploadFilesFn, UIAction, UIComponent, UINode, UploadFilesContext, UploadedFileRef, ViewPriority, ViewSkeletonHint, ViewSkeletonVariant };

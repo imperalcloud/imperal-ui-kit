@@ -1,5 +1,5 @@
 import React__default, { ReactNode } from 'react';
-import { UIComponent, ActionHandler, UIAction } from './types-public.js';
+import { UIComponent, ActionHandler, UIAction, OnLoadDeferredFn, OnUploadFilesFn } from './types-public.js';
 
 interface AppIconRenderProps {
     appId: string;
@@ -87,6 +87,8 @@ interface ImperalUIConfig {
         nodeType?: string;
         action?: UIAction;
     }) => void;
+    onLoadDeferred?: OnLoadDeferredFn;
+    onUploadFiles?: OnUploadFilesFn;
     appIconRenderer?: AppIconRenderer;
     /** Embedded previews keep focus semantics but must not lock the host document scroll. */
     contained?: boolean;
@@ -106,12 +108,14 @@ interface ImperalUIProviderProps {
     onAction?: ActionHandler;
     onConfirm?: ImperalUIConfig['onConfirm'];
     onError?: ImperalUIConfig['onError'];
+    onLoadDeferred?: OnLoadDeferredFn;
+    onUploadFiles?: OnUploadFilesFn;
     appIconRenderer?: AppIconRenderer;
     contained?: boolean;
     className?: string;
     asChild?: boolean;
 }
-declare function ImperalUIProvider({ children, theme, locale, direction, messages, onAction, onConfirm, onError, appIconRenderer, contained, className, asChild, }: ImperalUIProviderProps): React__default.JSX.Element;
+declare function ImperalUIProvider({ children, theme, locale, direction, messages, onAction, onConfirm, onError, onLoadDeferred, onUploadFiles, appIconRenderer, contained, className, asChild, }: ImperalUIProviderProps): React__default.JSX.Element;
 declare function ImperalUIRoot(props: ImperalUIProviderProps): React__default.JSX.Element;
 declare function useImperalUI(): ImperalUIConfig;
 declare function useUIAction(localHandler?: ActionHandler): ActionState;

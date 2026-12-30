@@ -5,7 +5,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DeclarativeRenderer, ImperalUIProvider } from '../dist/index.js';
+import { DeclarativeRenderer, ImperalUIProvider, ViewSkeleton } from '../dist/index.js';
 import {
   PortalCard,
   PortalEmblem,
@@ -1257,7 +1257,94 @@ html, body {
 </html>`;
 }
 
+function renderDeferredHtml(theme) {
+  const variants = [
+    { variant: 'auto', title: 'Auto skeleton (default)', rows: 3, columns: 2 },
+    { variant: 'list', title: 'List skeleton (4 rows)', rows: 4 },
+    { variant: 'table', title: 'Table skeleton (4x4)', rows: 4, columns: 4 },
+    { variant: 'form', title: 'Form skeleton (3 fields)', rows: 3 },
+    { variant: 'metrics', title: 'Metrics skeleton (4 KPI cards)', columns: 4 },
+    { variant: 'kv', title: 'Key-Value skeleton (4 pairs)', rows: 4 },
+    { variant: 'markdown', title: 'Markdown prose skeleton', rows: 4 },
+    { variant: 'timeline', title: 'Timeline skeleton (3 events)', rows: 3 },
+    { variant: 'card', title: 'Card skeleton (3 lines)', rows: 3 },
+  ];
+
+  const deferredDemoTree = {
+    type: 'Stack',
+    props: {
+      direction: 'column',
+      gap: 4,
+      children: [
+        {
+          type: 'Header',
+          props: {
+            text: 'v0.22.0 ViewSkeleton & DDeferred Preview',
+            subtitle: 'All 9 ViewSkeletonHint presets + declarative ui.Deferred placeholder nodes',
+            level: 1,
+            badges: [
+              { label: 'SDK v6.21.0', tone: 'info' },
+              { label: '0ms Skeleton', tone: 'success' },
+            ],
+          },
+        },
+        {
+          type: 'Deferred',
+          props: {
+            id: 'recent_orders',
+            load: { action: 'call', function: 'load_orders', params: {} },
+            skeleton: { variant: 'table', rows: 3, columns: 4 },
+            priority: 'critical',
+            title: 'Declarative ui.Deferred (table, priority=critical)',
+          },
+        },
+      ],
+    },
+  };
+
+  const body = renderToStaticMarkup(
+    React.createElement(
+      ImperalUIProvider,
+      { theme, locale: 'en', contained: false },
+      React.createElement(
+        'div',
+        { className: 'space-y-6' },
+        React.createElement(DeclarativeRenderer, { node: deferredDemoTree, root: false }),
+        React.createElement(
+          'div',
+          { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
+          ...variants.map((v) =>
+            React.createElement(
+              'div',
+              { key: v.variant, className: 'min-w-0' },
+              React.createElement(ViewSkeleton, {
+                hint: { variant: v.variant, rows: v.rows, columns: v.columns },
+                title: v.title,
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  return `<!doctype html>
+<html lang="en" data-theme="${theme}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Imperal UI Kit Deferred Preview (${theme})</title>
+<style>${css}
+html, body { margin: 0; padding: 0; background: var(--imp-color-surface-0); color: var(--imp-color-text); font-family: var(--imp-font-sans, system-ui, -apple-system, sans-serif); }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 56px; }
+</style>
+</head>
+<body><main>${body}</main></body>
+</html>`;
+}
+
 function renderHtml(theme, view, url) {
+  if (view === 'deferred') return renderDeferredHtml(theme);
   if (view === 'workspace') return renderWorkspaceHtml(theme, url);
   if (view === 'chat-feed') return renderChatFeedHtml(theme, url);
   if (view === 'activity-center') return renderActivityCenterHtml(theme, url);

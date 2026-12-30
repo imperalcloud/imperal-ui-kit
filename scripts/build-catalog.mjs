@@ -195,6 +195,31 @@ const META = {
     props: { label: 'string', value: 'string', param_name: 'string' },
     example: { type: 'DatePicker', props: { placeholder: 'Pick date', value: '2026-12-01' } },
   },
+  deferred: {
+    sdkName: 'Deferred',
+    category: 'feedback',
+    since: '0.22.0',
+    when_to_use: 'Progressive-loading placeholder that renders a structural ViewSkeleton at 0ms and asynchronously hydrates via load (ui.Call) without blocking initial view render.',
+    when_not_to_use: 'Do not use for synchronous inline content already available in the initial response; use Loading only for generic non-structural waits.',
+    props: {
+      id: 'string (^[a-z][a-z0-9_-]{0,63}$)',
+      load: 'UIAction (ui.Call)',
+      skeleton: "ViewSkeletonHint | 'auto' | 'list' | 'table' | 'form' | 'metrics' | 'kv' | 'markdown' | 'timeline' | 'card'",
+      priority: "'critical' | 'normal' | 'deferred'",
+      title: 'string (<=120 chars plain text)',
+      fallback: 'UINode (optional custom skeleton fallback)',
+    },
+    example: {
+      type: 'Deferred',
+      props: {
+        id: 'recent_orders',
+        load: { action: 'call', function: 'load_orders', params: {} },
+        skeleton: { variant: 'table', rows: 5, columns: 4 },
+        priority: 'deferred',
+        title: 'Recent Orders',
+      },
+    },
+  },
   dialog: {
     sdkName: 'Dialog',
     category: 'overlay',

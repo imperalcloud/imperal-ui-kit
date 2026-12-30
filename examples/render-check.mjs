@@ -32,6 +32,7 @@ export const PROPS = {
   Column: { children: [T("Row A"), T("Row B")] },
   DataTable: { columns: [{ key: "name", label: "Name" }, { key: "role", label: "Role" }], rows: [{ name: "Ada", role: "Admin" }, { name: "Linus", role: "Dev" }] },
   DatePicker: { placeholder: "Pick a date", value: "2026-06-21" },
+  Deferred: { id: "recent_items", load: { action: "call", function: "load_recent_items", params: {} }, skeleton: { variant: "list", rows: 3 }, priority: "deferred", title: "Recent items" },
   Dialog: { title: "Confirm action", content: "Are you sure?", confirm_label: "Yes", cancel_label: "No" },
   DiffView: { path: "src/app.ts", additions: 1, deletions: 1, hunks: [{ header: "@@ -1,2 +1,2 @@", lines: [{ kind: "del", text: "const x = 1;" }, { kind: "add", text: "const x = 2;" }] }] },
   Divider: { label: "Section" },

@@ -2,7 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import type { AppIconRenderer } from './components/DAppIcon';
-import type { ActionHandler, UIAction } from './types';
+import type { ActionHandler, OnLoadDeferredFn, OnUploadFilesFn, UIAction } from './types';
 import { useImperalScopeWarning } from './scopeCheck';
 
 export type ImperalTheme = 'light' | 'dark' | 'system';
@@ -186,6 +186,8 @@ export interface ImperalUIConfig {
   onAction?: ActionHandler;
   onConfirm?: (message: string) => boolean | Promise<boolean>;
   onError?: (error: unknown, context: { nodeType?: string; action?: UIAction }) => void;
+  onLoadDeferred?: OnLoadDeferredFn;
+  onUploadFiles?: OnUploadFilesFn;
   appIconRenderer?: AppIconRenderer;
   /** Embedded previews keep focus semantics but must not lock the host document scroll. */
   contained?: boolean;
@@ -212,6 +214,8 @@ export interface ImperalUIProviderProps {
   onAction?: ActionHandler;
   onConfirm?: ImperalUIConfig['onConfirm'];
   onError?: ImperalUIConfig['onError'];
+  onLoadDeferred?: OnLoadDeferredFn;
+  onUploadFiles?: OnUploadFilesFn;
   appIconRenderer?: AppIconRenderer;
   contained?: boolean;
   className?: string;
@@ -220,7 +224,7 @@ export interface ImperalUIProviderProps {
 
 export function ImperalUIProvider({
   children, theme, locale, direction, messages,
-  onAction, onConfirm, onError, appIconRenderer, contained, className = '', asChild = false,
+  onAction, onConfirm, onError, onLoadDeferred, onUploadFiles, appIconRenderer, contained, className = '', asChild = false,
 }: ImperalUIProviderProps) {
   const parent = useContext(ImperalUIParentContext);
   const scopeRef = useRef<HTMLDivElement>(null);
@@ -232,6 +236,8 @@ export function ImperalUIProvider({
   const resolvedOnAction = onAction ?? parent?.onAction;
   const resolvedOnConfirm = onConfirm ?? parent?.onConfirm;
   const resolvedOnError = onError ?? parent?.onError;
+  const resolvedOnLoadDeferred = onLoadDeferred ?? parent?.onLoadDeferred;
+  const resolvedOnUploadFiles = onUploadFiles ?? parent?.onUploadFiles;
   const resolvedAppIconRenderer = appIconRenderer ?? parent?.appIconRenderer;
   const resolvedContained = contained ?? parent?.contained ?? false;
 
@@ -247,6 +253,8 @@ export function ImperalUIProvider({
       onAction: resolvedOnAction,
       onConfirm: resolvedOnConfirm,
       onError: resolvedOnError,
+      onLoadDeferred: resolvedOnLoadDeferred,
+      onUploadFiles: resolvedOnUploadFiles,
       appIconRenderer: resolvedAppIconRenderer,
       contained: resolvedContained,
     };
@@ -260,6 +268,8 @@ export function ImperalUIProvider({
     resolvedOnAction,
     resolvedOnConfirm,
     resolvedOnError,
+    resolvedOnLoadDeferred,
+    resolvedOnUploadFiles,
     resolvedAppIconRenderer,
     resolvedContained,
   ]);

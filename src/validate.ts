@@ -91,7 +91,7 @@ const URL_PROPS: Record<string, readonly string[]> = {
   video: ['src'],
 };
 
-const SINGLE_NODE_SLOTS = ['header', 'left_rail', 'center', 'right_dock', 'content', 'footer', 'trailing_action'] as const;
+const SINGLE_NODE_SLOTS = ['header', 'left_rail', 'center', 'right_dock', 'content', 'footer', 'trailing_action', 'fallback'] as const;
 const ARRAY_NODE_SLOTS = ['children', 'actions'] as const;
 
 function isRecord(v: unknown): v is Record<string, unknown> {
