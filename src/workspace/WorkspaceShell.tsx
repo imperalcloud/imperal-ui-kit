@@ -1,4 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useWorkspaceBreakpoint,
+  type WorkspaceBreakpoint,
+} from './performance';
 
 export interface WorkspaceShellProps {
   /** Optional 54px top navigation strip spanning Zone 1 (Home) + Zone 2 (Search/Chats/Automations/Routines/Space). */
@@ -33,6 +37,10 @@ export interface WorkspaceShellProps {
   scrimLabel?: string;
   /** Disables drag-resizing of the sidebar. */
   resizable?: boolean;
+  /** Called when the active responsive layout tier changes (mobile <=640, tablet 641-1100, desktop >1100). */
+  onBreakpointChange?: (breakpoint: WorkspaceBreakpoint) => void;
+  /** Notifies host Data Plane to pause heavy background prefetches while sidebar is being drag-resized. */
+  onPauseDataPlane?: (paused: boolean) => void;
   className?: string;
   'data-testid'?: string;
 }
@@ -68,14 +76,29 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   resizeLabel = 'Resize sidebar',
   scrimLabel = 'Close panel',
   resizable = true,
+  onBreakpointChange,
+  onPauseDataPlane,
   className,
   'data-testid': testId = 'workspace-shell',
 }) => {
+  const breakpoint = useWorkspaceBreakpoint();
   const [internalWidth, setInternalWidth] = useState<number>(() =>
     clamp(defaultSidebarWidth, minSidebarWidth, maxSidebarWidth),
   );
   const [dragging, setDragging] = useState(false);
   const dragOriginRef = useRef<{ x: number; startWidth: number } | null>(null);
+
+  useEffect(() => {
+    onBreakpointChange?.(breakpoint);
+  }, [breakpoint, onBreakpointChange]);
+
+  useEffect(() => {
+    if (!onPauseDataPlane) return;
+    onPauseDataPlane(dragging);
+    return () => {
+      if (dragging) onPauseDataPlane(false);
+    };
+  }, [dragging, onPauseDataPlane]);
 
   const resolvedWidth = clamp(
     sidebarWidth ?? internalWidth,
@@ -168,7 +191,12 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   const hasOpenDrawer = !sidebarCollapsed || (Boolean(rightDrawer) && !rightCollapsed);
 
   return (
-    <div className={rootClassName} style={rootStyle} data-testid={testId}>
+    <div
+      className={rootClassName}
+      style={rootStyle}
+      data-breakpoint={breakpoint}
+      data-testid={testId}
+    >
       {leftTopBar}
       {rail}
 

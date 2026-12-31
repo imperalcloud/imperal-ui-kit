@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useId, useState } from 'react';
 import type { UIComponent } from '../types';
 import { Field } from './primitives';
+import { ViewSkeleton } from './ViewSkeleton';
 
 const LazyDRichEditorView = React.lazy(() => import('./DRichEditorView'));
 
@@ -41,7 +42,13 @@ export const DRichEditor: UIComponent = ({ node, onAction }) => {
       aria-describedby={describedBy}
       aria-invalid={error ? 'true' : undefined}
       className="prose prose-sm max-w-none imp-d-tx focus:outline-none min-h-[7.5rem] px-3 py-2"
-    />
+    >
+      <ViewSkeleton
+        variant="markdown"
+        rows={3}
+        label="Loading editor"
+      />
+    </div>
   );
 
   return (

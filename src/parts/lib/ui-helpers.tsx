@@ -1,5 +1,9 @@
 import React from 'react';
-import { DeclarativeRenderer, DMarkdown, type UINode } from '../../index';
+import { DMarkdown } from '../../components/DMarkdown';
+import { DAlert } from '../../components/DAlert';
+import { DEmpty } from '../../components/DEmpty';
+import { DBadge } from '../../components/DBadge';
+import type { UINode } from '../../types';
 import { currentLocale, tx } from './i18n';
 
 export type ResolvedLocale = string;
@@ -64,7 +68,7 @@ export const UiAlert: React.FC<{
       dismissible,
     },
   };
-  return <DeclarativeRenderer node={node} />;
+  return <DAlert node={node} />;
 };
 
 export const UiEmpty: React.FC<{
@@ -80,11 +84,11 @@ export const UiEmpty: React.FC<{
         icon,
       },
     };
-    return <DeclarativeRenderer node={node} />;
+    return <DEmpty node={node} />;
   }
   return (
     <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
-      <DeclarativeRenderer
+      <DEmpty
         node={{
           type: 'empty',
           props: {
@@ -125,7 +129,7 @@ export const UiBadge: React.FC<{
       dot,
     },
   };
-  return <DeclarativeRenderer node={node} />;
+  return <DBadge node={node} />;
 };
 
 export function isPreviewRuntime(): boolean {

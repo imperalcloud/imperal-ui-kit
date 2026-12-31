@@ -254,4 +254,31 @@ export type OnViewEmitSignalsFn = (signals: Record<string, unknown>) => void;
 
 export type OnViewFileRefsFn = (fileRefs: string[]) => void;
 
+export interface ViewFileOpenMeta {
+  viewId: string;
+  blockId?: string;
+  name?: string;
+  mimeType?: string;
+}
+
+/** Host callback to open a File Bus artifact by `file_id` / `file_ref`. */
+export type OnViewFileOpenFn = (fileId: string, meta: ViewFileOpenMeta) => void;
+
+/**
+ * Unified client-side action callback (supports billing actions like `__topup__`,
+ * `__checkout__`, or custom host actions without breaking `onExecuteCommand`).
+ * Return a `CommandResult` to apply effects/refresh/navigation, `true` to mark
+ * handled without falling through to `onExecuteCommand`, or `false`/`void` to let
+ * `onExecuteCommand` handle `action.command` if configured.
+ */
+export type OnViewActionFn = (
+  action: ViewAction,
+  context: ViewCommandContext & {
+    params: Record<string, unknown>;
+    formValues?: Record<string, unknown>;
+  },
+) => Promise<CommandResult | boolean | void> | CommandResult | boolean | void;
+
+export type ViewTableResponsiveMode = 'auto' | 'table' | 'cards';
+
 export type OnViewUploadFilesFn = OnUploadFilesFn;

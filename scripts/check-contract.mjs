@@ -1,4 +1,6 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import path from 'node:path';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('../contracts/imperal-sdk-ui.json', import.meta.url)));
 const source = fs.readFileSync(new URL('../src/register-all.ts', import.meta.url), 'utf8');
@@ -203,6 +205,25 @@ for (const prop of Object.keys(commandResultSchema.properties)) {
   if (!commandResultFields.has(prop)) {
     console.error(`CommandResult interface is missing schema property "${prop}" from command_result.schema.json`);
     process.exit(1);
+  }
+}
+
+// Optional cross-repo SHA-256 parity check with sibling imperal-sdk (when present locally or via IMPERAL_SDK_DIR)
+const sdkDir = process.env.IMPERAL_SDK_DIR || path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../imperal-sdk');
+const sdkSchemasDir = path.join(sdkDir, 'src/imperal_sdk/schemas');
+if (fs.existsSync(sdkSchemasDir)) {
+  const sha256 = (filePath) => crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+  for (const name of ['view_spec.schema.json', 'command_result.schema.json']) {
+    const localFile = new URL(`../contracts/${name}`, import.meta.url).pathname;
+    const sdkFile = path.join(sdkSchemasDir, name);
+    if (fs.existsSync(sdkFile)) {
+      const localHash = sha256(localFile);
+      const sdkHash = sha256(sdkFile);
+      if (localHash !== sdkHash) {
+        console.error(`Schema drift detected for ${name}: ui-kit=${localHash} vs imperal-sdk=${sdkHash}`);
+        process.exit(1);
+      }
+    }
   }
 }
 

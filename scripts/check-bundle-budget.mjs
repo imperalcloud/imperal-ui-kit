@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 
 const dist = new URL('../dist/', import.meta.url);
 const exact = {
@@ -49,20 +50,39 @@ const walkEntry = (entryFile) => {
   };
   walk(entryFile);
   const bytes = [...seen].reduce((sum, file) => sum + fs.statSync(new URL(file, dist)).size, 0);
+  const gzipBytes = [...seen].reduce(
+    (sum, file) => sum + zlib.gzipSync(fs.readFileSync(new URL(file, dist)), { level: 9 }).length,
+    0,
+  );
   const heavyHits = [...externals].filter((ext) => HEAVY_EXTERNALS.some((h) => ext === h || ext.startsWith(h)));
   if (heavyHits.length > 0) {
     throw new Error(`${entryFile} statically imports heavy assets: ${heavyHits.join(', ')}`);
   }
-  return bytes;
+  return { bytes, gzipBytes, files: seen.size };
 };
 
-// v0.23.0: adds Zero-Worker ViewSpecRenderer (+25.4 KB) & canonical effects.ts (+2.2 KB) while moving
-// recharts into lazy DChartView chunk (0 heavy assets in eager runtime). Dedicated ./view-spec entrypoint
-// ships only ViewSpecRenderer + ViewSkeleton + DMarkdown without loading the 68 legacy declarative types.
+// v0.24.0: CI gzip bundle-size gate (<= 120 KiB gzip for workspace and view-spec, 0 heavy externals in eager entries).
+const MAX_GZIP_120K = 120 * 1024;
+
 const shipped = walkEntry('index.js');
-if (shipped > 255_000) throw new Error(`eager runtime ${shipped} exceeds 255000`);
-console.log(`eager runtime: ${shipped}/255000 (0 heavy assets)`);
+if (shipped.bytes > 255_000) throw new Error(`eager runtime ${shipped.bytes} exceeds 255000`);
+console.log(
+  `eager runtime: ${shipped.bytes}/255000 (${(shipped.gzipBytes / 1024).toFixed(1)} KiB gzip, ${shipped.files} files, 0 heavy assets)`,
+);
 
 const viewSpecShipped = walkEntry('view-spec.js');
-if (viewSpecShipped > 75_000) throw new Error(`view-spec runtime ${viewSpecShipped} exceeds 75000`);
-console.log(`view-spec runtime: ${viewSpecShipped}/75000 (0 heavy assets)`);
+if (viewSpecShipped.bytes > 75_000) throw new Error(`view-spec runtime ${viewSpecShipped.bytes} exceeds 75000`);
+if (viewSpecShipped.gzipBytes > MAX_GZIP_120K) {
+  throw new Error(`view-spec runtime gzip ${viewSpecShipped.gzipBytes} exceeds ${MAX_GZIP_120K}`);
+}
+console.log(
+  `view-spec runtime: ${viewSpecShipped.bytes}/75000 (${(viewSpecShipped.gzipBytes / 1024).toFixed(1)}/120.0 KiB gzip, ${viewSpecShipped.files} files, 0 heavy assets)`,
+);
+
+const workspaceShipped = walkEntry('workspace.js');
+if (workspaceShipped.gzipBytes > MAX_GZIP_120K) {
+  throw new Error(`workspace runtime gzip ${workspaceShipped.gzipBytes} exceeds ${MAX_GZIP_120K}`);
+}
+console.log(
+  `workspace runtime: ${workspaceShipped.bytes} raw (${(workspaceShipped.gzipBytes / 1024).toFixed(1)}/120.0 KiB gzip, ${workspaceShipped.files} files, 0 heavy assets)`,
+);

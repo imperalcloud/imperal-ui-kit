@@ -39,5 +39,9 @@ export type {
   OnViewRefreshFn,
   OnViewEmitSignalsFn,
   OnViewFileRefsFn,
+  OnViewFileOpenFn,
+  ViewFileOpenMeta,
+  OnViewActionFn,
+  ViewTableResponsiveMode,
   OnViewUploadFilesFn,
 } from './types';

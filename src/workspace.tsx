@@ -22,6 +22,10 @@ export * from './workspace/WorkspaceSidebarDnd';
 export * from './workspace/WorkspaceChatOutline';
 export * from './workspace/WorkspaceTandemPopover';
 export * from './workspace/WorkspaceSecurityCenter';
+export * from './workspace/performance';
+export * from './workspace/VirtualizedChatFeed';
+export * from './workspace/UnifiedChatStage';
+export * from './workspace/ModularBillingPanel';
 export * from './parts/components/ChatFeed';
 export { useExclusivePopover, closeAllPopovers } from './parts/lib/popover';
 export {

@@ -5,6 +5,7 @@ import type { ChartDataPoint, UIComponent } from '../types';
 import { useImperalUI } from '../ImperalUIProvider';
 import { CHART_SERIES } from './chartTokens';
 import type { DChartType } from './DChartView';
+import { ViewSkeleton } from './ViewSkeleton';
 
 const LazyDChartView = React.lazy(() => import('./DChartView'));
 
@@ -64,9 +65,12 @@ export const DChart: UIComponent = ({ node }) => {
   }
 
   const fallback = (
-    <div className="flex h-full w-full items-center justify-center rounded-lg border imp-d-bd bg-card text-xs imp-d-tx-m">
-      Loading chart…
-    </div>
+    <ViewSkeleton
+      variant="card"
+      rows={3}
+      label={`Loading ${title}`}
+      className="h-full"
+    />
   );
 
   const dataTable = (

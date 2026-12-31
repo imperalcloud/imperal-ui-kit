@@ -1,5 +1,5 @@
 import React from 'react';
-import { DButton } from '../../index';
+import { DButton } from '../../components/DButton';
 
 /**
  * The kit's button for the app's own handlers. The kit's DButton runs only a node's `on_click` action: a node

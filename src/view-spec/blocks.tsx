@@ -1,16 +1,18 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { DMarkdown } from '../components/DMarkdown';
 import { useImperalUI } from '../ImperalUIProvider';
 import { sanitizeSafeNavigationUrl } from './url-safety';
 import type {
+  OnViewFileOpenFn,
   OnViewNavigateFn,
   OnViewUploadFilesFn,
   ViewAction,
   ViewBlock,
   ViewColumn,
   ViewField,
+  ViewTableResponsiveMode,
 } from './types';
 
 export interface ViewBlocksCallbacks {
@@ -29,6 +31,59 @@ export interface ViewBlocksCallbacks {
   onNavigate?: OnViewNavigateFn;
   onUnsafeUrl?: (rawUrl: string) => void;
   onUploadFiles?: OnViewUploadFilesFn;
+  onFileOpen?: OnViewFileOpenFn;
+  responsiveTables?: ViewTableResponsiveMode;
+}
+
+const COMPACT_TABLE_BREAKPOINT_PX = 640;
+
+function readIsCompactViewport(breakpointPx = COMPACT_TABLE_BREAKPOINT_PX): boolean {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.matchMedia === 'function') {
+    const mq = window.matchMedia(`(max-width: ${breakpointPx}px)`);
+    if (mq && typeof mq.matches === 'boolean') {
+      if (mq.matches) return true;
+    }
+  }
+  return typeof window.innerWidth === 'number' && window.innerWidth > 0 && window.innerWidth <= breakpointPx;
+}
+
+function useIsCompactTable(mode: ViewTableResponsiveMode = 'auto'): boolean {
+  const [compact, setCompact] = useState<boolean>(() => {
+    if (mode === 'cards') return true;
+    if (mode === 'table') return false;
+    return readIsCompactViewport();
+  });
+
+  useEffect(() => {
+    if (mode === 'cards') {
+      setCompact(true);
+      return;
+    }
+    if (mode === 'table') {
+      setCompact(false);
+      return;
+    }
+    if (typeof window === 'undefined') return;
+    const sync = () => setCompact(readIsCompactViewport());
+    sync();
+    const mq =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia(`(max-width: ${COMPACT_TABLE_BREAKPOINT_PX}px)`)
+        : null;
+    if (mq && typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', sync);
+    }
+    window.addEventListener('resize', sync, { passive: true });
+    return () => {
+      if (mq && typeof mq.removeEventListener === 'function') {
+        mq.removeEventListener('change', sync);
+      }
+      window.removeEventListener('resize', sync);
+    };
+  }, [mode]);
+
+  return compact;
 }
 
 const ACTION_VARIANT_CLASS: Record<string, string> = {
@@ -165,8 +220,46 @@ export function renderColumnCell(
       );
     }
     case 'text':
-    default:
+    default: {
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        const fileObj = raw as { file_id?: unknown; file_ref?: unknown; name?: unknown; mime_type?: unknown };
+        const fileId =
+          typeof fileObj.file_id === 'string' && fileObj.file_id
+            ? fileObj.file_id
+            : typeof fileObj.file_ref === 'string' && fileObj.file_ref
+              ? fileObj.file_ref
+              : null;
+        if (fileId) {
+          const fileName = typeof fileObj.name === 'string' && fileObj.name ? fileObj.name : fileId;
+          const mimeType = typeof fileObj.mime_type === 'string' ? fileObj.mime_type : undefined;
+          if (cb.onFileOpen) {
+            return (
+              <button
+                type="button"
+                data-testid={`view-file-${fileId}`}
+                onClick={() =>
+                  cb.onFileOpen?.(fileId, {
+                    viewId: cb.viewId,
+                    blockId: cb.blockId,
+                    name: fileName,
+                    mimeType,
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded border imp-d-bd bg-card px-2 py-0.5 text-xs font-medium text-primary hover:underline"
+              >
+                <span>{fileName}</span>
+              </button>
+            );
+          }
+          return (
+            <span className="inline-flex items-center rounded border imp-d-bd bg-card px-2 py-0.5 text-xs text-body">
+              {fileName}
+            </span>
+          );
+        }
+      }
       return <span>{String(raw)}</span>;
+    }
   }
 }
 
@@ -321,6 +414,7 @@ export const ViewTableView: React.FC<{
 }> = ({ columns, data, actions = [], cb, emptyText }) => {
   const rows = useMemo(() => extractRows(data), [data]);
   const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
+  const isCompactCards = useIsCompactTable(cb.responsiveTables ?? 'auto');
 
   const effectiveCols = useMemo<ViewColumn[]>(() => {
     if (columns.length > 0) return columns;
@@ -338,57 +432,50 @@ export const ViewTableView: React.FC<{
   }
 
   return (
-    <div className="flex flex-col gap-2 min-w-0">
+    <div className="flex flex-col gap-2 min-w-0" data-table-layout={isCompactCards ? 'cards' : 'table'}>
       {selectable && selectedRows.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border imp-d-bd bg-card px-3 py-2 text-xs">
           <span className="font-medium text-body">{selectedRows.length} selected</span>
           <ViewActionBar actions={selectionActions} cb={cb} selection={selectedRows} compact />
         </div>
       )}
-      <div className="overflow-x-auto rounded-lg border imp-d-bd bg-card">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-b divide-hairline">
-              {selectable && (
-                <th scope="col" className="w-9 px-3 py-2">
-                  <input
-                    type="checkbox"
-                    aria-label="Select all rows"
-                    checked={selectedIndices.length === rows.length && rows.length > 0}
-                    onChange={(e) =>
-                      setSelectedIndices(e.target.checked ? rows.map((_, i) => i) : [])
-                    }
-                  />
-                </th>
-              )}
-              {effectiveCols.map((col) => (
-                <th
-                  key={col.key}
-                  scope="col"
-                  style={col.width ? { width: col.width } : undefined}
-                  className={`px-3 py-2 text-xs font-semibold imp-d-tx-m ${
-                    col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'
-                  }`}
-                >
-                  {col.label}
-                </th>
-              ))}
-              {rowActions.length > 0 && (
-                <th scope="col" className="px-3 py-2 text-right text-xs font-semibold imp-d-tx-m">
-                  Actions
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-hairline">
-            {rows.map((row, idx) => {
-              const checked = selectedIndices.includes(idx);
-              return (
-                <tr key={String(row.id ?? idx)} className="hover:bg-app/50">
-                  {selectable && (
-                    <td className="px-3 py-2">
+      {isCompactCards ? (
+        <div
+          data-testid="view-table-cards"
+          className="flex flex-col gap-2.5 min-w-0"
+          role="list"
+          aria-label="Table rows"
+        >
+          {selectable && (
+            <label className="inline-flex items-center gap-2 text-xs imp-d-tx-m px-1">
+              <input
+                type="checkbox"
+                aria-label="Select all rows"
+                checked={selectedIndices.length === rows.length && rows.length > 0}
+                onChange={(e) =>
+                  setSelectedIndices(e.target.checked ? rows.map((_, i) => i) : [])
+                }
+              />
+              <span>Select all ({rows.length})</span>
+            </label>
+          )}
+          {rows.map((row, idx) => {
+            const checked = selectedIndices.includes(idx);
+            const primaryCol = effectiveCols[0];
+            const restCols = effectiveCols.slice(1);
+            return (
+              <article
+                key={String(row.id ?? idx)}
+                role="listitem"
+                data-testid={`view-table-card-${idx}`}
+                className="rounded-lg border imp-d-bd bg-card p-3 flex flex-col gap-2 min-w-0"
+              >
+                <div className="flex items-start justify-between gap-2 min-w-0">
+                  <div className="flex items-start gap-2 min-w-0 flex-1">
+                    {selectable && (
                       <input
                         type="checkbox"
+                        className="mt-0.5 shrink-0"
                         aria-label={`Select row ${idx + 1}`}
                         checked={checked}
                         onChange={(e) =>
@@ -397,31 +484,119 @@ export const ViewTableView: React.FC<{
                           )
                         }
                       />
-                    </td>
-                  )}
-                  {effectiveCols.map((col) => (
-                    <td
-                      key={col.key}
-                      className={`px-3 py-2 text-body ${
-                        col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'
-                      }`}
-                    >
-                      {renderColumnCell(col, row, cb)}
-                    </td>
-                  ))}
-                  {rowActions.length > 0 && (
-                    <td className="px-3 py-2 text-right">
-                      <div className="inline-flex justify-end">
-                        <ViewActionBar actions={rowActions} cb={cb} row={row} compact />
+                    )}
+                    {primaryCol && (
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[11px] font-medium uppercase tracking-wide imp-d-tx-m">
+                          {primaryCol.label}
+                        </div>
+                        <div className="text-sm font-semibold text-body break-words mt-0.5">
+                          {renderColumnCell(primaryCol, row, cb)}
+                        </div>
                       </div>
-                    </td>
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                    )}
+                  </div>
+                </div>
+                {restCols.length > 0 && (
+                  <dl className="grid grid-cols-1 gap-1.5 border-t divide-hairline pt-2 text-xs">
+                    {restCols.map((col) => (
+                      <div key={col.key} className="flex items-baseline justify-between gap-3 min-w-0">
+                        <dt className="imp-d-tx-m shrink-0">{col.label}</dt>
+                        <dd className="text-body text-right break-words min-w-0">
+                          {renderColumnCell(col, row, cb)}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {rowActions.length > 0 && (
+                  <div className="border-t divide-hairline pt-2 flex flex-wrap justify-end">
+                    <ViewActionBar actions={rowActions} cb={cb} row={row} compact />
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-lg border imp-d-bd bg-card" data-testid="view-table-desktop">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b divide-hairline">
+                {selectable && (
+                  <th scope="col" className="w-9 px-3 py-2">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all rows"
+                      checked={selectedIndices.length === rows.length && rows.length > 0}
+                      onChange={(e) =>
+                        setSelectedIndices(e.target.checked ? rows.map((_, i) => i) : [])
+                      }
+                    />
+                  </th>
+                )}
+                {effectiveCols.map((col) => (
+                  <th
+                    key={col.key}
+                    scope="col"
+                    style={col.width ? { width: col.width } : undefined}
+                    className={`px-3 py-2 text-xs font-semibold imp-d-tx-m ${
+                      col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'
+                    }`}
+                  >
+                    {col.label}
+                  </th>
+                ))}
+                {rowActions.length > 0 && (
+                  <th scope="col" className="px-3 py-2 text-right text-xs font-semibold imp-d-tx-m">
+                    Actions
+                  </th>
+                )}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-hairline">
+              {rows.map((row, idx) => {
+                const checked = selectedIndices.includes(idx);
+                return (
+                  <tr key={String(row.id ?? idx)} className="hover:bg-app/50">
+                    {selectable && (
+                      <td className="px-3 py-2">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select row ${idx + 1}`}
+                          checked={checked}
+                          onChange={(e) =>
+                            setSelectedIndices((prev) =>
+                              e.target.checked ? [...prev, idx] : prev.filter((i) => i !== idx),
+                            )
+                          }
+                        />
+                      </td>
+                    )}
+                    {effectiveCols.map((col) => (
+                      <td
+                        key={col.key}
+                        className={`px-3 py-2 text-body ${
+                          col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left'
+                        }`}
+                      >
+                        {renderColumnCell(col, row, cb)}
+                      </td>
+                    ))}
+                    {rowActions.length > 0 && (
+                      <td className="px-3 py-2 text-right">
+                        <div className="inline-flex justify-end">
+                          <ViewActionBar actions={rowActions} cb={cb} row={row} compact />
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };

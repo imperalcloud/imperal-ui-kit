@@ -1,4 +1,5 @@
-export { A as ActivityGroupEntry, y as AgentActivityGroup, C as ChatAttachmentChipItem, a as ChatAttachmentChips, b as ChatAttachmentChipsProps, c as ChatAutomationCard, d as ChatAutomationCardProps, e as ChatAutomationStatus, z as ChatBubble, B as ChatBubbleProps, f as ChatFeed, g as ChatFeedDensity, h as ChatFeedItem, i as ChatFeedItemWrapper, j as ChatFeedItemWrapperProps, k as ChatFeedLayout, l as ChatFeedProps, m as ChatFeedSkeleton, n as ChatFeedSkeletonProps, o as ChatMessageMetaBar, p as ChatMessageMetaBarProps, q as ChatMessageSurface, r as ChatStreamingIndicator, s as ChatStreamingIndicatorProps, t as ChatSystemMessage, u as ChatSystemMessageProps, D as DEFAULT_ASSISTANT_RADIUS, E as DEFAULT_USER_RADIUS, F as FunctionCallDetails, G as FunctionCallRow, H as GuideDialogueMessage, U as UnifiedFunctionCall, v as closeAllPopovers, I as extractToolPreview, w as formatChatSurfaceLabel, x as useExclusivePopover } from './popover-Dt7EzCbH.js';
+import { C as ConfirmationGate, G as GateDecision, D as DecisionRequestOptions, O as OrchestraAgentSession, z as OrchestraRoomSummary, A as DeviceApproveResponse, B as DeviceDenyResponse, E as ActiveSession, V as VerificationSectionErrors } from './popover-B8P8ZcPz.js';
+export { F as ActivityGroupEntry, H as AgentActivityGroup, I as CanonicalAgentState, a as ChatAttachmentChipItem, b as ChatAttachmentChips, c as ChatAttachmentChipsProps, d as ChatAutomationCard, e as ChatAutomationCardProps, f as ChatAutomationStatus, J as ChatBubble, K as ChatBubbleProps, g as ChatFeed, h as ChatFeedDensity, i as ChatFeedItem, j as ChatFeedItemWrapper, k as ChatFeedItemWrapperProps, l as ChatFeedLayout, m as ChatFeedProps, n as ChatFeedSkeleton, o as ChatFeedSkeletonProps, p as ChatMessageMetaBar, q as ChatMessageMetaBarProps, r as ChatMessageSurface, s as ChatStreamingIndicator, t as ChatStreamingIndicatorProps, u as ChatSystemMessage, v as ChatSystemMessageProps, L as ConfirmationDecideResponse, M as DEFAULT_ASSISTANT_RADIUS, N as DEFAULT_USER_RADIUS, P as FunctionCallDetails, Q as FunctionCallRow, R as GuideDialogueMessage, S as RevokeOthersResponse, T as SessionDeviceKey, U as SessionRevokeResponse, W as UnifiedFunctionCall, X as VerificationSection, Y as VerificationSnapshot, w as closeAllPopovers, Z as extractToolPreview, x as formatChatSurfaceLabel, y as useExclusivePopover } from './popover-B8P8ZcPz.js';
 import React__default, { RefObject } from 'react';
 import { F as FilePlace, c as CloudByollmProviderId, C as CloudByollmConfig, R as ReasoningEffort, d as CloudByollmModelsConfig, e as CloudByollmUpdatePayload, f as CloudByollmModel, g as FallbackMode, B as ByollmSlotKey, h as CloudByollmModelItem, A as AgentUsage, i as UsageSplit } from './index-Bzuu4Obf.js';
 export { j as AgentBoard, k as AgentBoardPair, l as AgentEventPayload, m as AgentLink, n as AgentMode, o as AgentNode, p as AgentRoomLink, q as AgentRoomNode, r as AgentSession, s as AgentStreamEvent, t as AgentTimelineItem, u as AgentsBoardSaveResult, v as AgentsBoardsResponse, w as AgentsRoomResponse, x as AgentsRoomSnapshot, y as AnswerCheckerMode, z as AutomationItem, G as ChatAttachment, H as ChatAttachmentRef, J as ChatSendResponse, K as CloudAgency, L as CloudByollmAnswerCheckerSlot, O as CloudByollmModelCapabilities, P as CloudByollmModelPricing, Q as CloudByollmModelSlot, S as CloudByollmModelsResponse, T as CloudByollmProviderState, V as CloudByollmTestRequest, X as CloudByollmTestResponse, Y as CloudRole, Z as CloudShareRecord, _ as ConversationInfo, $ as ConversationMessage, a0 as ConversationNextStep, a1 as ConversationShareSummary, a2 as ConversationSummary, D as DesktopEnabledModules, a3 as DesktopInfo, a as DesktopSettings, a4 as DirEntry, E as ExtensionApp, a5 as ExtensionPanelSlotConfig, a6 as ExtensionUiManifest, a7 as FileBusContentResult, a8 as FileBusDeleteResult, a9 as FileBusGetResult, aa as FileBusListResult, ab as FileBusMode, ac as FileBusScope, ad as FileBusSignedUrlResult, ae as FileBusUploadResult, af as FileReadResult, ag as FileRef, ah as GitCommitItem, ai as GitStatusEntry, aj as GitStatusInfo, I as InstalledExtensionItem, ak as LanguageMode, al as LiveTodoItem, am as MarketplaceApp, b as MarketplaceCategoryCount, an as MarketplaceListResponse, ao as MarketplaceReview, ap as MarketplaceToolInfo, M as McpServerConfig, aq as ModelTier, N as NavSection, ar as OAuthLoopbackResult, as as OAuthLoopbackSession, at as OpenRouterOAuthExchangeResponse, au as OpenRouterOAuthStartResponse, av as OrchestraRole, aw as OrchestraRoom, ax as OrchestraRoomActOp, ay as OrchestraRoomActPayload, az as OrchestraRoomMember, aA as OrchestraRoomState, aB as OrchestraRoomsHttpResult, aC as OrchestraSessionRoomEntry, aD as OrchestraSessionRoomsHttpResult, aE as PendingConfirm, aF as RepoChanges, aG as RoomGroup, aH as RoomInfo, aI as RoomsListResponse, aJ as RoomsSnapshot, aK as SaveAgentsBoardsResponse, aL as SearchMatch, aM as ShareDirection, aN as ShareGranteeKind, aO as ShareRecipientSummary, aP as ShareResourceType, aQ as ShareRight, aR as SystemResourcesInfo, aS as ThemeMode, U as UserAccount, aT as VoiceOption, aU as VoiceReplyPref, W as WorkspaceProject } from './index-Bzuu4Obf.js';
@@ -229,164 +230,6 @@ interface VoiceEqualizerProps {
  * Respects reduced-motion and stays strictly bounded inside its container contour.
  */
 declare const VoiceEqualizer: React__default.FC<VoiceEqualizerProps>;
-
-/**
- * Verification Center domain types.
- *
- * Strictly aligned with live Imperal Auth Gateway (`https://auth.imperal.io`) contracts:
- * - Confirmations: GET /v1/confirmations/active, POST /v1/confirmations/{id}/confirm|reject|accept|cancel
- * - Device Flow Approve / Deny: POST /v1/auth/cli/device/approve, POST /v1/auth/cli/device/deny
- * - Sessions: GET /v1/auth/sessions, POST /v1/auth/sessions/{id}/revoke, POST /v1/auth/sessions/revoke-others
- * - Agents & Rooms: GET /v1/agents (fallback /v1/agents/rooms) + GET /v1/agents/live-sessions
- */
-type GateDecision = 'approve' | 'reject' | 'answer' | 'confirm' | 'cancel' | 'accept';
-interface DecisionRequestOptions {
-    actionId?: string;
-    answer?: string;
-    deviceAssertion?: string;
-    /** the one-time number and time the device signed with (spec 5.2) */
-    deviceNonce?: string;
-    deviceTs?: number;
-    deviceKeyKind?: string;
-}
-type VerificationSection = 'all' | 'approvals' | 'device' | 'sessions' | 'agents';
-type CanonicalAgentState = 'work' | 'wait' | 'fail' | 'idle';
-interface ConfirmationGate {
-    confirmation_id: string;
-    action_id?: string;
-    action: string;
-    kind?: string;
-    level?: number;
-    code_gate?: boolean;
-    app_id?: string;
-    params?: Record<string, unknown>;
-    user_id: string;
-    status: string;
-    created_at?: number | string;
-    ttl?: number;
-    requires_panel_release: boolean;
-    requires_device_assertion?: boolean;
-    /** Host-derived from requires_panel_release === true per room-nodes-contract-v2 Part 1. */
-    human_only: boolean;
-    released_via?: string;
-    released_at?: number | string;
-    summary?: string;
-}
-interface DeviceApproveResponse {
-    ok: boolean;
-    status?: string;
-    user_code?: string;
-    client_name?: string;
-    message?: string;
-}
-interface DeviceDenyResponse {
-    ok: boolean;
-    status?: string;
-    user_code?: string;
-    message?: string;
-    /** True when the gateway returned 404/405 because /v1/auth/cli/device/deny is not deployed yet. */
-    unsupported?: boolean;
-}
-interface ActiveSession {
-    session_id: string;
-    device_name?: string;
-    surface?: string;
-    platform?: string;
-    user_agent?: string;
-    ip_address?: string;
-    created_at?: number | string;
-    last_seen_at?: number | string;
-    expires_at?: number | string;
-    is_current?: boolean;
-    scopes?: string[];
-    /** this session's device key, as the gateway's session list gives it */
-    device_key?: SessionDeviceKey;
-}
-/**
- * A session's device key (GET /v1/auth/sessions, per session). pending_id is set while the session
- * asks to use a new key to approve actions. expires_in (seconds) is not in the list: only a host that
- * knows it passes it, and only then the expiry shows.
- */
-interface SessionDeviceKey {
-    has_key?: boolean;
-    key_kind?: string;
-    device_name?: string;
-    pending_id?: string | null;
-    expires_in?: number;
-}
-interface RevokeOthersResponse {
-    ok: boolean;
-    revoked_count?: number;
-}
-interface OrchestraAgentSession {
-    id: string;
-    name?: string;
-    title?: string;
-    surface?: string;
-    state: CanonicalAgentState;
-    task?: string;
-    project?: string;
-    roomName?: string;
-    done?: number;
-    all?: number;
-    progress?: number;
-    need?: string;
-    needs?: number;
-    error?: string;
-    moved_at?: number;
-    updatedAt?: number;
-    online?: boolean;
-    mode?: string;
-    source?: string;
-}
-interface OrchestraRoomSummary {
-    id: string;
-    name: string;
-    goal?: string;
-    master_session?: string;
-    master_session_id?: string;
-    member_count?: number;
-    /** who is in the room and what each one is doing now (rooms joined with the live agent graph) */
-    members?: Array<{
-        session: string;
-        name: string;
-        role: string;
-        state: string;
-        task?: string;
-        moved_at?: number;
-    }>;
-    working?: number;
-    attention?: number;
-    last_activity?: number;
-}
-interface VerificationSectionErrors {
-    confirmations?: string;
-    sessions?: string;
-    agents?: string;
-    rooms?: string;
-}
-interface VerificationSnapshot {
-    confirmations: ConfirmationGate[];
-    sessions: ActiveSession[];
-    agents: OrchestraAgentSession[];
-    rooms: OrchestraRoomSummary[];
-    /** Unix timestamp in milliseconds when snapshot was fetched. */
-    fetchedAt: number;
-    errors: VerificationSectionErrors;
-}
-interface ConfirmationDecideResponse {
-    ok: boolean;
-    confirmation_id: string;
-    status: string;
-    decision?: GateDecision;
-    released_via?: string;
-    released_at?: number | string;
-}
-interface SessionRevokeResponse {
-    ok: boolean;
-    session_id?: string;
-    revoked_count?: number;
-}
 
 declare function gateOptions(gate: ConfirmationGate): string[];
 type Decide = (confirmationId: string, decision: GateDecision, options?: DecisionRequestOptions) => Promise<{
@@ -1730,4 +1573,4 @@ declare function usageOfTurn(evt: Record<string, unknown>, u: AgentUsage): {
  */
 declare function turnFooterLine(evt: Record<string, unknown>, u: AgentUsage, t: T): string | null;
 
-export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, type ActiveSession, AgentMessageCard, AgentReplyBox, type AgentReplyBoxProps, type AgentReplyDecideHandler, type AgentReplySendResult, type AgentReplyStatus, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type BellFeedState, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, CHAT_COLUMN, type CanonicalAgentState, ChangedFiles, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, type ConfirmationDecideResponse, type ConfirmationGate, CopyMessageButton, type CopyMessageOptions, DEFAULT_PANEL_URL, DEFAULT_VOICE_SPEED, DecisionCard, type DecisionRequestOptions, type DeviceApproveResponse, type DeviceAsker, type DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, FeedCard, FeedSection, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, type GateDecision, HiveCell, HiveHome, HiveResidents, type HomeOpenTarget, HomeSectionLabel, type HomeSpend, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, type LocalTaskActionResult, type LocalTaskItem, type LocalTaskPhase, type LocalTaskSource, LocalTasksPanel, type LocalTasksPanelProps, MESSAGE_ACTION, MESSAGE_ACTION_BASE, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, MessageUsage, type MessageUsageData, OUTCOME_MS, type OrchestraAgentSession, type OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type RemoteControlActionResult, type RemoteControlNodeItem, type RemoteControlNodeStatus, RemoteControlPanel, type RemoteControlPanelProps, type RemoteControlPlaceId, type RemoteControlPlaceOption, type RemoteControlSavePayload, type Resident, type ResidentState, type ResolvedLocale, type RevokeOthersResponse, SECONDARY_PROVIDERS, type SecurityCenterTab, type ServerQuickActionResult, type ServerQuickAddInput, type ServerQuickAuthMode, type ServerQuickItem, type ServerQuickStatusTone, type ServerQuickTestResult, ServersQuickList, type ServersQuickListProps, type SessionDeviceKey, type SessionRevokeResponse, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, SpendChart, SpendSection, type StepLike, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, type VerificationSection, type VerificationSectionErrors, type VerificationSnapshot, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, copyMessage, countFailedAutomations, createAttachmentPreviewUrl, defaultCloudByollmConfig, fileChangesOf, formatAttachmentSize, formatContextTokens, formatCredits, formatDay, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatRemoteControlSummary, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, homeGreeting, homeSummaryParts, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, isUnseen, messageClipboardHtml, messageClipboardText, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeTaskPhase, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, serverStatusTone, shortSession, signInRequestExpiresAt, sinceWords, spendCredits, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageHintLines, usageOfMeta, usageOfTurn, usagePrice, usageReport, useBellFeed, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };
+export { ALL_PROVIDERS, ANSWER_COLUMN, AVATAR_GUTTER, ActiveSession, AgentMessageCard, AgentReplyBox, type AgentReplyBoxProps, type AgentReplyDecideHandler, type AgentReplySendResult, type AgentReplyStatus, AgentUsage, AiEngineSwitch, ApprovalsPanel, type ApprovalsPanelProps, type BellFeedState, type ByollmQuickChanges, ByollmQuickControl, type ByollmQuickControlProps, type ByollmQuickSlotUpdate, type ByollmQuickTestResult, ByollmSlotKey, CHAT_COLUMN, ChangedFiles, ChatErrorLine, type ClientKeyValidation, type CloudAgentLike, CloudByollmConfig, CloudByollmModel, CloudByollmModelItem, CloudByollmModelsConfig, CloudByollmProviderId, CloudByollmUpdatePayload, ConfirmationGate, CopyMessageButton, type CopyMessageOptions, DEFAULT_PANEL_URL, DEFAULT_VOICE_SPEED, DecisionCard, DecisionRequestOptions, DeviceApproveResponse, type DeviceAsker, DeviceDenyResponse, DeviceVerifyCard, type DeviceVerifyCardProps, EMPTY_CLOUD_CONFIG, type EmptyAction, EmptyActions, FallbackMode, FeedCard, FeedSection, type FileAttachmentItem, type FileAttachmentStatus, FileAttachmentStrip, type FileAttachmentStripProps, type FileCategory, type FileChange, FilePlace, GateDecision, HiveCell, HiveHome, HiveResidents, type HomeOpenTarget, HomeSectionLabel, type HomeSpend, IMPERAL_AI_LABEL, IdChip, type KeyFormatValidationResult, type LocalTaskActionResult, type LocalTaskItem, type LocalTaskPhase, type LocalTaskSource, LocalTasksPanel, type LocalTasksPanelProps, MESSAGE_ACTION, MESSAGE_ACTION_BASE, MESSAGE_KINDS, MESSAGE_TEXT, MessageKindChip, type MessageMeta, MessageMetaRow, MessageUsage, type MessageUsageData, OUTCOME_MS, OrchestraAgentSession, OrchestraRoomSummary, PRIMARY_PROVIDERS, type ParsedAgentMessage, type ProviderAvatarId, type ProviderMeta, REASONING_EFFORT_OPTIONS, ReasoningEffort, type RemoteControlActionResult, type RemoteControlNodeItem, type RemoteControlNodeStatus, RemoteControlPanel, type RemoteControlPanelProps, type RemoteControlPlaceId, type RemoteControlPlaceOption, type RemoteControlSavePayload, type Resident, type ResidentState, type ResolvedLocale, SECONDARY_PROVIDERS, type SecurityCenterTab, type ServerQuickActionResult, type ServerQuickAddInput, type ServerQuickAuthMode, type ServerQuickItem, type ServerQuickStatusTone, type ServerQuickTestResult, ServersQuickList, type ServersQuickListProps, type SessionsHubBackgroundTask, type SessionsHubConnectedSession, type SessionsHubConnectionStatus, type SessionsHubTab, SessionsPanel, type SessionsPanelProps, type SignInRequest, SignInRequestCard, type SignInRequestCardProps, SpendChart, SpendSection, type StepLike, USER_BUBBLE, USER_COLUMN, USER_ROW_MEASURE, UiAlert, UiBadge, UiEmpty, UiMarkdown, type UnifiedComposerAttachment, type UnifiedComposerFeatures, type UnifiedComposerMode, type UnifiedComposerPreferences, type UnifiedComposerQueueItem, type UnifiedComposerVoiceState, UnifiedPromptComposer, type UnifiedPromptComposerProps, UnifiedSecurityCenter, type UnifiedSecurityCenterProps, type UnifiedSendShortcut, UnifiedSessionsHub, type UnifiedSessionsHubProps, type UnifiedTtsReplyMode, UsageSplit, VOICE_SPEED_OPTIONS, type VerificationCopy, VerificationSectionErrors, VoiceEqualizer, type VoiceEqualizerProps, type VoicePlaybackSpeed, WebbeeAvatar, agentDisplayName, agentStateWord, agentWhatLine, agentWhere, buildCloudByollmModelsPayload, classifyFileCategory, cleanAgentName, compactCount, copyMessage, countFailedAutomations, createAttachmentPreviewUrl, defaultCloudByollmConfig, fileChangesOf, formatAttachmentSize, formatContextTokens, formatCredits, formatDay, formatDeviceCodeInput, formatIsoExact, formatIsoShort, formatMessageTime, formatModelPrice, formatRemoteControlSummary, formatUnixRelative, formatVoiceSpeed, gateOptions, getCategoryVisualMeta, getFileExtensionLabel, getProviderMeta, getVerificationCopy, hiveStatusLine, homeGreeting, homeSummaryParts, isAgentMessage, isFailedKind, isLiveConfirmation, isOwnKeyActive, isPersonChat, isPreviewRuntime, isUnseen, messageClipboardHtml, messageClipboardText, messageKind, needsDeviceRelease, nextUsage, normalizeCloudByollmConfig, normalizeDeviceCode, normalizeDeviceUserCode, normalizeTaskPhase, normalizeVoiceSpeed, parseAgentMessage, providerConsoleLabel, providerDescription, readMessageMeta, reasoningEffortLabel, resolveEcosystemSurface, sanitizeCandidateKey, serverStatusTone, shortSession, signInRequestExpiresAt, sinceWords, spendCredits, spendNote, splitLocalFolderNote, splitText, stateWord, stepKind, turnFooterLine, usageChip, usageHintLines, usageOfMeta, usageOfTurn, usagePrice, usageReport, useBellFeed, useI18n, useStickToBottom, validateClientKeyFormat, validateCustomEndpointUrl, validateCustomHttpsUrl, validateKeyFormat, withoutClaimMarks };

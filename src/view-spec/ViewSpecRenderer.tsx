@@ -10,7 +10,9 @@ import type {
   CommandResult,
   OnExecuteViewCommandFn,
   OnFetchViewSourceFn,
+  OnViewActionFn,
   OnViewEmitSignalsFn,
+  OnViewFileOpenFn,
   OnViewFileRefsFn,
   OnViewNavigateFn,
   OnViewRefreshFn,
@@ -20,6 +22,7 @@ import type {
   ViewLayout,
   ViewSource,
   ViewSpec,
+  ViewTableResponsiveMode,
 } from './types';
 import type { ViewPriority, ViewSkeletonVariant } from '../types';
 
@@ -31,10 +34,19 @@ export interface ViewSpecRendererProps {
   initialBlockData?: Record<string, unknown>;
   /** Host callback to hydrate ViewSource (`store | query | command | static | signal | secret_status`). */
   onFetchSource?: OnFetchViewSourceFn;
+  /** Alias for `onFetchSource` (Desktop / Mobile convenience). */
+  fetcher?: OnFetchViewSourceFn;
   /** Host callback to execute `@ext.command` actions and return structured `CommandResult`. */
   onExecuteCommand?: OnExecuteViewCommandFn;
+  /**
+   * Unified client-side action callback (supports `__topup__`, `__checkout__`, or custom host actions).
+   * Runs before `onExecuteCommand`; if it returns `CommandResult` or `true`, command dispatch is considered handled.
+   */
+  onAction?: OnViewActionFn;
   /** Host navigation handler (called ONLY after strict URL validation). */
   onNavigate?: OnViewNavigateFn;
+  /** Host callback to open a File Bus artifact (`file_id` / `file_ref`). */
+  onFileOpen?: OnViewFileOpenFn;
   /** Host callback invoked when `CommandResult.refresh_views` requests refreshing view IDs. */
   onRefreshViews?: OnViewRefreshFn;
   /** Host callback invoked when `CommandResult.emit_signals` carries signal updates. */
@@ -47,6 +59,8 @@ export interface ViewSpecRendererProps {
   onConfirm?: (message: string, action: ViewAction) => Promise<boolean> | boolean;
   /** External signal epoch or map; changing a subscribed signal in `spec.refresh_signals` triggers re-hydration. */
   signalValues?: Record<string, unknown>;
+  /** Table responsive rendering mode (`auto` switches to cards at <= 640px). */
+  responsiveTables?: ViewTableResponsiveMode;
   className?: string;
 }
 
@@ -151,17 +165,22 @@ export const ViewSpecRenderer: React.FC<ViewSpecRendererProps> = ({
   initialData,
   initialBlockData,
   onFetchSource,
+  fetcher,
   onExecuteCommand,
+  onAction,
   onNavigate,
+  onFileOpen,
   onRefreshViews,
   onEmitSignals,
   onFileRefs,
   onUploadFiles,
   onConfirm,
   signalValues,
+  responsiveTables = 'auto',
   className = '',
 }) => {
   const ui = useImperalUI();
+  const effectiveFetchSource = onFetchSource ?? fetcher;
   const effectiveUpload = onUploadFiles ?? ui.onUploadFiles;
   const effectiveConfirm = onConfirm ?? ui.onConfirm;
 
@@ -289,7 +308,7 @@ export const ViewSpecRenderer: React.FC<ViewSpecRendererProps> = ({
       return () => controller.abort();
     }
 
-    if (!onFetchSource) {
+    if (!effectiveFetchSource) {
       const msg = 'No onFetchSource handler configured for this ViewSpec.';
       if (tasks.some((t) => t.slot === 'root')) {
         setRootState({ status: 'error', data: undefined, error: msg });
@@ -313,7 +332,7 @@ export const ViewSpecRenderer: React.FC<ViewSpecRendererProps> = ({
         await Promise.all(
           tierTasks.map(async (task) => {
             try {
-              const result = await onFetchSource(task.source, {
+              const result = await effectiveFetchSource(task.source, {
                 viewId: spec.view_id,
                 blockId: task.slot === 'root' ? undefined : task.slot,
                 priority: task.priority,
@@ -350,7 +369,7 @@ export const ViewSpecRenderer: React.FC<ViewSpecRendererProps> = ({
       cancelled = true;
       controller.abort();
     };
-  }, [spec, initialData, initialBlockData, blocks, onFetchSource, refreshEpoch]);
+  }, [spec, initialData, initialBlockData, blocks, effectiveFetchSource, refreshEpoch]);
 
   const handleSafeNavigate = useCallback(
     (rawUrl: string, source: 'action' | 'command_result' | 'link') => {
@@ -427,6 +446,45 @@ export const ViewSpecRenderer: React.FC<ViewSpecRendererProps> = ({
         }
       }
 
+      const mergedParams: Record<string, unknown> = {
+        ...(action.params ?? {}),
+        ...(context?.formValues ?? {}),
+        ...(context?.row ? { row: context.row } : {}),
+        ...(context?.selection?.length ? { selection: context.selection } : {}),
+      };
+
+      if (onAction) {
+        setBusyActionId(action.id);
+        try {
+          const actionOutcome = await onAction(action, {
+            viewId: spec.view_id,
+            blockId: context?.blockId,
+            actionId: action.id,
+            row: context?.row,
+            selection: context?.selection,
+            params: mergedParams,
+            formValues: context?.formValues,
+          });
+          if (actionOutcome && typeof actionOutcome === 'object') {
+            applyCommandResult(actionOutcome as CommandResult);
+            return;
+          }
+          if (actionOutcome === true) {
+            return;
+          }
+          const isClientAction =
+            typeof action.command === 'string' && action.command.startsWith('__');
+          if (isClientAction || (!action.command && !action.navigate) || !onExecuteCommand) {
+            return;
+          }
+        } catch (err) {
+          pushNotice('error', err instanceof Error ? err.message : String(err || 'Action failed'));
+          return;
+        } finally {
+          setBusyActionId(null);
+        }
+      }
+
       if (action.navigate) {
         handleSafeNavigate(action.navigate, 'action');
         return;
@@ -439,12 +497,6 @@ export const ViewSpecRenderer: React.FC<ViewSpecRendererProps> = ({
         }
         setBusyActionId(action.id);
         try {
-          const mergedParams: Record<string, unknown> = {
-            ...(action.params ?? {}),
-            ...(context?.formValues ?? {}),
-            ...(context?.row ? { row: context.row } : {}),
-            ...(context?.selection?.length ? { selection: context.selection } : {}),
-          };
           const res = await onExecuteCommand(action.command, mergedParams, {
             viewId: spec.view_id,
             blockId: context?.blockId,
@@ -460,7 +512,7 @@ export const ViewSpecRenderer: React.FC<ViewSpecRendererProps> = ({
         }
       }
     },
-    [applyCommandResult, effectiveConfirm, handleSafeNavigate, onExecuteCommand, pushNotice, spec.view_id],
+    [applyCommandResult, effectiveConfirm, handleSafeNavigate, onAction, onExecuteCommand, pushNotice, spec.view_id],
   );
 
   const renderSkeletonFor = (
@@ -495,8 +547,10 @@ export const ViewSpecRenderer: React.FC<ViewSpecRendererProps> = ({
       onNavigate: onNavigate,
       onUnsafeUrl: (rawUrl: string) => pushNotice('error', `Blocked unsafe link URL: ${rawUrl}`),
       onUploadFiles: effectiveUpload,
+      onFileOpen,
+      responsiveTables,
     }),
-    [spec.view_id, busyActionId, handleTriggerAction, onNavigate, pushNotice, effectiveUpload],
+    [spec.view_id, busyActionId, handleTriggerAction, onNavigate, pushNotice, effectiveUpload, onFileOpen, responsiveTables],
   );
 
   const hasBlocks = blocks.length > 0;

@@ -79,6 +79,164 @@ declare const AgentActivityGroup: React__default.FC<{
     variant?: 'cards' | 'terminal';
 }>;
 
+/**
+ * Verification Center domain types.
+ *
+ * Strictly aligned with live Imperal Auth Gateway (`https://auth.imperal.io`) contracts:
+ * - Confirmations: GET /v1/confirmations/active, POST /v1/confirmations/{id}/confirm|reject|accept|cancel
+ * - Device Flow Approve / Deny: POST /v1/auth/cli/device/approve, POST /v1/auth/cli/device/deny
+ * - Sessions: GET /v1/auth/sessions, POST /v1/auth/sessions/{id}/revoke, POST /v1/auth/sessions/revoke-others
+ * - Agents & Rooms: GET /v1/agents (fallback /v1/agents/rooms) + GET /v1/agents/live-sessions
+ */
+type GateDecision = 'approve' | 'reject' | 'answer' | 'confirm' | 'cancel' | 'accept';
+interface DecisionRequestOptions {
+    actionId?: string;
+    answer?: string;
+    deviceAssertion?: string;
+    /** the one-time number and time the device signed with (spec 5.2) */
+    deviceNonce?: string;
+    deviceTs?: number;
+    deviceKeyKind?: string;
+}
+type VerificationSection = 'all' | 'approvals' | 'device' | 'sessions' | 'agents';
+type CanonicalAgentState = 'work' | 'wait' | 'fail' | 'idle';
+interface ConfirmationGate {
+    confirmation_id: string;
+    action_id?: string;
+    action: string;
+    kind?: string;
+    level?: number;
+    code_gate?: boolean;
+    app_id?: string;
+    params?: Record<string, unknown>;
+    user_id: string;
+    status: string;
+    created_at?: number | string;
+    ttl?: number;
+    requires_panel_release: boolean;
+    requires_device_assertion?: boolean;
+    /** Host-derived from requires_panel_release === true per room-nodes-contract-v2 Part 1. */
+    human_only: boolean;
+    released_via?: string;
+    released_at?: number | string;
+    summary?: string;
+}
+interface DeviceApproveResponse {
+    ok: boolean;
+    status?: string;
+    user_code?: string;
+    client_name?: string;
+    message?: string;
+}
+interface DeviceDenyResponse {
+    ok: boolean;
+    status?: string;
+    user_code?: string;
+    message?: string;
+    /** True when the gateway returned 404/405 because /v1/auth/cli/device/deny is not deployed yet. */
+    unsupported?: boolean;
+}
+interface ActiveSession {
+    session_id: string;
+    device_name?: string;
+    surface?: string;
+    platform?: string;
+    user_agent?: string;
+    ip_address?: string;
+    created_at?: number | string;
+    last_seen_at?: number | string;
+    expires_at?: number | string;
+    is_current?: boolean;
+    scopes?: string[];
+    /** this session's device key, as the gateway's session list gives it */
+    device_key?: SessionDeviceKey;
+}
+/**
+ * A session's device key (GET /v1/auth/sessions, per session). pending_id is set while the session
+ * asks to use a new key to approve actions. expires_in (seconds) is not in the list: only a host that
+ * knows it passes it, and only then the expiry shows.
+ */
+interface SessionDeviceKey {
+    has_key?: boolean;
+    key_kind?: string;
+    device_name?: string;
+    pending_id?: string | null;
+    expires_in?: number;
+}
+interface RevokeOthersResponse {
+    ok: boolean;
+    revoked_count?: number;
+}
+interface OrchestraAgentSession {
+    id: string;
+    name?: string;
+    title?: string;
+    surface?: string;
+    state: CanonicalAgentState;
+    task?: string;
+    project?: string;
+    roomName?: string;
+    done?: number;
+    all?: number;
+    progress?: number;
+    need?: string;
+    needs?: number;
+    error?: string;
+    moved_at?: number;
+    updatedAt?: number;
+    online?: boolean;
+    mode?: string;
+    source?: string;
+}
+interface OrchestraRoomSummary {
+    id: string;
+    name: string;
+    goal?: string;
+    master_session?: string;
+    master_session_id?: string;
+    member_count?: number;
+    /** who is in the room and what each one is doing now (rooms joined with the live agent graph) */
+    members?: Array<{
+        session: string;
+        name: string;
+        role: string;
+        state: string;
+        task?: string;
+        moved_at?: number;
+    }>;
+    working?: number;
+    attention?: number;
+    last_activity?: number;
+}
+interface VerificationSectionErrors {
+    confirmations?: string;
+    sessions?: string;
+    agents?: string;
+    rooms?: string;
+}
+interface VerificationSnapshot {
+    confirmations: ConfirmationGate[];
+    sessions: ActiveSession[];
+    agents: OrchestraAgentSession[];
+    rooms: OrchestraRoomSummary[];
+    /** Unix timestamp in milliseconds when snapshot was fetched. */
+    fetchedAt: number;
+    errors: VerificationSectionErrors;
+}
+interface ConfirmationDecideResponse {
+    ok: boolean;
+    confirmation_id: string;
+    status: string;
+    decision?: GateDecision;
+    released_via?: string;
+    released_at?: number | string;
+}
+interface SessionRevokeResponse {
+    ok: boolean;
+    session_id?: string;
+    revoked_count?: number;
+}
+
 type ChatMessageSurface = 'web' | 'desktop' | 'ios' | 'terminal' | 'telegram' | 'automation' | 'mcp' | (string & {});
 /** Resolves a canonical surface identifier (e.g. `ios`, `desktop`, `web`) to a localized badge label. */
 declare function formatChatSurfaceLabel(surface?: ChatMessageSurface | null): string;
@@ -341,4 +499,4 @@ opts?: {
     outside?: boolean;
 }): void;
 
-export { type ActivityGroupEntry as A, type ChatBubbleProps as B, type ChatAttachmentChipItem as C, DEFAULT_ASSISTANT_RADIUS as D, DEFAULT_USER_RADIUS as E, type FunctionCallDetails as F, FunctionCallRow as G, GuideDialogueMessage as H, extractToolPreview as I, type UnifiedFunctionCall as U, ChatAttachmentChips as a, type ChatAttachmentChipsProps as b, ChatAutomationCard as c, type ChatAutomationCardProps as d, type ChatAutomationStatus as e, ChatFeed as f, type ChatFeedDensity as g, type ChatFeedItem as h, ChatFeedItemWrapper as i, type ChatFeedItemWrapperProps as j, type ChatFeedLayout as k, type ChatFeedProps as l, ChatFeedSkeleton as m, type ChatFeedSkeletonProps as n, ChatMessageMetaBar as o, type ChatMessageMetaBarProps as p, type ChatMessageSurface as q, ChatStreamingIndicator as r, type ChatStreamingIndicatorProps as s, ChatSystemMessage as t, type ChatSystemMessageProps as u, closeAllPopovers as v, formatChatSurfaceLabel as w, useExclusivePopover as x, AgentActivityGroup as y, ChatBubble as z };
+export { type DeviceApproveResponse as A, type DeviceDenyResponse as B, type ConfirmationGate as C, type DecisionRequestOptions as D, type ActiveSession as E, type ActivityGroupEntry as F, type GateDecision as G, AgentActivityGroup as H, type CanonicalAgentState as I, ChatBubble as J, type ChatBubbleProps as K, type ConfirmationDecideResponse as L, DEFAULT_ASSISTANT_RADIUS as M, DEFAULT_USER_RADIUS as N, type OrchestraAgentSession as O, type FunctionCallDetails as P, FunctionCallRow as Q, GuideDialogueMessage as R, type RevokeOthersResponse as S, type SessionDeviceKey as T, type SessionRevokeResponse as U, type VerificationSectionErrors as V, type UnifiedFunctionCall as W, type VerificationSection as X, type VerificationSnapshot as Y, extractToolPreview as Z, type ChatAttachmentChipItem as a, ChatAttachmentChips as b, type ChatAttachmentChipsProps as c, ChatAutomationCard as d, type ChatAutomationCardProps as e, type ChatAutomationStatus as f, ChatFeed as g, type ChatFeedDensity as h, type ChatFeedItem as i, ChatFeedItemWrapper as j, type ChatFeedItemWrapperProps as k, type ChatFeedLayout as l, type ChatFeedProps as m, ChatFeedSkeleton as n, type ChatFeedSkeletonProps as o, ChatMessageMetaBar as p, type ChatMessageMetaBarProps as q, type ChatMessageSurface as r, ChatStreamingIndicator as s, type ChatStreamingIndicatorProps as t, ChatSystemMessage as u, type ChatSystemMessageProps as v, closeAllPopovers as w, formatChatSurfaceLabel as x, useExclusivePopover as y, type OrchestraRoomSummary as z };

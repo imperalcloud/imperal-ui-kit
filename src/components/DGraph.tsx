@@ -2,6 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import type { UIComponent } from '../types';
+import { ViewSkeleton } from './ViewSkeleton';
 
 const LazyDGraphView = React.lazy(() => import('./DGraphView'));
 
@@ -53,12 +54,12 @@ export const DGraph: UIComponent = ({ node, onAction }) => {
   const totalEdges = edges.length;
 
   const fallback = (
-    <div
-      className="flex items-center justify-center text-xs imp-d-tx-m"
-      style={{ height }}
-    >
-      Loading graph renderer…
-    </div>
+    <ViewSkeleton
+      variant="card"
+      rows={4}
+      height={`${height}px`}
+      label={`Loading ${title}`}
+    />
   );
 
   return (

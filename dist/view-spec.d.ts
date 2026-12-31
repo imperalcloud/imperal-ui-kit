@@ -153,6 +153,26 @@ type OnViewNavigateFn = (url: string, context: {
 type OnViewRefreshFn = (viewIds: string[]) => void;
 type OnViewEmitSignalsFn = (signals: Record<string, unknown>) => void;
 type OnViewFileRefsFn = (fileRefs: string[]) => void;
+interface ViewFileOpenMeta {
+    viewId: string;
+    blockId?: string;
+    name?: string;
+    mimeType?: string;
+}
+/** Host callback to open a File Bus artifact by `file_id` / `file_ref`. */
+type OnViewFileOpenFn = (fileId: string, meta: ViewFileOpenMeta) => void;
+/**
+ * Unified client-side action callback (supports billing actions like `__topup__`,
+ * `__checkout__`, or custom host actions without breaking `onExecuteCommand`).
+ * Return a `CommandResult` to apply effects/refresh/navigation, `true` to mark
+ * handled without falling through to `onExecuteCommand`, or `false`/`void` to let
+ * `onExecuteCommand` handle `action.command` if configured.
+ */
+type OnViewActionFn = (action: ViewAction, context: ViewCommandContext & {
+    params: Record<string, unknown>;
+    formValues?: Record<string, unknown>;
+}) => Promise<CommandResult | boolean | void> | CommandResult | boolean | void;
+type ViewTableResponsiveMode = 'auto' | 'table' | 'cards';
 type OnViewUploadFilesFn = OnUploadFilesFn;
 
 interface ViewSpecRendererProps {
@@ -163,10 +183,19 @@ interface ViewSpecRendererProps {
     initialBlockData?: Record<string, unknown>;
     /** Host callback to hydrate ViewSource (`store | query | command | static | signal | secret_status`). */
     onFetchSource?: OnFetchViewSourceFn;
+    /** Alias for `onFetchSource` (Desktop / Mobile convenience). */
+    fetcher?: OnFetchViewSourceFn;
     /** Host callback to execute `@ext.command` actions and return structured `CommandResult`. */
     onExecuteCommand?: OnExecuteViewCommandFn;
+    /**
+     * Unified client-side action callback (supports `__topup__`, `__checkout__`, or custom host actions).
+     * Runs before `onExecuteCommand`; if it returns `CommandResult` or `true`, command dispatch is considered handled.
+     */
+    onAction?: OnViewActionFn;
     /** Host navigation handler (called ONLY after strict URL validation). */
     onNavigate?: OnViewNavigateFn;
+    /** Host callback to open a File Bus artifact (`file_id` / `file_ref`). */
+    onFileOpen?: OnViewFileOpenFn;
     /** Host callback invoked when `CommandResult.refresh_views` requests refreshing view IDs. */
     onRefreshViews?: OnViewRefreshFn;
     /** Host callback invoked when `CommandResult.emit_signals` carries signal updates. */
@@ -179,6 +208,8 @@ interface ViewSpecRendererProps {
     onConfirm?: (message: string, action: ViewAction) => Promise<boolean> | boolean;
     /** External signal epoch or map; changing a subscribed signal in `spec.refresh_signals` triggers re-hydration. */
     signalValues?: Record<string, unknown>;
+    /** Table responsive rendering mode (`auto` switches to cards at <= 640px). */
+    responsiveTables?: ViewTableResponsiveMode;
     className?: string;
 }
 /**
@@ -210,4 +241,4 @@ declare const ViewSpecRenderer: React__default.FC<ViewSpecRendererProps>;
 declare function sanitizeSafeNavigationUrl(raw: unknown): string | null;
 declare function isSafeNavigationUrl(raw: unknown): boolean;
 
-export { type CommandEffect, type CommandResult, type OnExecuteViewCommandFn, type OnFetchViewSourceFn, type OnViewEmitSignalsFn, type OnViewFileRefsFn, type OnViewNavigateFn, type OnViewRefreshFn, type OnViewUploadFilesFn, VIEW_ACTION_SCOPES, VIEW_ACTION_VARIANTS, VIEW_BLOCK_KINDS, VIEW_COLUMN_ALIGNS, VIEW_COLUMN_KINDS, VIEW_FIELD_KINDS, VIEW_LAYOUTS, VIEW_PRIORITIES, VIEW_REFRESH_MODES, VIEW_SOURCE_KINDS, type ViewAction, type ViewActionScope, type ViewActionVariant, type ViewBlock, type ViewBlockKind, type ViewColumn, type ViewColumnAlign, type ViewColumnKind, type ViewCommandContext, type ViewField, type ViewFieldKind, type ViewLayout, type ViewRefreshMode, type ViewSource, type ViewSourceFetchContext, type ViewSourceKind, type ViewSpec, ViewSpecRenderer, type ViewSpecRendererProps, isSafeNavigationUrl, sanitizeSafeNavigationUrl };
+export { type CommandEffect, type CommandResult, type OnExecuteViewCommandFn, type OnFetchViewSourceFn, type OnViewActionFn, type OnViewEmitSignalsFn, type OnViewFileOpenFn, type OnViewFileRefsFn, type OnViewNavigateFn, type OnViewRefreshFn, type OnViewUploadFilesFn, VIEW_ACTION_SCOPES, VIEW_ACTION_VARIANTS, VIEW_BLOCK_KINDS, VIEW_COLUMN_ALIGNS, VIEW_COLUMN_KINDS, VIEW_FIELD_KINDS, VIEW_LAYOUTS, VIEW_PRIORITIES, VIEW_REFRESH_MODES, VIEW_SOURCE_KINDS, type ViewAction, type ViewActionScope, type ViewActionVariant, type ViewBlock, type ViewBlockKind, type ViewColumn, type ViewColumnAlign, type ViewColumnKind, type ViewCommandContext, type ViewField, type ViewFieldKind, type ViewFileOpenMeta, type ViewLayout, type ViewRefreshMode, type ViewSource, type ViewSourceFetchContext, type ViewSourceKind, type ViewSpec, ViewSpecRenderer, type ViewSpecRendererProps, type ViewTableResponsiveMode, isSafeNavigationUrl, sanitizeSafeNavigationUrl };

@@ -1,5 +1,6 @@
 import React__default, { ReactNode } from 'react';
-export { C as ChatAttachmentChipItem, a as ChatAttachmentChips, b as ChatAttachmentChipsProps, c as ChatAutomationCard, d as ChatAutomationCardProps, e as ChatAutomationStatus, f as ChatFeed, g as ChatFeedDensity, h as ChatFeedItem, i as ChatFeedItemWrapper, j as ChatFeedItemWrapperProps, k as ChatFeedLayout, l as ChatFeedProps, m as ChatFeedSkeleton, n as ChatFeedSkeletonProps, o as ChatMessageMetaBar, p as ChatMessageMetaBarProps, q as ChatMessageSurface, r as ChatStreamingIndicator, s as ChatStreamingIndicatorProps, t as ChatSystemMessage, u as ChatSystemMessageProps, v as closeAllPopovers, w as formatChatSurfaceLabel, x as useExclusivePopover } from './popover-Dt7EzCbH.js';
+import { G as GateDecision, D as DecisionRequestOptions, C as ConfirmationGate } from './popover-B8P8ZcPz.js';
+export { a as ChatAttachmentChipItem, b as ChatAttachmentChips, c as ChatAttachmentChipsProps, d as ChatAutomationCard, e as ChatAutomationCardProps, f as ChatAutomationStatus, g as ChatFeed, h as ChatFeedDensity, i as ChatFeedItem, j as ChatFeedItemWrapper, k as ChatFeedItemWrapperProps, l as ChatFeedLayout, m as ChatFeedProps, n as ChatFeedSkeleton, o as ChatFeedSkeletonProps, p as ChatMessageMetaBar, q as ChatMessageMetaBarProps, r as ChatMessageSurface, s as ChatStreamingIndicator, t as ChatStreamingIndicatorProps, u as ChatSystemMessage, v as ChatSystemMessageProps, w as closeAllPopovers, x as formatChatSurfaceLabel, y as useExclusivePopover } from './popover-B8P8ZcPz.js';
 export { I as ImperalEffectsMode, L as LowPowerDetection, a as LowPowerEnv, b as LowPowerReason, c as applyEffectsMode, d as detectLowPowerHardware, i as isEffectsDisabledInDom, s as shouldDisableEffects, u as useEffectsDisabled } from './effects-Bq9ZzMLg.js';
 import './index-Bzuu4Obf.js';
 
@@ -297,6 +298,124 @@ declare function renderSectionIcon(section: WorkspaceSectionId, size?: number, o
 declare function renderItemKindIcon(kind: WorkspaceItemKind, size?: number): React__default.ReactNode;
 declare function renderProjectEnvironmentIcon(env: WorkspaceProjectEnvironment, size?: number): React__default.ReactNode;
 
+type StreamLane = 0 | 1 | 2 | 3;
+type StreamScope = 'conversation' | 'agent' | 'billing' | 'tray' | 'room' | 'consent' | 'file' | 'sync';
+interface StreamFrameV1<TPayload extends Record<string, unknown> = Record<string, unknown>> {
+    v: 1;
+    event_id: string;
+    lane: StreamLane;
+    scope: StreamScope;
+    type: string;
+    seq: number;
+    client_msg_id?: string;
+    entity_id?: string;
+    ts: string;
+    payload: TPayload;
+}
+declare function isStreamFrameV1(raw: unknown): raw is StreamFrameV1;
+declare const DataChangeFlags: {
+    readonly NONE: 0;
+    readonly MESSAGES: number;
+    readonly CONVERSATIONS: number;
+    readonly UNREAD: number;
+    readonly BILLING: number;
+    readonly PRESENCE: number;
+    readonly FILES: number;
+    readonly OUTLINE: number;
+    readonly TRAY: number;
+    readonly CONSENT: number;
+    readonly ROOM: number;
+    readonly ALL: 65535;
+};
+type DataChangeMask = number;
+interface DataChangeBatch {
+    mask: DataChangeMask;
+    entityIds: ReadonlySet<string>;
+    seq: number;
+}
+type DataChangeListener = (batch: DataChangeBatch) => void;
+declare function streamScopeToChangeFlag(scope: StreamScope): number;
+/**
+ * Coalescing bitflag change bus modeled after tdesktop's `Data::Changes`.
+ * Collapses bursts of SSE/WebSocket events within one microtask/frame into a
+ * single bitmask dispatch so only subscribers matching `(emitted & mask) !== 0`
+ * re-render.
+ */
+declare class DataChangesBus {
+    private listeners;
+    private pendingMask;
+    private pendingEntities;
+    private flushScheduled;
+    private seq;
+    subscribe(mask: DataChangeMask, listener: DataChangeListener): () => void;
+    emit(mask: DataChangeMask, entityId?: string): void;
+    emitStreamFrame(frame: StreamFrameV1): void;
+    flush(): void;
+    get subscriberCount(): number;
+}
+declare function useDataChanges(bus: DataChangesBus | null | undefined, mask: DataChangeMask, onChange: DataChangeListener): void;
+interface VsyncSchedulerOptions {
+    /** Frame delta (ms) above which a frame is treated as busy and non-critical work is skipped to the next vsync. Default: 22ms. */
+    busyThresholdMs?: number;
+}
+interface VsyncScheduler {
+    /** Schedule a non-critical callback on the next idle vsync frame. Returns cancel function. */
+    schedule: (cb: (now: number) => void) => () => void;
+    /** Cancel all pending callbacks. */
+    dispose: () => void;
+}
+declare function createVsyncScheduler(options?: VsyncSchedulerOptions): VsyncScheduler;
+interface DataPlanePauseHandle {
+    /** Signal active user gesture (scroll / drag / resize). Immediately marks paused=true and releases after settleMs. */
+    notifyActivity: () => void;
+    /** Force immediate pause or resume. */
+    setPaused: (paused: boolean) => void;
+    /** Current paused state. */
+    isPaused: () => boolean;
+    /** Cleanup pending timer. */
+    dispose: () => void;
+}
+declare function createDataPlanePauseController(onPauseChange?: (paused: boolean) => void, settleMs?: number): DataPlanePauseHandle;
+interface UseElasticScrollOptions {
+    /** Max visual rubber-band displacement in px (default: 42). */
+    maxPullPx?: number;
+    /** Disable elastic overscroll explicitly. */
+    disabled?: boolean;
+}
+/**
+ * Lightweight elastic overscroll physics for chat containers.
+ * Automatically disables itself when `data-effects="off"` or reduced motion is active
+ * (zero GPU transforms on low-power hardware).
+ */
+declare function useElasticScroll(containerRef: React__default.RefObject<HTMLElement | null>, options?: UseElasticScrollOptions): {
+    pullOffset: number;
+};
+type WorkspaceBreakpoint = 'mobile' | 'tablet' | 'desktop';
+declare const WORKSPACE_BREAKPOINTS: {
+    readonly mobileMax: 640;
+    readonly tabletMax: 1100;
+};
+declare function resolveWorkspaceBreakpoint(width: number): WorkspaceBreakpoint;
+declare function useWorkspaceBreakpoint(initialWidth?: number): WorkspaceBreakpoint;
+interface MediaAspectBoxProps {
+    /** Intrinsic media width in px (used to compute exact CSS aspect-ratio). */
+    width?: number;
+    /** Intrinsic media height in px (used to compute exact CSS aspect-ratio). */
+    height?: number;
+    /** Fallback aspect ratio string when width/height are unknown (default: '16 / 9'). */
+    fallbackRatio?: string;
+    /** Optional max width (CSS length, e.g. '420px' or '100%'). */
+    maxWidth?: string;
+    className?: string;
+    children: React__default.ReactNode;
+    'data-testid'?: string;
+}
+/**
+ * Reserves exact aspect-ratio geometry for inline images, video and thumbnails
+ * before the asset loads so VirtualizedChatFeed height measurements never jump (CLS = 0).
+ */
+declare const MediaAspectBox: React__default.FC<MediaAspectBoxProps>;
+
 interface WorkspaceShellProps {
     /** Optional 54px top navigation strip spanning Zone 1 (Home) + Zone 2 (Search/Chats/Automations/Routines/Space). */
     leftTopBar?: React__default.ReactNode;
@@ -330,6 +449,10 @@ interface WorkspaceShellProps {
     scrimLabel?: string;
     /** Disables drag-resizing of the sidebar. */
     resizable?: boolean;
+    /** Called when the active responsive layout tier changes (mobile <=640, tablet 641-1100, desktop >1100). */
+    onBreakpointChange?: (breakpoint: WorkspaceBreakpoint) => void;
+    /** Notifies host Data Plane to pause heavy background prefetches while sidebar is being drag-resized. */
+    onPauseDataPlane?: (paused: boolean) => void;
     className?: string;
     'data-testid'?: string;
 }
@@ -1275,4 +1398,365 @@ interface WorkspaceSecurityCenterProps extends Omit<WorkspaceRailPopoverProps, '
  */
 declare const WorkspaceSecurityCenter: React__default.FC<WorkspaceSecurityCenterProps>;
 
-export { DEFAULT_WORKSPACE_MODELS, DEFAULT_WORKSPACE_MODES, type StartWorkspacePointerDragOptions, type UseWorkspaceHoverPopoverOptions, WORKSPACE_PROJECT_SUBGROUP_ORDER, WORKSPACE_SECTION_ORDER, type WorkspaceAccessMember, WorkspaceActivityPulseIcon, type WorkspaceAddExistingItem, WorkspaceAddToProjectModal, type WorkspaceAddToProjectModalProps, WorkspaceAgentIcon, type WorkspaceAgentLocality, WorkspaceAttentionIcon, WorkspaceAutomationIcon, WorkspaceBellIcon, WorkspaceBoardIcon, type WorkspaceBreadcrumbItem, WorkspaceCacheIcon, WorkspaceChatIcon, WorkspaceChatOutline, type WorkspaceChatOutlineProps, WorkspaceChatThread, type WorkspaceChatThreadProps, WorkspaceChevronDownIcon, WorkspaceChevronRightIcon, WorkspaceChevronUpIcon, WorkspaceClockIcon, WorkspaceCloseIcon, WorkspaceCloudIcon, WorkspaceCoinIcon, type WorkspaceComposerGlowBehavior, type WorkspaceComposerGlowVariant, WorkspaceComposerIsland, type WorkspaceComposerIslandProps, type WorkspaceComposerPlacement, type WorkspaceComposerSendShortcut, type WorkspaceComposerSettingsExtraSlot, type WorkspaceComposerSettingsLabels, WorkspaceComposerSettingsPopover, type WorkspaceComposerSettingsPopoverProps, type WorkspaceComposerSettingsPreferences, type WorkspaceComposerTtsMode, type WorkspaceComposerVoiceLabels, type WorkspaceComposerVoiceState, type WorkspaceDropPosition, WorkspaceErrorTriangleIcon, type WorkspaceExistingItem, WorkspaceFolderIcon, WorkspaceFolderOpenIcon, WorkspaceHomeIcon, type WorkspaceHoverPopoverController, type WorkspaceIconProps, type WorkspaceItemKind, WorkspaceItemRow, type WorkspaceItemRowProps, type WorkspaceItemStatus, WorkspaceLeftTopBar, type WorkspaceLeftTopBarProps, WorkspaceLoaderIcon, WorkspaceMarketplaceIcon, WorkspaceMessage, type WorkspaceMessageProps, type WorkspaceMetricIconKind, type WorkspaceMetricRow, WorkspaceMicIcon, WorkspaceModal, type WorkspaceModalProps, type WorkspaceModeOption, type WorkspaceModelOption, WorkspaceMonitorIcon, WorkspaceOrchestraIcon, WorkspaceOutlineIcon, type WorkspaceOutlineItem, type WorkspaceOutlinePin, WorkspacePinIcon, WorkspacePlusIcon, type WorkspacePointerDragItem, type WorkspacePointerDropResult, WorkspacePopoverAction, type WorkspacePopoverActionProps, WorkspacePopoverActions, WorkspacePopoverDivider, WorkspacePopoverHeader, type WorkspacePopoverHeaderProps, WorkspacePopoverMeta, WorkspacePopoverMetaRow, WorkspaceProjectAccessPopover, type WorkspaceProjectAccessPopoverProps, type WorkspaceProjectEnvironment, WorkspaceProjectRow, type WorkspaceProjectRowProps, WorkspaceRail, WorkspaceRailAvatar, type WorkspaceRailAvatarProps, type WorkspaceRailBadgeTone, WorkspaceRailButton, type WorkspaceRailButtonProps, WorkspaceRailByoButton, type WorkspaceRailByoButtonProps, WorkspaceRailCredits, type WorkspaceRailCreditsProps, WorkspaceRailDivider, type WorkspaceRailMotion, WorkspaceRailPopover, type WorkspaceRailPopoverPosition, type WorkspaceRailPopoverProps, type WorkspaceRailPopoverSize, type WorkspaceRailPopoverVariant, type WorkspaceRailProps, WorkspaceReturnIcon, WorkspaceRightDrawer, type WorkspaceRightDrawerProps, WorkspaceRightDrawerToggleIcon, WorkspaceSearchIcon, type WorkspaceSearchItem, WorkspaceSearchModal, type WorkspaceSearchModalProps, type WorkspaceSearchResult, type WorkspaceSectionId, type WorkspaceSecurityAlert, WorkspaceSecurityCenter, type WorkspaceSecurityCenterProps, WorkspaceSendIcon, WorkspaceSettingsIcon, WorkspaceShareIcon, type WorkspaceShareRole, WorkspaceShell, type WorkspaceShellProps, WorkspaceShieldIcon, WorkspaceSidebarHeader, type WorkspaceSidebarHeaderProps, WorkspaceSidebarScroll, type WorkspaceSidebarScrollProps, WorkspaceSidebarSection, type WorkspaceSidebarSectionProps, WorkspaceSidebarToggleIcon, WorkspaceSpaceIcon, WorkspaceSpentControl, type WorkspaceSpentControlProps, WorkspaceStageBody, type WorkspaceStageBodyProps, WorkspaceStepsIcon, WorkspaceStopIcon, WorkspaceStoppedCircleIcon, WorkspaceSubgroupHeader, type WorkspaceSubgroupHeaderProps, WorkspaceSummaryCard, type WorkspaceSummaryCardProps, WorkspaceSummaryMetrics, type WorkspaceSummaryMetricsProps, WorkspaceSummarySection, type WorkspaceSummarySectionProps, type WorkspaceTandemAgent, type WorkspaceTandemConfig, WorkspaceTandemIcon, WorkspaceTandemPopover, type WorkspaceTandemPopoverProps, WorkspaceTokensInIcon, WorkspaceTokensOutIcon, type WorkspaceTopNavTab, WorkspaceTopbar, type WorkspaceTopbarProps, WorkspaceTopbarSpent, type WorkspaceTopbarSpentProps, WorkspaceTrashIcon, type WorkspaceUsageMetricLabels, type WorkspaceUsageMetrics, WorkspaceUsersIcon, WorkspaceVoiceEqualizer, type WorkspaceVoiceEqualizerProps, WorkspaceVolumeIcon, WorkspaceVolumeOffIcon, buildWorkspaceMetricRows, renderItemKindIcon, renderMetricIcon, renderProjectEnvironmentIcon, renderSectionIcon, resampleVoiceBands, startWorkspacePointerDrag, useWorkspaceHoverPopover };
+interface VirtualizedChatItemMeta {
+    isPinned: boolean;
+    isHighlighted: boolean;
+    isUnreadBoundary: boolean;
+}
+interface VirtualizedChatVisibleRange {
+    startIndex: number;
+    endIndex: number;
+}
+interface VirtualizedChatFeedProps<T> {
+    /** Ordered list of messages / feed items (oldest -> newest). */
+    items: readonly T[];
+    /** Stable item key (`client_msg_id || id`). */
+    getItemKey: (item: T, index: number) => string | number;
+    /** Item renderer receiving item, index, and pinned/highlighted/unread metadata. */
+    renderItem: (item: T, index: number, meta: VirtualizedChatItemMeta) => React__default.ReactNode;
+    /** Optional height estimator per item (e.g. code blocks, inline images, short turns). Default: 92px. */
+    estimateItemSize?: (item: T, index: number) => number;
+    /** Alias for `estimateItemSize` (Desktop/Mobile convenience). */
+    estimateSize?: (item: T, index: number) => number;
+    /** Called when the user scrolls near the top to prepend older history. */
+    loadOlder?: () => void | Promise<void>;
+    /** Alias for `loadOlder`. */
+    onLoadOlder?: () => void | Promise<void>;
+    /** Whether older messages exist above the current window. */
+    hasOlder?: boolean;
+    /** True while older history is loading. */
+    loadingOlder?: boolean;
+    /** Alias for `loadingOlder`. */
+    isLoadingOlder?: boolean;
+    /** Auto-stick to bottom when new items arrive while already near the bottom (default: true). */
+    stickToBottom?: boolean;
+    /** Alias for `stickToBottom`. */
+    followBottom?: boolean;
+    /** Target item key to jump to (Outline / Pinned / FTS5 search hit). */
+    scrollToKey?: string | null;
+    /** Incrementing trigger to re-run scrollToKey even if the key did not change. */
+    scrollToTrigger?: number;
+    /** Alias for `scrollToTrigger`. */
+    scrollToNonce?: number;
+    /** Set of pinned item keys. */
+    pinnedIds?: ReadonlySet<string>;
+    /** First unread item key; renders an accessible unread divider immediately before this item. */
+    unreadSeparatorId?: string | null;
+    /** Label for the unread separator line (default: 'New messages'). */
+    unreadSeparatorLabel?: string;
+    /** Currently highlighted item key (e.g. search hit / outline jump target). */
+    highlightedId?: string | null;
+    /** Fires whenever the user enters or leaves the bottom stick zone. */
+    onAtBottomChange?: (atBottom: boolean) => void;
+    /** Alias for `onAtBottomChange`. */
+    onFollowBottomChange?: (following: boolean) => void;
+    /** Fires with the currently visible item index range (for File Bus priority prefetching). */
+    onVisibleRangeChange?: (range: VirtualizedChatVisibleRange) => void;
+    /** Fires true during active scrolling and false once scrolling settles (tdesktop Data Plane pause). */
+    onPauseDataPlane?: (paused: boolean) => void;
+    /** Virtualizer overscan count (default: 6). */
+    overscan?: number;
+    /** Threshold in px from top to trigger `loadOlder` (default: 160). */
+    loadOlderThresholdPx?: number;
+    /** Threshold in px from bottom considered "at bottom" (default: 64). */
+    atBottomThresholdPx?: number;
+    /** Optional content pinned at the top of the scroll flow (e.g. conversation header). */
+    header?: React__default.ReactNode;
+    /** Alias for `header`. */
+    headerSlot?: React__default.ReactNode;
+    /** Optional content rendered below virtualized rows (e.g. live thinking card / streaming bubble). */
+    footer?: React__default.ReactNode;
+    /** Alias for `footer`. */
+    footerSlot?: React__default.ReactNode;
+    /** Rendered when `items.length === 0` and no footer is active. */
+    emptyState?: React__default.ReactNode;
+    /** Show floating "Jump to latest" pill when scrolled away from bottom (default: true). */
+    showJumpToLatest?: boolean;
+    /** Label for the "Jump to latest" pill. */
+    jumpToLatestLabel?: string;
+    /** Enable elastic overscroll physics (auto-disabled under data-effects="off"). Default: true. */
+    elasticScroll?: boolean;
+    /** Explicitly disable visual animations/effects (mirrors `data-effects="off"`). */
+    disableEffects?: boolean;
+    /** Optional external ref to the scroll container element. */
+    scrollContainerRef?: React__default.RefObject<HTMLDivElement | null>;
+    className?: string;
+    'data-testid'?: string;
+}
+/**
+ * tdesktop-grade virtualized chat feed powered by `@tanstack/react-virtual`:
+ * - Dynamic height measurement cache (ResizeObserver via `measureElement`)
+ * - Strict scroll-anchoring on prepend (`loadOlder`) using scrollHeight delta
+ * - `onVisibleRangeChange` for prioritized File Bus media loading
+ * - `onPauseDataPlane` debounce coordinator to pause background fetches during active scroll
+ * - `scrollToKey` + `scrollToTrigger`/`scrollToNonce` jump-to-message with highlight & unread separator
+ * - Zero-layout-shift compatibility with `MediaAspectBox` and `data-effects="off"`
+ */
+declare function VirtualizedChatFeed<T>({ items, getItemKey, renderItem, estimateItemSize, estimateSize: estimateSizeAlias, loadOlder, onLoadOlder, hasOlder, loadingOlder, isLoadingOlder, stickToBottom, followBottom, scrollToKey, scrollToTrigger, scrollToNonce, pinnedIds, unreadSeparatorId, unreadSeparatorLabel, highlightedId, onAtBottomChange, onFollowBottomChange, onVisibleRangeChange, onPauseDataPlane, overscan, loadOlderThresholdPx, atBottomThresholdPx, header, headerSlot, footer, footerSlot, emptyState, showJumpToLatest, jumpToLatestLabel, elasticScroll, disableEffects, scrollContainerRef, className, 'data-testid': testId, }: VirtualizedChatFeedProps<T>): React__default.ReactElement;
+
+type UnifiedMediaKind = 'image' | 'audio' | 'video' | 'file';
+interface UnifiedMediaAttachment {
+    /** Canonical File Bus ID (`file_...`). */
+    file_id: string;
+    /** Display filename. */
+    name: string;
+    /** MIME type (`image/png`, `audio/mpeg`, `application/pdf`, ...). */
+    mime_type?: string;
+    /** Explicit media kind (inferred from mime_type/name when omitted). */
+    kind?: UnifiedMediaKind;
+    /** Byte size for display. */
+    size_bytes?: number;
+    /** Canonical File Bus content URL (`/v1/files/{id}/content` or signed https URL). */
+    url?: string;
+    /** Optional thumbnail URL (`/v1/files/{id}/thumb`). */
+    thumb_url?: string;
+    /** Intrinsic width for zero-CLS aspect-ratio reservation. */
+    width?: number;
+    /** Intrinsic height for zero-CLS aspect-ratio reservation. */
+    height?: number;
+    /** Optional audio/video duration in seconds. */
+    duration_sec?: number;
+    /** True only for local client object URLs (`blob:`) before upload finishes. */
+    is_local_preview?: boolean;
+}
+interface UnifiedLiveThinkingStep {
+    id: string;
+    label: string;
+    detail?: string;
+    status?: 'running' | 'done' | 'error';
+}
+interface UnifiedLiveThinkingState {
+    active: boolean;
+    title?: string;
+    summary?: string;
+    steps?: readonly UnifiedLiveThinkingStep[];
+}
+type UnifiedChatDecideFn = (confirmationId: string, decision: GateDecision, options?: DecisionRequestOptions) => Promise<{
+    ok: boolean;
+    panelOnly?: boolean;
+    alreadyResolved?: boolean;
+    error?: string;
+}>;
+interface UnifiedMediaGalleryProps {
+    attachments: readonly UnifiedMediaAttachment[];
+    onOpenFile?: (attachment: UnifiedMediaAttachment) => void;
+    className?: string;
+    'data-testid'?: string;
+}
+declare const UnifiedMediaGallery: React__default.FC<UnifiedMediaGalleryProps>;
+interface UnifiedChatStageProps<T> {
+    /** Optional WorkspaceTopbar props (ignored when custom `topbar` node is supplied). */
+    topbarProps?: WorkspaceTopbarProps;
+    /** Optional custom topbar element. */
+    topbar?: React__default.ReactNode;
+    /** Optional left-docked Outline + Pinned Messages configuration. */
+    outlineProps?: WorkspaceChatOutlineProps;
+    /** Virtualized feed props (reuses canonical VirtualizedChatFeed 1-to-1). */
+    feedProps: VirtualizedChatFeedProps<T>;
+    /** Optional live thinking / agent progress card shown at the tail of the stream. */
+    liveThinking?: UnifiedLiveThinkingState | null;
+    /** Custom live thinking card node (overrides built-in card). */
+    liveThinkingSlot?: React__default.ReactNode;
+    /** Pending confirmation / consent gates rendered with canonical DecisionCard. */
+    pendingDecisions?: readonly ConfirmationGate[];
+    /** Decision handler for pendingDecisions. */
+    onDecide?: UnifiedChatDecideFn;
+    /** Busy confirmation ID while submitting a decision. */
+    busyDecisionId?: string | null;
+    /** Device can release human-only decisions locally (e.g. Touch ID on Desktop). */
+    canReleaseHere?: boolean;
+    /** Fallback to open pending control in web panel when device cannot release locally. */
+    onOpenPendingControl?: () => void;
+    /** Optional active File Bus attachments staged on the stage (above composer). */
+    stagedAttachments?: readonly UnifiedMediaAttachment[];
+    /** Callback when a staged attachment is opened. */
+    onOpenAttachment?: (attachment: UnifiedMediaAttachment) => void;
+    /** Callback to remove a staged attachment. */
+    onRemoveAttachment?: (fileId: string) => void;
+    /** Active streaming / running state for Stop & Steer controls. */
+    isStreaming?: boolean;
+    /** Stop the current run immediately. */
+    onStop?: () => void;
+    /** Send a mid-run steering message without waiting for completion. */
+    onSteer?: (message: string) => void | Promise<void>;
+    /** Stop button label (default: "Stop"). */
+    stopLabel?: string;
+    /** Steer input placeholder (default: "Steer Webbee while running..."). */
+    steerPlaceholder?: string;
+    /** Steer button label (default: "Steer"). */
+    steerLabel?: string;
+    /** Optional bottom composer node (WorkspaceComposerIsland / UnifiedPromptComposer). */
+    composer?: React__default.ReactNode;
+    /** Force GPU-free mode (`data-effects="off"`). */
+    disableEffects?: boolean;
+    className?: string;
+    'data-testid'?: string;
+}
+declare const UnifiedChatStage: <T>(props: UnifiedChatStageProps<T>) => React__default.ReactElement;
+
+type BillingProviderStatus = 'active' | 'beta' | 'disabled' | string;
+type BillingProviderFlowType = 'embedded_intent' | 'redirect_url' | 'crypto_address' | string;
+type BillingProviderCapability = 'saved_methods' | 'auto_topup' | 'hosted_checkout' | 'crypto_invoice' | 'refunds' | string;
+/**
+ * Raw provider descriptor returned by `GET /v1/billing/payment-providers`.
+ * Accepts both canonical (`provider_id`, `flow_type`, `capabilities: string[]`)
+ * and Desktop/legacy aliases (`id`, `flow`, `capabilities: Record<string, boolean>`).
+ */
+interface PaymentProviderDescriptor {
+    provider_id?: string;
+    id?: string;
+    display_name?: string;
+    name?: string;
+    kind?: string;
+    enabled?: boolean;
+    configured?: boolean;
+    status?: BillingProviderStatus;
+    flow_type?: BillingProviderFlowType;
+    flow?: BillingProviderFlowType;
+    capabilities?: readonly BillingProviderCapability[] | Record<string, boolean>;
+    currencies?: readonly string[];
+    min_amount_cents?: number;
+    icon?: string;
+    description?: string;
+}
+interface NormalizedPaymentProvider {
+    provider_id: string;
+    display_name: string;
+    enabled: boolean;
+    configured: boolean;
+    status: BillingProviderStatus;
+    flow_type: BillingProviderFlowType;
+    capabilities: readonly string[];
+    currencies: readonly string[];
+    min_amount_cents?: number;
+    icon?: string;
+    description?: string;
+}
+interface PaymentProvidersResponse {
+    default_provider?: string;
+    providers: readonly PaymentProviderDescriptor[];
+}
+interface SavedPaymentMethod {
+    id: string;
+    provider: string;
+    type: string;
+    brand?: string;
+    last4?: string;
+    exp_month?: number | null;
+    exp_year?: number | null;
+    is_default?: boolean;
+    status?: 'active' | 'expired' | 'pending' | string;
+    label?: string;
+    metadata?: Record<string, unknown>;
+}
+interface CheckoutSession {
+    provider: string;
+    mode: BillingProviderFlowType;
+    client_secret?: string;
+    publishable_key?: string;
+    redirect_url?: string;
+    crypto_address?: string;
+    crypto_network?: string;
+    amount_cents?: number;
+    currency: string;
+    expires_at?: string;
+    payment_intent_id?: string;
+    succeeded?: boolean;
+    requires_action?: boolean;
+}
+interface BillingTopUpPreset {
+    id?: string;
+    label?: string;
+    tokens: number;
+    price_cents: number;
+    currency?: string;
+    badge?: string;
+}
+interface BillingPlanOption {
+    id: string;
+    name: string;
+    period?: 'month' | 'year' | string;
+    price_cents: number;
+    currency?: string;
+    description?: string;
+    current?: boolean;
+}
+interface StartTopUpRequest {
+    provider: string;
+    tokens: number;
+    price_cents: number;
+    currency: string;
+    payment_method_id?: string;
+}
+interface StartCheckoutRequest {
+    provider: string;
+    plan: string;
+    period?: string;
+    payment_method_id?: string;
+}
+declare function normalizeCapabilities(raw?: readonly string[] | Record<string, boolean>): string[];
+declare function normalizePaymentProvider(raw: PaymentProviderDescriptor): NormalizedPaymentProvider;
+declare function providerHasCapability(provider: NormalizedPaymentProvider | PaymentProviderDescriptor, capability: BillingProviderCapability): boolean;
+declare function formatMoneyCents(cents: number, currency?: string): string;
+interface PaymentMethodPickerProps {
+    providers: readonly PaymentProviderDescriptor[];
+    selectedProviderId?: string | null;
+    defaultProviderId?: string | null;
+    onSelectProvider?: (providerId: string, provider: NormalizedPaymentProvider) => void;
+    methods?: readonly SavedPaymentMethod[];
+    selectedMethodId?: string | null;
+    onSelectMethod?: (methodId: string, method: SavedPaymentMethod) => void;
+    onSetDefaultMethod?: (methodId: string) => void | Promise<void>;
+    onDeleteMethod?: (methodId: string) => void | Promise<void>;
+    onAddMethod?: (providerId: string) => void | Promise<void>;
+    disabled?: boolean;
+    className?: string;
+    testId?: string;
+}
+declare const PaymentMethodPicker: React__default.FC<PaymentMethodPickerProps>;
+interface ModularBillingPanelProps {
+    /** Providers list or full response from `GET /v1/billing/payment-providers`. */
+    providers: readonly PaymentProviderDescriptor[] | PaymentProvidersResponse;
+    /** Saved payment methods from `GET /v1/billing/payment-methods`. */
+    methods?: readonly SavedPaymentMethod[];
+    /** Current token/credit balance snapshot. */
+    balance?: {
+        tokens?: number;
+        credits_usd?: number;
+        plan_name?: string;
+        auto_topup_enabled?: boolean;
+    };
+    /** Top-up pack presets (tokens + price_cents). */
+    topUpPresets?: readonly BillingTopUpPreset[];
+    /** Optional subscription plan cards. */
+    plans?: readonly BillingPlanOption[];
+    selectedProviderId?: string | null;
+    onSelectProvider?: (providerId: string, provider: NormalizedPaymentProvider) => void;
+    /** Canonical top-up handler (`POST /v1/billing/topup`). */
+    onStartTopUp?: (req: StartTopUpRequest) => Promise<CheckoutSession | void> | CheckoutSession | void;
+    /** Alias for `onStartTopUp`. */
+    onTopUp?: (req: StartTopUpRequest) => Promise<CheckoutSession | void> | CheckoutSession | void;
+    /** Canonical checkout handler (`POST /v1/billing/checkout`). */
+    onStartCheckout?: (req: StartCheckoutRequest) => Promise<CheckoutSession | void> | CheckoutSession | void;
+    /** Alias for `onStartCheckout`. */
+    onCheckout?: (req: StartCheckoutRequest) => Promise<CheckoutSession | void> | CheckoutSession | void;
+    /** Open provider billing portal (for hosted portal flows). */
+    onOpenPortal?: (providerId: string) => void | Promise<void>;
+    /** Safe external redirect handler for `mode === 'redirect_url'`. */
+    onOpenRedirectUrl?: (url: string, session: CheckoutSession) => void;
+    /** Custom renderer for `mode === 'embedded_intent'` (e.g. Stripe PaymentElement). */
+    renderEmbeddedCheckout?: (session: CheckoutSession, controls: {
+        onDismiss: () => void;
+    }) => React__default.ReactNode;
+    onSetDefaultMethod?: (methodId: string) => void | Promise<void>;
+    onDeleteMethod?: (methodId: string) => void | Promise<void>;
+    onAddMethod?: (providerId: string) => void | Promise<void>;
+    onRefresh?: () => void | Promise<void>;
+    loading?: boolean;
+    error?: string | null;
+    className?: string;
+    testId?: string;
+}
+declare const ModularBillingPanel: React__default.FC<ModularBillingPanelProps>;
+
+export { type BillingPlanOption, type BillingProviderCapability, type BillingProviderFlowType, type BillingProviderStatus, type BillingTopUpPreset, type CheckoutSession, DEFAULT_WORKSPACE_MODELS, DEFAULT_WORKSPACE_MODES, type DataChangeBatch, DataChangeFlags, type DataChangeListener, type DataChangeMask, DataChangesBus, type DataPlanePauseHandle, MediaAspectBox, type MediaAspectBoxProps, ModularBillingPanel, type ModularBillingPanelProps, type NormalizedPaymentProvider, PaymentMethodPicker, type PaymentMethodPickerProps, type PaymentProviderDescriptor, type PaymentProvidersResponse, type SavedPaymentMethod, type StartCheckoutRequest, type StartTopUpRequest, type StartWorkspacePointerDragOptions, type StreamFrameV1, type StreamLane, type StreamScope, type UnifiedChatDecideFn, UnifiedChatStage, type UnifiedChatStageProps, type UnifiedLiveThinkingState, type UnifiedLiveThinkingStep, type UnifiedMediaAttachment, UnifiedMediaGallery, type UnifiedMediaGalleryProps, type UnifiedMediaKind, type UseElasticScrollOptions, type UseWorkspaceHoverPopoverOptions, VirtualizedChatFeed, type VirtualizedChatFeedProps, type VirtualizedChatItemMeta, type VirtualizedChatVisibleRange, type VsyncScheduler, type VsyncSchedulerOptions, WORKSPACE_BREAKPOINTS, WORKSPACE_PROJECT_SUBGROUP_ORDER, WORKSPACE_SECTION_ORDER, type WorkspaceAccessMember, WorkspaceActivityPulseIcon, type WorkspaceAddExistingItem, WorkspaceAddToProjectModal, type WorkspaceAddToProjectModalProps, WorkspaceAgentIcon, type WorkspaceAgentLocality, WorkspaceAttentionIcon, WorkspaceAutomationIcon, WorkspaceBellIcon, WorkspaceBoardIcon, type WorkspaceBreadcrumbItem, type WorkspaceBreakpoint, WorkspaceCacheIcon, WorkspaceChatIcon, WorkspaceChatOutline, type WorkspaceChatOutlineProps, WorkspaceChatThread, type WorkspaceChatThreadProps, WorkspaceChevronDownIcon, WorkspaceChevronRightIcon, WorkspaceChevronUpIcon, WorkspaceClockIcon, WorkspaceCloseIcon, WorkspaceCloudIcon, WorkspaceCoinIcon, type WorkspaceComposerGlowBehavior, type WorkspaceComposerGlowVariant, WorkspaceComposerIsland, type WorkspaceComposerIslandProps, type WorkspaceComposerPlacement, type WorkspaceComposerSendShortcut, type WorkspaceComposerSettingsExtraSlot, type WorkspaceComposerSettingsLabels, WorkspaceComposerSettingsPopover, type WorkspaceComposerSettingsPopoverProps, type WorkspaceComposerSettingsPreferences, type WorkspaceComposerTtsMode, type WorkspaceComposerVoiceLabels, type WorkspaceComposerVoiceState, type WorkspaceDropPosition, WorkspaceErrorTriangleIcon, type WorkspaceExistingItem, WorkspaceFolderIcon, WorkspaceFolderOpenIcon, WorkspaceHomeIcon, type WorkspaceHoverPopoverController, type WorkspaceIconProps, type WorkspaceItemKind, WorkspaceItemRow, type WorkspaceItemRowProps, type WorkspaceItemStatus, WorkspaceLeftTopBar, type WorkspaceLeftTopBarProps, WorkspaceLoaderIcon, WorkspaceMarketplaceIcon, WorkspaceMessage, type WorkspaceMessageProps, type WorkspaceMetricIconKind, type WorkspaceMetricRow, WorkspaceMicIcon, WorkspaceModal, type WorkspaceModalProps, type WorkspaceModeOption, type WorkspaceModelOption, WorkspaceMonitorIcon, WorkspaceOrchestraIcon, WorkspaceOutlineIcon, type WorkspaceOutlineItem, type WorkspaceOutlinePin, WorkspacePinIcon, WorkspacePlusIcon, type WorkspacePointerDragItem, type WorkspacePointerDropResult, WorkspacePopoverAction, type WorkspacePopoverActionProps, WorkspacePopoverActions, WorkspacePopoverDivider, WorkspacePopoverHeader, type WorkspacePopoverHeaderProps, WorkspacePopoverMeta, WorkspacePopoverMetaRow, WorkspaceProjectAccessPopover, type WorkspaceProjectAccessPopoverProps, type WorkspaceProjectEnvironment, WorkspaceProjectRow, type WorkspaceProjectRowProps, WorkspaceRail, WorkspaceRailAvatar, type WorkspaceRailAvatarProps, type WorkspaceRailBadgeTone, WorkspaceRailButton, type WorkspaceRailButtonProps, WorkspaceRailByoButton, type WorkspaceRailByoButtonProps, WorkspaceRailCredits, type WorkspaceRailCreditsProps, WorkspaceRailDivider, type WorkspaceRailMotion, WorkspaceRailPopover, type WorkspaceRailPopoverPosition, type WorkspaceRailPopoverProps, type WorkspaceRailPopoverSize, type WorkspaceRailPopoverVariant, type WorkspaceRailProps, WorkspaceReturnIcon, WorkspaceRightDrawer, type WorkspaceRightDrawerProps, WorkspaceRightDrawerToggleIcon, WorkspaceSearchIcon, type WorkspaceSearchItem, WorkspaceSearchModal, type WorkspaceSearchModalProps, type WorkspaceSearchResult, type WorkspaceSectionId, type WorkspaceSecurityAlert, WorkspaceSecurityCenter, type WorkspaceSecurityCenterProps, WorkspaceSendIcon, WorkspaceSettingsIcon, WorkspaceShareIcon, type WorkspaceShareRole, WorkspaceShell, type WorkspaceShellProps, WorkspaceShieldIcon, WorkspaceSidebarHeader, type WorkspaceSidebarHeaderProps, WorkspaceSidebarScroll, type WorkspaceSidebarScrollProps, WorkspaceSidebarSection, type WorkspaceSidebarSectionProps, WorkspaceSidebarToggleIcon, WorkspaceSpaceIcon, WorkspaceSpentControl, type WorkspaceSpentControlProps, WorkspaceStageBody, type WorkspaceStageBodyProps, WorkspaceStepsIcon, WorkspaceStopIcon, WorkspaceStoppedCircleIcon, WorkspaceSubgroupHeader, type WorkspaceSubgroupHeaderProps, WorkspaceSummaryCard, type WorkspaceSummaryCardProps, WorkspaceSummaryMetrics, type WorkspaceSummaryMetricsProps, WorkspaceSummarySection, type WorkspaceSummarySectionProps, type WorkspaceTandemAgent, type WorkspaceTandemConfig, WorkspaceTandemIcon, WorkspaceTandemPopover, type WorkspaceTandemPopoverProps, WorkspaceTokensInIcon, WorkspaceTokensOutIcon, type WorkspaceTopNavTab, WorkspaceTopbar, type WorkspaceTopbarProps, WorkspaceTopbarSpent, type WorkspaceTopbarSpentProps, WorkspaceTrashIcon, type WorkspaceUsageMetricLabels, type WorkspaceUsageMetrics, WorkspaceUsersIcon, WorkspaceVoiceEqualizer, type WorkspaceVoiceEqualizerProps, WorkspaceVolumeIcon, WorkspaceVolumeOffIcon, buildWorkspaceMetricRows, createDataPlanePauseController, createVsyncScheduler, formatMoneyCents, isStreamFrameV1, normalizeCapabilities, normalizePaymentProvider, providerHasCapability, renderItemKindIcon, renderMetricIcon, renderProjectEnvironmentIcon, renderSectionIcon, resampleVoiceBands, resolveWorkspaceBreakpoint, startWorkspacePointerDrag, streamScopeToChangeFlag, useDataChanges, useElasticScroll, useWorkspaceBreakpoint, useWorkspaceHoverPopover };

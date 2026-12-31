@@ -56,6 +56,9 @@ import {
   WorkspaceSubgroupHeader,
   WorkspaceSummaryCard,
   WorkspaceSummaryMetrics,
+  ModularBillingPanel,
+  UnifiedChatStage,
+  UnifiedMediaGallery,
   WorkspaceSummarySection,
   WorkspaceTopbar,
 } from '../dist/workspace.js';
@@ -1450,7 +1453,228 @@ main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 56px; }
 </html>`;
 }
 
+function renderV024Html(theme, url) {
+  const effectsOff = url.searchParams.get('effects') === 'off';
+  const tableMode = url.searchParams.get('table') === 'cards' ? 'cards' : 'auto';
+  const sampleSvgData = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><text x="32" y="192" fill="#ffffff" font-family="system-ui,sans-serif" font-size="28" font-weight="600">Imperal File Bus Media Preview</text></svg>'
+  );
+
+  const stageMessages = [
+    {
+      id: 'v24-m1',
+      sender: 'user',
+      text: 'Show current production health and payment providers for our workspace.',
+      time: '00:10',
+    },
+    {
+      id: 'v24-m2',
+      sender: 'assistant',
+      text: 'All 4 transport lanes are healthy. Attached visual snapshot and audio briefing via File Bus.',
+      time: '00:11',
+      attachments: [
+        {
+          file_id: 'att-img-1',
+          kind: 'image',
+          name: 'cluster-health.svg',
+          mime_type: 'image/svg+xml',
+          url: sampleSvgData,
+          width: 640,
+          height: 360,
+        },
+        {
+          file_id: 'file_audit_2027',
+          kind: 'file',
+          name: 'release-v024-summary.pdf',
+          mime_type: 'application/pdf',
+          size_bytes: 245760,
+        },
+      ],
+    },
+  ];
+
+  const providers = [
+    {
+      provider_id: 'stripe',
+      display_name: 'Card (Stripe)',
+      enabled: true,
+      configured: true,
+      status: 'active',
+      flow_type: 'embedded_intent',
+      capabilities: ['saved_methods', 'auto_topup', 'hosted_checkout', 'refunds'],
+      currencies: ['USD', 'EUR'],
+      min_amount_cents: 500,
+    },
+    {
+      provider_id: 'paypal',
+      display_name: 'PayPal',
+      enabled: true,
+      configured: true,
+      status: 'active',
+      flow_type: 'redirect_url',
+      capabilities: ['hosted_checkout'],
+      currencies: ['USD', 'EUR'],
+      min_amount_cents: 500,
+    },
+    {
+      provider_id: 'cryptomus',
+      display_name: 'Crypto (Cryptomus)',
+      enabled: true,
+      configured: true,
+      status: 'beta',
+      flow_type: 'crypto_address',
+      capabilities: ['crypto_invoice'],
+      currencies: ['USDT', 'USDC'],
+      min_amount_cents: 1000,
+    },
+  ];
+
+  const savedMethods = [
+    {
+      id: 'pm_visa_4242',
+      provider: 'stripe',
+      type: 'card',
+      brand: 'Visa',
+      last4: '4242',
+      exp_month: 12,
+      exp_year: 2028,
+      is_default: true,
+      status: 'active',
+    },
+  ];
+
+  const billingSpec = {
+    view_id: 'v024.billing.ledger',
+    title: 'Zero-Worker Billing Ledger (Responsive Table -> Cards)',
+    description: 'Adapts cleanly to stacked cards at <= 640px with File Bus invoice links.',
+    layout: 'table',
+    priority: 'critical',
+    columns: [
+      { key: 'invoice', label: 'Invoice', kind: 'code' },
+      { key: 'provider', label: 'Provider', kind: 'badge' },
+      { key: 'amount', label: 'Amount', kind: 'currency', align: 'right' },
+      { key: 'receipt', label: 'Receipt', kind: 'text' },
+    ],
+    actions: [
+      { id: 'topup', label: 'Top up', variant: 'primary', scope: 'global', command: '__topup__' },
+    ],
+    source: {
+      kind: 'static',
+      data: [
+        {
+          id: 'inv-1',
+          invoice: 'INV-2027-001',
+          provider: 'stripe',
+          amount: 25.0,
+          receipt: { file_id: 'file_inv_001', name: 'inv-001.pdf', mime_type: 'application/pdf' },
+        },
+        {
+          id: 'inv-2',
+          invoice: 'INV-2027-002',
+          provider: 'cryptomus',
+          amount: 50.0,
+          receipt: { file_id: 'file_inv_002', name: 'inv-002.pdf', mime_type: 'application/pdf' },
+        },
+      ],
+    },
+  };
+
+  const body = renderToStaticMarkup(
+    React.createElement(
+      ImperalUIProvider,
+      { theme, locale: 'en', contained: true, effects: effectsOff ? 'off' : 'on' },
+      React.createElement(
+        'div',
+        { className: 'flex flex-col gap-6' },
+        React.createElement(
+          'section',
+          { className: 'rounded-xl border imp-d-bd bg-card overflow-hidden', style: { height: '540px', display: 'flex', flexDirection: 'column' } },
+          React.createElement(UnifiedChatStage, {
+            disableEffects: effectsOff,
+            topbarProps: {
+              breadcrumbs: [
+                { id: 'root', label: 'Webbee' },
+                { id: 'conv', label: 'v0.24.0 Unified Chat Stage', current: true },
+              ],
+            },
+            outlineProps: {
+              items: [
+                { id: 'v24-m1', label: 'Production health & billing' },
+                { id: 'v24-m2', label: 'File Bus attachments' },
+              ],
+              activeId: 'v24-m2',
+              pinnedCount: 1,
+            },
+            feedProps: {
+              items: stageMessages,
+              getItemKey: (m) => m.id,
+              renderItem: (m) =>
+                React.createElement(
+                  WorkspaceMessage,
+                  { sender: m.sender, alwaysShowFooter: true, footer: React.createElement('span', null, m.time) },
+                  React.createElement('p', { style: { margin: 0 } }, m.text),
+                  m.attachments
+                    ? React.createElement(
+                        'div',
+                        { style: { marginTop: '10px' } },
+                        React.createElement(UnifiedMediaGallery, { attachments: m.attachments }),
+                      )
+                    : null,
+                ),
+            },
+            liveThinking: {
+              active: true,
+              title: 'Webbee is verifying bundle budgets',
+              steps: [
+                { id: 's1', label: 'Lazy-loaded recharts / cytoscape / tiptap', status: 'done' },
+                { id: 's2', label: 'Auditing 375 / 768 / 1440px layouts', status: 'running' },
+              ],
+            },
+            isStreaming: true,
+            onStop: () => {},
+            onSteer: () => {},
+          }),
+        ),
+        React.createElement(ModularBillingPanel, {
+          providers,
+          methods: savedMethods,
+          balance: {
+            tokens: 280412,
+            credits_usd: 28.04,
+            plan_name: 'Imperal Pro',
+            auto_topup_enabled: true,
+          },
+          onStartTopUp: async () => ({ provider: 'stripe', mode: 'embedded_intent', currency: 'USD', succeeded: false, requires_action: true }),
+          onStartCheckout: async () => ({ provider: 'paypal', mode: 'redirect_url', redirect_url: 'https://paypal.com/checkout', currency: 'USD', succeeded: false, requires_action: true }),
+          onOpenPortal: () => {},
+        }),
+        React.createElement(ViewSpecRenderer, {
+          spec: billingSpec,
+          responsiveTables: tableMode,
+          onFileOpen: () => {},
+        }),
+      ),
+    ),
+  );
+
+  return `<!doctype html>
+<html lang="en" data-theme="${theme}"${effectsOff ? ' data-effects="off" data-reduce-effects="true"' : ''}>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Imperal UI Kit v0.24.0 Showcase (${theme})</title>
+<style>${css}
+${workspaceCss}
+html, body { margin: 0; padding: 0; background: var(--imp-color-surface-0); color: var(--imp-color-text); font-family: var(--imp-font-sans, system-ui, -apple-system, sans-serif); }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 56px; }
+</style>
+</head>
+<body><main>${body}</main></body>
+</html>`;
+}
+
 function renderHtml(theme, view, url) {
+  if (view === 'v024') return renderV024Html(theme, url);
   if (view === 'deferred') return renderDeferredHtml(theme);
   if (view === 'view-spec') return renderViewSpecHtml(theme, url);
   if (view === 'workspace') return renderWorkspaceHtml(theme, url);
