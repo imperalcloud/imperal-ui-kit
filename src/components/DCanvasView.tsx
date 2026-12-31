@@ -101,6 +101,9 @@ function clampZoom(z: number): number {
   return Math.max(0.25, Math.min(2, Math.round(z * 100) / 100));
 }
 
+const EMPTY_FIRST: string[] = [];
+const EMPTY_NODES: CanvasNodeData[] = [];
+
 export const DCanvas: UIComponent = ({ node, onAction }) => {
   const ui = useImperalUI();
   const dispatch = onAction ?? ui.onAction;
@@ -108,8 +111,8 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
 
   const {
     building = false,
-    first = [],
-    nodes = [],
+    first = EMPTY_FIRST,
+    nodes = EMPTY_NODES,
     links,
     edges,
     board,
@@ -168,7 +171,7 @@ export const DCanvas: UIComponent = ({ node, onAction }) => {
 
   // Clear local overrides when upstream positions/board change
   useEffect(() => {
-    setLocalPositions({});
+    setLocalPositions((prev) => (Object.keys(prev).length === 0 ? prev : {}));
   }, [basePositions]);
 
   const positions = useMemo(() => {

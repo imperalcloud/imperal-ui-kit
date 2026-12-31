@@ -59,6 +59,8 @@ export interface ActivityGroupEntry {
   reasoning?: string;
   durationMs?: number;
   timestamp?: number;
+  /** structured attachments returned by a tool call (e.g. generate_image, generate_voice, create_file) */
+  attachments?: Array<Record<string, unknown>>;
   /** passed to the step's row as is: see UnifiedFunctionCall.loadDetails */
   loadDetails?: () => Promise<FunctionCallDetails>;
 }

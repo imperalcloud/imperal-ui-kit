@@ -13,6 +13,10 @@ export interface Resident {
   state: ResidentState;
   /** what it does now, or what it waits for - the hover line */
   line?: string;
+  /** live streaming thought currently produced by the agent */
+  thought?: string;
+  /** current live Webbee commentary / step summary (not user prompt or checklist) */
+  commentary?: string;
   onOpen?: () => void;
   /** a cloud agent's session: it can be answered right on its card (/v1/agent/sessions/{id}/inject) */
   sessionId?: string;

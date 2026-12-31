@@ -39,8 +39,9 @@ export function hiveStatusLine(residents: Resident[], gates: number): string {
   if (working.length > 0) {
     const w = working[0];
     const more = working.length > 1 ? tx('hiveHome.and_n_more', { n: working.length - 1 }) : '';
-    return w.line
-      ? tx('hiveHome.name_is_working_on', { name: w.name, line: w.line, more })
+    const liveDetail = w.thought || w.commentary || w.line;
+    return liveDetail
+      ? tx('hiveHome.name_is_working_on', { name: w.name, line: liveDetail, more })
       : tx('hiveHome.name_is_working', { name: w.name, more });
   }
   return tx('hiveHome.everyone_is_resting_tell_me');
